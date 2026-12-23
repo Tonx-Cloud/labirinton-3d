@@ -1,0 +1,199 @@
+// As 42 torres (6 famílias x 7 estágios) em 3D. Medidas em pixels do mapa antigo (uma casa = 40), x = frente da arma, y = altura.
+// Cada modelo sai em duas geometrias: base (parada, é a parede do labirinto) e cabeça (gira e mira).
+import { Obra, M, mat, luz, gelo, PI, PI2 } from './kit.js';
+export const COR = { arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac' };
+export const BORDA = [null, '#ff8a2e', '#f4f7fb', '#ffc91f', '#22d3f5', '#d23bff', '#ff3535'];
+const TOPO = { arrow: '#3f8a50', gun: '#7d8a99', ice: '#3577b0', cannon: '#a85a24', sniper: '#6a51b5', push: '#b0567c' };
+const PEDRA = { arrow: '#4d6a4f', gun: '#5d6875', ice: '#3d6489', cannon: '#7a5236', sniper: '#554a86', push: '#7d4a62' };
+const alturaBase = lvl => 11 + lvl * .9;
+
+function contorno(lvl, k = 1) {
+  const pts = [], arredonda = (l, r) => { for (const [cx, cz, a0] of [[l - r, l - r, 0], [-l + r, l - r, 1], [-l + r, -l + r, 2], [l - r, -l + r, 3]]) for (let i = 0; i <= 3; i++) { const a = (a0 + i / 3) * PI / 2; pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } };
+  if (lvl <= 1) arredonda(18.6 * k, (lvl ? 2.5 : 7) * k);
+  else if (lvl <= 3) { const n = lvl === 2 ? 8 : 6; for (let i = 0; i < n; i++) { const a = i * PI2 / n + (lvl === 2 ? PI / 8 : 0); pts.push([Math.cos(a) * 20 * k, Math.sin(a) * 20 * k]); } }
+  else if (lvl === 4) for (let i = 0; i < 28; i++) pts.push([Math.cos(i * PI2 / 28) * 19 * k, Math.sin(i * PI2 / 28) * 19 * k]);
+  else { const n = lvl === 5 ? 24 : 16; for (let i = 0; i < n; i++) { const a = i * PI2 / n, r = lvl === 5 ? (i % 4 < 2 ? 20 : 16.6) : (i % 2 ? 15.5 : 20.5); pts.push([Math.cos(a) * r * k, Math.sin(a) * r * k]); } }
+  return pts;
+}
+// o que cada família tem nos cantos e nas paredes da base: é o que faz reconhecer a torre de longe
+const ENFEITE = {
+  arrow(o, h, lvl) { // paliçada de madeira
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { o.caixa(6.2, h - 3.4, 2, i % 2 ? M.madeira : M.madeiraEsc, { pos: [(i - 2) * 6.6, 2 + (h - 3.4) / 2, s * 16.6], ao: 8 }, .3); o.caixa(2, h - 3.4, 6.2, i % 2 ? M.madeiraEsc : M.madeira, { pos: [s * 16.6, 2 + (h - 3.4) / 2, (i - 2) * 6.6], ao: 8 }, .3); }
+    for (const [x, z] of QUINAS) { o.cil(2.5, 2.9, h + 2, M.madeiraEsc, { pos: [x * 16.4, (h + 2) / 2, z * 16.4], ao: 8 }, 6); o.cone(2.7, 5, lvl >= 3 ? M.ouro : M.madeira, { pos: [x * 16.4, h + 4.4, z * 16.4] }, 6); }
+  },
+  gun(o, h) { // casamata de chapa rebitada com caixas de munição
+    o.caixa(33, h - 2, 33, mat('#66717e', .4, .7), { pos: [0, h / 2, 0], ao: 9 }, 3); for (const s of [-1, 1]) { o.caixa(24, 1.7, 1.2, M.preto, { pos: [0, h - 5, s * 17] }, .2); o.caixa(1.2, 1.7, 24, M.preto, { pos: [s * 17, h - 5, 0] }, .2); for (const x of [-13, 13]) o.bola(1.2, M.aco, { pos: [x, h - 5, s * 17] }, 6); }
+    for (const [x, z] of [[-1, 1], [1, -1]]) { o.caixa(8, 5.5, 6.5, mat('#5c6b3c', .6, .2), { pos: [x * 14, h + 1.4, z * 14.6] }, .7); for (let i = 0; i < 3; i++) o.cil(.9, .9, 4, M.ouro, { pos: [x * 14 - 2.4 + i * 2.4, h + 5, z * 14.6] }, 5); } for (const [x, z] of [[1, 1], [-1, -1]]) o.cil(3.2, 3.6, 4, M.acoEsc, { pos: [x * 14.6, h + .6, z * 14.6] }, 8);
+  },
+  ice(o, h, lvl) { // rocha congelada com cristais nos cantos
+    o.torno([[20, 0], [19, h * .5], [17, h - 1], [0, h - 1]], mat('#4f86b8', .35, .1), { ao: 9, rot: [0, PI / 8, 0] }, 8); for (const [i, [x, z]] of QUINAS.entries()) { o.cristal(3.4, 10 + (i * 5) % 7 + lvl * .7, gelo(i % 2 ? '#cfeaff' : '#7cc4ff', .4), { pos: [x * 15, 2, z * 15], rot: [z * .2, i, -x * .2] }, 5); o.cristal(2, 7, gelo('#ffffff', .35), { pos: [x * 10, 2, z * 17.4], rot: [z * .3, i, 0] }, 5); }
+  },
+  cannon(o, h, lvl) { // bastião de tijolo com ameias e balas empilhadas
+    o.caixa(34, h - 1, 34, mat('#8a4f2c', .8), { pos: [0, h / 2, 0], ao: 9 }, 1); for (const s of [-1, 1]) for (let l = 0; l < 2; l++) for (let i = 0; i < 3; i++) o.caixa(9.4, 3.4, 1.4, mat(['#a8643a', '#96562f', '#b87245'][(i + l) % 3], .8), { pos: [(i - 1) * 10.6 + (l ? 2.4 : -2.4), 4 + l * 4.4, s * 17], ao: 5 }, .4);
+    for (const [x, z] of QUINAS) o.caixa(7.4, 7, 7.4, mat('#6f665f', .75, .1), { pos: [x * 15, h + .6, z * 15] }, 1); for (const [x, y] of [[-3, 0], [3, 0], [0, 4]]) o.bola(2.7, M.preto, { pos: [x, h + 1.4 + y * .9, 15.8] }, 9); if (lvl >= 3) for (const [x, z] of QUINAS) o.bola(1.7, M.ouro, { pos: [x * 15, h + 5, z * 15] }, 7);
+  },
+  sniper(o, h) { // torre de vigia de mármore escuro com runas acesas
+    o.torno([[20, 0], [18.4, 3], [16.4, h * .55], [18, h - 1], [0, h - 1]], mat('#4b4080', .4, .35), { ao: 10, rot: [0, PI / 8, 0] }, 8); for (let i = 0; i < 4; i++) { const a = i * PI / 2; o.caixa(1, h - 6, 3, luz('#b197fc', 1.7), { pos: [Math.cos(a) * 16.8, h / 2, Math.sin(a) * 16.8], rot: [0, -a, 0] }, .2); }
+    for (const [x, z] of QUINAS) { o.caixa(5, h + 5, 5, mat('#6b5bb0', .35, .5), { pos: [x * 15, (h + 5) / 2, z * 15], ao: 8 }, 1); o.bola(1.8, luz('#d0bcff', 2), { pos: [x * 15, h + 6.6, z * 15] }, 7); }
+  },
+  push(o, h) { // casa de ventilação: grades claras nas paredes e uma biruta em cada canto
+    o.caixa(33, h - 1, 33, mat('#8f4a68', .6, .2), { pos: [0, h / 2, 0], ao: 9 }, 4); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { o.caixa(19, 1.3, 1.6, mat('#ffe3ee', .5), { pos: [0, 4.6 + i * 2.5, s * 16.6], rot: [s * .5, 0, 0] }, .2); o.caixa(1.6, 1.3, 19, mat('#ffe3ee', .5), { pos: [s * 16.6, 4.6 + i * 2.5, 0], rot: [0, 0, -s * .5] }, .2); }
+    for (const [x, z] of QUINAS) { o.cil(1.1, 1.4, h + 9, M.branco, { pos: [x * 15.4, (h + 9) / 2, z * 15.4], ao: 8 }, 6); o.cil(2.3, 1.5, 3.4, mat('#f783ac', .6, 0, .2), { pos: [x * 15.4 + 2, h + 8, z * 15.4], rot: [0, 0, PI / 2], fx: [0, .012, 0, 0] }, 7); o.cil(1.5, .8, 3.4, mat('#ffe3ee', .6), { pos: [x * 15.4 + 5.2, h + 7.8, z * 15.4], rot: [0, 0, PI / 2], fx: [0, .02, 0, 0] }, 7); }
+  },
+};
+const QUINAS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+function base(tipo, lvl) {
+  const o = new Obra(), h = alturaBase(lvl), cor = BORDA[lvl] || COR[tipo], gira = lvl === 6 ? { fx: [0, 0, .6, 0] } : {};
+  o.caixa(38.6, 3.4, 38.6, mat(PEDRA[tipo], .8, .05), { pos: [0, 1.7, 0], ao: 4 }, .9); // sapata encostada na vizinha: é ela que faz o labirinto parecer parede
+  ENFEITE[tipo](o, h, lvl);
+  o.com(gira, () => {
+    o.chapa(contorno(lvl, .86), 3, lvl ? luz(cor, lvl >= 5 ? .95 : .55) : mat(cor, .4, .2, .45), { pos: [0, h - 2.6, 0] }, .8);
+    o.chapa(contorno(lvl, .74), 1.6, mat(TOPO[tipo], .55, .25), { pos: [0, h - .9, 0] }, .5);
+  });
+  // estandarte da família na frente, com uma luz por estágio
+  o.caixa(11, 8.5, .9, mat(COR[tipo], .6, 0, .3), { pos: [0, 5.4, 19] }, .2); o.caixa(12.4, 1.4, 1.6, M.ouro, { pos: [0, 9.9, 19] }, .3);
+  for (let i = 0; i < lvl; i++) o.bola(1.75, luz(cor, 2.6), { pos: [(i - (lvl - 1) / 2) * 5, 2.6, 20] }, 7);
+  return o.fim(1 / 40);
+}
+
+// ---------- pedaços que se repetem ----------
+const arco = (o, x, y, raio, mt, abre = 1.15, esp = 1.5, corda = true) => {
+  const pts = []; for (let i = 0; i <= 10; i++) { const a = -abre + i * abre / 5; pts.push([x + Math.cos(a) * raio, y, Math.sin(a) * raio]); }
+  o.tubo(pts, esp, mt, {}, 18);
+  for (const s of [-1, 1]) { const p = [x + raio * Math.cos(abre), y, s * raio * Math.sin(abre)]; o.bola(esp * 1.35, mt, { pos: p }, 8); if (corda) o.barra(p, [x - 1, y, 0], .35, M.corda, {}, 4); }
+};
+const flecha = (o, y, z, de, ate, ponta = M.aco, k = 1) => {
+  o.barra([de, y, z], [ate, y, z], .75 * k, mat('#ffe8c2', .6), {}, 6); o.cone(2.5 * k, 6 * k, ponta, { pos: [ate + 2.4, y, z], rot: [0, 0, -PI / 2] }, 6);
+  for (const g of [0, PI / 2]) o.caixa(4.5, .5, 4.6 * k, M.pena, { pos: [de + 1, y, z], rot: [g + .5, 0, 0] }, .1);
+};
+const roda = (o, x, y, z, r) => {
+  o.toro(r, r * .2, M.madeira, { pos: [x, y, z] }, 18); for (let i = 0; i < 4; i++) o.caixa(r * 1.9, r * .2, r * .2, M.madeiraEsc, { pos: [x, y, z], rot: [0, 0, i * PI / 4] }, .1);
+  o.cil(r * .28, r * .28, r * .7, M.ouro, { pos: [x, y, z], rot: [PI / 2, 0, 0] }, 8);
+};
+const floco = (o, y, r, mt, esp = 1, ex = {}, centro = [0, 0]) => {
+  for (let i = 0; i < 6; i++) {
+    const a = i * PI / 3, p = k => [centro[0] + Math.cos(a) * r * k, y, centro[1] + Math.sin(a) * r * k]; o.barra(p(0), p(1), esp, mt, ex, 5, esp * .7);
+    for (const s of [-1, 1]) { const b = a + s * .85, q = p(.5); o.barra(q, [q[0] + Math.cos(b) * r * .38, y, q[2] + Math.sin(b) * r * .38], esp * .75, mt, ex, 5, esp * .4); }
+  }
+};
+const coluna = (o, h, r, mt) => o.torno([[r * 1.5, 0], [r * 1.5, 1.5], [r, 3], [r * .85, h - 2], [r * 1.25, h]], mt, {}, 12);
+
+const CABECA = {
+  arrow: [
+    o => { coluna(o, 9, 3, M.madeiraEsc); arco(o, -5, 11, 14, M.madeira, 1.15, 1.7); flecha(o, 11, 0, -9, 10); },
+    o => { coluna(o, 10, 3.2, M.madeiraEsc); arco(o, -7, 12, 17.5, mat('#e8a15c', .55), 1.25, 1.9); o.bola(2.2, M.ouro, { pos: [10, 12, 0] }); flecha(o, 12.4, 0, -12, 13); },
+    o => { coluna(o, 9, 3.6, M.acoEsc); o.caixa(25, 4, 5, M.madeira, { pos: [-2, 12, 0] }); arco(o, -1, 13, 14, M.aco, 1.25, 1.7); o.caixa(5, 6, 8, M.acoEsc, { pos: [-13, 12, 0] }); flecha(o, 15, 0, -7, 12); },
+    o => {
+      for (const s of [-1, 1]) roda(o, 0, 5.5, s * 9, 5.5); o.barra([0, 5.5, -9], [0, 5.5, 9], 1.2, M.acoEsc); o.caixa(27, 5, 8, M.madeira, { pos: [-1, 11, 0] }); o.caixa(3, 6, 9, M.bronze, { pos: [7, 11, 0] });
+      for (const s of [-1, 1]) { o.barra([4, 13, s * 3], [9, 13, s * 13], 1.7, M.madeira); o.barra([9, 13, s * 13], [2, 13, s * 16], 1.3, M.madeira); o.barra([2, 13, s * 16], [-9, 13, 0], .4, M.corda, {}, 4); } flecha(o, 15, 0, -9, 15, M.ouro, 1.35);
+    },
+    o => {
+      coluna(o, 8, 5, M.acoEsc); o.caixa(22, 7, 16, M.madeiraEsc, { pos: [-3, 11, 0] }); for (const s of [-1, 1]) o.caixa(22.6, 2, 2, M.bronze, { pos: [-3, 14, s * 7] }); o.caixa(6, 4, 10, M.acoEsc, { pos: [-13, 13, 0] });
+      for (const s of [-1, 1]) { o.barra([3, 14, s * 7], [11, 14, s * 14], 1.6, M.aco); o.barra([11, 14, s * 14], [3, 14, s * 17], 1.2, M.aco); o.barra([3, 14, s * 17], [-9, 14.5, 0], .4, M.corda, {}, 4); flecha(o, 16, s * 4, -9, 14, luz('#66e4ff', 1.6), 1.15); }
+    },
+    o => {
+      coluna(o, 9, 4, M.ouro); o.bola(8, luz('#ff9d2e', 1.5), { pos: [-3, 14, 0] }, 18);
+      for (let i = 0; i < 10; i++) { const a = i * PI2 / 10; o.cone(1.7, 8, luz('#ffd43b', 1.8), { pos: [Math.cos(a) * 13, 13, Math.sin(a) * 13], rot: [0, -a, -PI / 2], ordem: 'YZX', fx: [0, 0, .8, 0] }, 4); }
+      arco(o, -5, 20, 16, M.ouro, 1.3, 1.9); flecha(o, 20, 0, -9, 14, luz('#fff3bf', 2), 1.2);
+    },
+    o => { // fênix de asas abertas
+      coluna(o, 10, 4, M.ouro); o.bola(6.4, luz('#ff7a2e', 1), { pos: [-1, 16, 0], esc: [1.35, 1, .95] }, 14); o.bola(4, luz('#ffb03b', 1.2), { pos: [8, 21, 0] }, 12); o.cone(1.6, 5, M.ouro, { pos: [13, 20.5, 0], rot: [0, 0, -PI / 2] }, 6);
+      for (const s of [-1, 1]) { o.bola(.9, M.preto, { pos: [10.5, 22.5, s * 2.2] }, 6); for (let i = 0; i < 6; i++) { const a = .1 + i * .3, l = 20 - i * 1.6; o.chapa([[0, 0], [2.6, l * .4], [0, l], [-2.6, l * .4]].map(([x, z]) => [x, z * s]), 1.2, luz(['#ff4d3b', '#ff6b35', '#ff8f33', '#ffb03b', '#ffd43b', '#ffe98a'][i], 1.25), { pos: [2 - i * 1.6, 17 + i * .5, s * 3], rot: [0, -s * a, 0], fx: [0, .012, 0, 0] }, .4); } }
+      for (const i of [-1, 0, 1]) o.cone(2, 13, luz(i ? '#ff6b35' : '#ffd43b', 1.4), { pos: [-13, 16, i * 4], rot: [0, i * .35, PI / 2], fx: [0, .02, 0, 0] }, 5);
+      for (const i of [-1, 0, 1]) o.cone(.9, 5, luz('#ffd43b', 2.2), { pos: [6.5 - Math.abs(i), 26, i * 2], rot: [i * .4, 0, .3] }, 5);
+    },
+  ],
+  gun: [
+    o => { for (const a of [0, 2.1, 4.2]) o.barra([Math.cos(a) * 9, 0, Math.sin(a) * 9], [0, 8, 0], 1.1, M.acoEsc); o.caixa(13, 8, 9, mat('#8e9aa8', .4, .75), { pos: [-5, 12, 0] }); o.cano(0, 12, 0, 17, 2.4, M.aco); o.caixa(5, 7, 5, M.acoEsc, { pos: [-4, 11, 7] }); },
+    o => { coluna(o, 7, 4, M.acoEsc); o.caixa(14, 8, 14, mat('#8e9aa8', .4, .75), { pos: [-6, 12, 0] }); for (const s of [-1, 1]) o.cano(0, 12.5, s * 4.2, 17, 2.3, M.aco); o.cil(4.5, 4.5, 6, M.acoEsc, { pos: [-6, 12, 9.5], rot: [PI / 2, 0, 0] }); o.caixa(8, 1.6, 10, M.ouro, { pos: [-6, 16.4, 0] }); },
+    o => { coluna(o, 7, 4.5, M.acoEsc); o.caixa(15, 9, 17, mat('#7b8794', .4, .75), { pos: [-6, 12.5, 0] }, 2); for (const z of [-5.6, 0, 5.6]) o.cano(0, 13, z, 18, 2.1, M.aco); o.caixa(2.6, 5.4, 18, M.acoEsc, { pos: [11, 13, 0] }); o.bola(3.4, luz('#ffd43b', 1.6), { pos: [-6, 17, 0] }); },
+    o => { coluna(o, 8, 5, M.acoEsc); o.cil(8.5, 8.5, 13, mat('#6a7683', .4, .8), { pos: [-7, 14, 0], rot: [0, 0, PI / 2] }, 14); gatling(o, 14, 0, 5, 5.2, 1.9, 21, M.branco, 8); o.cil(4.6, 4.6, 8, M.acoEsc, { pos: [-7, 10, 11], rot: [PI / 2, 0, 0] }); o.cil(1.8, 1.8, 9, luz('#ffd43b', 1.3), { pos: [-7, 10, 11], rot: [PI / 2, 0, 0] }); },
+    o => { coluna(o, 7, 5.5, M.preto); o.caixa(16, 10, 21, M.preto, { pos: [-7, 13, 0] }, 2.4); o.caixa(9, 2, 7, luz('#ff3b3b', 1.4), { pos: [-7, 18, 0] }); for (const s of [-1, 1]) { o.cano(-1, 13.5, s * 5.4, 17, 3.1, M.aco, mat('#d33434', .35, .5)); o.cone(3, 7, luz('#ff6b6b', .9), { pos: [18.5, 13.5, s * 5.4], rot: [0, 0, -PI / 2], fx: [0, 0, 0, 0] }, 5); o.caixa(12, 3, 3, mat('#d33434', .4, .5), { pos: [-7, 17, s * 9] }); } },
+    o => { // vulcão
+      o.torno([[15, 0], [12, 5], [8.5, 9], [7, 9]], mat('#4b3a38', .9), {}, 9); for (let i = 0; i < 7; i++) { const a = i * PI2 / 7; o.barra([Math.cos(a) * 14, 1.4, Math.sin(a) * 14], [Math.cos(a) * 8.5, 9.4, Math.sin(a) * 8.5], 1, luz('#ff6b22', 2.4)); o.cone(2.2, 8, luz(i % 2 ? '#ff6b35' : '#ffd43b', 1.7), { pos: [Math.cos(a) * 10, 11, Math.sin(a) * 10], fx: [0, .05, 1.1, 0] }, 5); }
+      o.bola(8.5, M.preto, { pos: [-4, 15, 0] }, 16); o.bola(4, luz('#ff6b22', 2), { pos: [-4, 20.4, 0] }, 12); for (const z of [-5, 0, 5]) o.cano(0, 16, z, 19, 2.2, M.acoEsc, luz('#ff922b', 1.6));
+    },
+    o => { // furacão: dois tambores girando e anéis de vento
+      coluna(o, 7, 5, M.acoEsc); o.caixa(14, 11, 23, mat('#59636f', .35, .8), { pos: [-7, 14, 0] }, 3); o.bola(4.4, luz('#58dcff', 2), { pos: [-7, 20, 0] }, 14);
+      for (const s of [-1, 1]) { gatling(o, 14, s * 7.4, 4, 3.6, 1.5, 21, M.branco, 0); o.toro(4.8, .9, luz('#58dcff', 1.8), { pos: [14, 14, s * 7.4], rot: [0, PI / 2, 0] }); }
+      for (let i = 0; i < 3; i++) o.toro(17, .9, luz('#9cecff', 1.4), { pos: [0, 8 + i * 5, 0], rot: [PI / 2, 0, i * 2.1], fx: [0, 0, 4 + i, 0] }, 14, 1.5);
+    },
+  ],
+  ice: [
+    o => { o.cristal(6.5, 21, gelo('#7cc4ff')); for (let i = 0; i < 5; i++) { const a = i * PI2 / 5 + .4; o.cristal(3, 10, gelo('#cfeaff'), { pos: [Math.cos(a) * 8.5, 0, Math.sin(a) * 8.5], rot: [Math.sin(a) * .35, 0, -Math.cos(a) * .35] }, 5); } },
+    o => { coluna(o, 9, 3.5, gelo('#4d9fe0')); o.bola(4.4, gelo('#4dabf7', .6), { pos: [0, 14, 0] }, 10); floco(o, 14, 16, gelo('#e2f3ff', .55), 1.5, { fx: [0, 0, .5, 0] }); },
+    o => { coluna(o, 9, 4, gelo('#4d9fe0')); o.toro(15.5, 1.5, gelo('#a5d8ff', .8), { pos: [0, 13, 0], rot: [PI / 2, 0, 0] }, 30); floco(o, 14, 14.5, gelo('#ffffff', .6), 1.6, { fx: [0, 0, -.6, 0] }); o.cristal(3.6, 9, gelo('#74c0fc', .7), { pos: [0, 13, 0] }); },
+    o => { o.cristal(6, 24, gelo('#8fd0ff', .5)); floco(o, 13, 10, gelo('#ffffff', .6), 1.3, { fx: [0, 0, .7, 0] }); for (let i = 0; i < 3; i++) { const a = i * PI2 / 3; floco(o, 17 + i * 2, 6.2, gelo('#d8efff', .9), 1, { fx: [0, 0, 1.6, 0] }, [Math.cos(a) * 14, Math.sin(a) * 14]); } },
+    o => { coluna(o, 9, 5, gelo('#4d9fe0')); o.toro(12, 1.4, gelo('#74c0fc', .8), { pos: [0, 11, 0], rot: [PI / 2, 0, 0] }, 26); const L = gelo('#d5eeff', .5); o.add(new Obra().cristal(6, 40, L, {}, 6).fim(), L, { pos: [-16, 17, 0], rot: [0, 0, -PI / 2] }); for (const s of [-1, 1]) for (const k of [0, 1]) o.barra([-2 - k * 6, 17, s * 3], [-13 - k * 3, 18, s * (13 - k * 4)], 2.6, gelo('#5fb4fb', .6), {}, 5, .3); },
+    o => { o.cil(17, 18, 2.4, mat('#1c7ed6', .05, .2, .35), { pos: [0, 1.2, 0] }, 24); for (const [x, z, r, h, c] of [[0, 0, 9, 30, '#eaf6ff'], [-9, 3, 6, 19, '#bfe2ff'], [8, 4, 6, 17, '#a8d6ff'], [2, -9, 6, 21, '#d6edff'], [4, 10, 4, 11, '#ffffff'], [-6, -8, 4.5, 14, '#8fc9ff']]) o.cristal(r, h, gelo(c, .35), { pos: [x, 1, z], rot: [z * .012, x, -x * .012] }, 5); },
+    o => { // era glacial: coroa de lanças em volta de um núcleo
+      o.toro(17, 1.3, luz('#9cecff', 1.7), { pos: [0, 8, 0], rot: [PI / 2, 0, 0], fx: [0, 0, 1, 0] }, 32); for (let i = 0; i < 8; i++) { const a = i * PI2 / 8, g = i % 2; o.cristal(g ? 3 : 4, g ? 14 : 21, gelo(g ? '#74c0fc' : '#eaf6ff', .55), { pos: [Math.cos(a) * 6, 6, Math.sin(a) * 6], rot: [0, -a, -(g ? 1.2 : .95)], ordem: 'YZX', fx: [0, 0, .5, 0] }, 5); }
+      o.bola(7, gelo('#ffffff', .9), { pos: [0, 15, 0] }, 16); o.bola(3.6, luz('#2b8fff', 2.4), { pos: [0, 21, 0] }, 12); o.toro(11, .8, luz('#ffffff', 1.4), { pos: [0, 21, 0], rot: [PI / 2 + .35, 0, 0], fx: [0, 0, -1.6, 0] }, 26);
+    },
+  ],
+  cannon: [
+    o => { for (const s of [-1, 1]) roda(o, -2, 7.5, s * 8, 7.5); o.caixa(16, 4, 10, M.madeira, { pos: [-4, 7, 0] }); o.cano(-9, 12, 0, 25, 6, mat('#4f5968', .4, .8)); o.bola(6.4, mat('#4f5968', .4, .8), { pos: [-9, 12, 0] }); },
+    o => { for (const s of [-1, 1]) roda(o, -3, 8.5, s * 9.5, 8.5); o.caixa(18, 5, 11, M.madeiraEsc, { pos: [-5, 8, 0] }); o.cano(-10, 13.5, 0, 28, 6.8, M.bronze, mat('#8c5a2c', .35, .9)); for (const x of [-3, 5]) o.cil(7.5, 7.5, 2.4, M.ouro, { pos: [x, 13.5, 0], rot: [0, 0, PI / 2] }, 16); o.bola(7, M.bronze, { pos: [-10, 13.5, 0] }); o.bola(2.6, M.ouro, { pos: [-17, 13.5, 0] }, 8); },
+    o => { o.caixa(28, 6, 20, M.acoEsc, { pos: [0, 3.5, 0] }, 2); for (const s of [-1, 1]) for (const x of [-9, 0, 9]) o.cil(3.6, 3.6, 3, M.preto, { pos: [x, 3.2, s * 11], rot: [PI / 2, 0, 0] }); o.cano(-8, 14, 0, 22, 9.4, mat('#6c7784', .4, .8)); o.cil(10.6, 10.6, 3.4, mat('#ff922b', .4, .3, .5), { pos: [1, 14, 0], rot: [0, 0, PI / 2] }, 18); o.bola(9, M.acoEsc, { pos: [-8, 14, 0] }); },
+    o => { o.torno([[17, 0], [16, 4], [12.5, 9], [13.5, 13], [14, 18], [11.4, 19.5], [9, 18], [8.4, 8], [0, 7]], mat('#59636f', .42, .75), {}, 20); o.toro(12.6, 1.5, luz('#ff922b', 1.7), { pos: [0, 19, 0], rot: [PI / 2, 0, 0] }, 28); o.bola(5.6, mat('#15181d', .3, .8), { pos: [0, 13, 0] }); o.cone(1.4, 5, luz('#ff922b', 2.5), { pos: [0, 20, 0] }, 6); for (let i = 0; i < 6; i++) { const a = i * PI2 / 6; o.bola(1.6, M.aco, { pos: [Math.cos(a) * 15, 5, Math.sin(a) * 15] }, 7); } },
+    o => { coluna(o, 7, 7, M.acoEsc); o.caixa(15, 12, 24, M.preto, { pos: [-9, 13, 0] }, 2.4); for (const s of [-1, 1]) { o.cano(-5, 14, s * 6.6, 25, 4.9, mat('#59636f', .4, .8), mat('#e8590c', .4, .4, .3)); o.cil(5.8, 5.8, 2, M.ouro, { pos: [6, 14, s * 6.6], rot: [0, 0, PI / 2] }, 14); } o.bola(4, luz('#ff922b', 1.8), { pos: [-9, 19.5, 0] }, 12); },
+    o => { for (const s of [-1, 1]) roda(o, -4, 7.5, s * 13, 7.5); o.caixa(20, 7, 18, M.preto, { pos: [-6, 9, 0] }, 2); o.cano(-5, 16, 0, 31, 5.4, mat('#59636f', .38, .85)); o.cil(6.6, 6.6, 3, luz('#ff922b', 1), { pos: [15, 16, 0], rot: [0, 0, PI / 2] }, 14); for (const s of [-1, 1]) o.caixa(5, 17, 11, mat('#e8590c', .45, .4), { pos: [1, 14, s * 9], rot: [0, s * -.35, 0] }, 1.4); o.caixa(11, 9, 10, M.acoEsc, { pos: [-13, 16, 0] }, 2); for (const s of [-1, 1]) o.cil(1.7, 1.7, 14, M.aco, { pos: [2, 20.5, s * 3.4], rot: [0, 0, PI / 2] }, 8); },
+    o => { // plasma
+      coluna(o, 8, 7, M.preto); o.bola(10.5, M.acoEsc, { pos: [-8, 16, 0] }, 18); o.bola(5, luz('#ff6b35', 2), { pos: [-8, 23.5, 0] }, 12); o.cano(-4, 16, 0, 18, 5.6, M.preto, M.acoEsc); for (let i = 0; i < 3; i++) o.toro(8.4 - i * .8, 1.3, luz('#30d5ee', 2), { pos: [1 + i * 5, 16, 0], rot: [0, PI / 2, 0] }, 20); o.bola(5.4, luz('#b8f6ff', 2.2), { pos: [17, 16, 0], fx: [.02, 0, 0, 0] }, 14);
+      for (const s of [-1, 1]) o.barra([-9, 20, s * 8], [12, 20, s * 5], 1.2, luz('#30d5ee', 1.4));
+    },
+  ],
+  sniper: [
+    o => { pedestal(o, 11); fuzil(o, 16, mat('#8c7ae6', .4, .35), 1); },
+    o => { pedestal(o, 11); fuzil(o, 16, mat('#8c7ae6', .4, .35), 1.05); luneta(o, 21.5, '#74c0fc'); },
+    o => { pedestal(o, 12); fuzil(o, 17, mat('#6741d9', .38, .5), 1.3, M.acoEsc); luneta(o, 24.5, '#ff6b6b'); o.caixa(6, 6, 9, M.preto, { pos: [19.5, 17.5, 0] }); for (const s of [-1, 1]) o.barra([8, 16, 0], [12, 6, s * 9], 1.1, M.aco); },
+    o => { pedestal(o, 11); o.caixa(17, 11, 15, mat('#5f3dc4', .38, .5), { pos: [-8, 17, 0] }, 2.4); for (const s of [-1, 1]) o.caixa(27, 4, 3.4, M.aco, { pos: [9, 17, s * 5] }); for (let i = 0; i < 4; i++) o.caixa(1.8, 2.2, 7, luz('#4fe3ff', 2), { pos: [3 + i * 5.4, 17, 0] }, .3); o.bola(4.2, luz('#4fe3ff', 1.8), { pos: [-8, 23, 0] }); },
+    o => { pedestal(o, 12); o.chapa([[-15, -7], [2, -6.5], [14, -3], [14, 3], [2, 6.5], [-15, 7]], 9, M.branco, { pos: [0, 13, 0] }, 2); o.caixa(11, 3, 7, mat('#d02a2a', .35, .3, .4), { pos: [-7, 22.4, 0] }); o.caixa(12, 2, 1.6, M.preto, { pos: [5, 22, 0] }); o.cano(13, 17.5, 0, 5, 3.2, M.acoEsc); o.bola(2.6, luz('#ff4d4d', 4), { pos: [19, 17.5, 0] }, 10); for (const s of [-1, 1]) o.caixa(17, 1.4, 1.4, luz('#ff4d4d', 1.6), { pos: [-5, 17.5, s * 7.2], rot: [0, 0, 0] }); },
+    o => { pedestal(o, 11); o.bola(10, mat('#4a3690', .3, .6), { pos: [-6, 18, 0] }, 18); o.bola(4.4, luz('#4fe3ff', 2.2), { pos: [-6, 25, 0] }, 12); for (let i = 0; i < 3; i++) { const a = i * PI2 / 3 + .5, y = Math.cos(a), z = Math.sin(a); o.tubo([[-4, 18 + y * 7, z * 7], [6, 18 + y * 10, z * 10], [18, 18 + y * 4, z * 4]], 1.6, mat('#b197fc', .3, .6, .25)); } o.bola(4, luz('#c9f7ff', 3), { pos: [13, 18, 0], fx: [.02, 0, 0, 0] }, 12); o.toro(6.4, .7, luz('#4fe3ff', 2), { pos: [13, 18, 0], rot: [0, PI / 2, 0] }, 20); },
+    o => { // olho cósmico
+      o.torno([[8, 0], [5, 3], [2.5, 8], [5, 11]], mat('#4a3690', .3, .6), {}, 12); o.bola(11, mat('#dfe6f5', .2, 0, .05), { pos: [0, 22, 0] }, 22); o.bola(7.4, luz('#6a35ff', .9), { pos: [3, 26.6, 0] }, 18); o.bola(4.3, mat('#07070d', .05, .2), { pos: [4.6, 30.4, 0] }, 14); o.bola(1.5, luz('#ffffff', 3), { pos: [3.4, 34.2, -1.8] }, 8);
+      o.toro(17, .9, luz('#b197fc', 1.8), { pos: [0, 20, 0], rot: [PI / 2 + .3, 0, 0], fx: [0, 0, 1, 0] }, 36); o.toro(15, .8, luz('#4fe3ff', 1.8), { pos: [0, 20, 0], rot: [PI / 2 - .35, .3, 0], fx: [0, 0, -1.5, 0] }, 36); o.bola(2.3, luz('#b197fc', 2.5), { pos: [17, 20, 0], fx: [0, 0, 1, 0] }, 9); o.bola(2.3, luz('#4fe3ff', 2.5), { pos: [-15, 20, 0], fx: [0, 0, -1.5, 0] }, 9);
+    },
+  ],
+  push: [
+    o => { coluna(o, 9, 3.4, M.madeiraEsc); o.barra([-15, 12, 0], [-3, 12, 0], 1.5, M.madeira); for (let i = -3; i <= 3; i++) { const a = i * .33; o.caixa(17, 1.1, 4.6, mat(i % 2 ? '#ff9dc0' : '#fff0f5', .55, 0, .12), { pos: [-3 + Math.cos(a) * 9, 12.6 + (i % 2) * .5, Math.sin(a) * 9], rot: [0, -a, 0], fx: [0, .018, 0, 0] }, .3); } o.bola(2.9, M.ouro, { pos: [-3, 13, 0] }, 9); },
+    o => { coluna(o, 9, 3.4, M.acoEsc); o.toro(11.5, 1, M.branco, { pos: [2, 17, 0], rot: [0, PI / 2, 0] }, 28); for (let i = 0; i < 4; i++) { const a = i * PI / 4; o.barra([3.6, 17 + Math.cos(a) * 11.5, Math.sin(a) * 11.5], [3.6, 17 - Math.cos(a) * 11.5, -Math.sin(a) * 11.5], .4, M.aco, {}, 4); } helice(o, 1, 17, 10.6, 3, mat('#ff8fb8', .45, .1, .2), 7, .8); o.cil(4, 3, 8, mat('#a8466c', .4, .4), { pos: [-5, 17, 0], rot: [0, 0, PI / 2] }, 12); o.bola(2.4, M.ouro, { pos: [3.4, 17, 0] }, 9); },
+    o => { coluna(o, 8, 4.4, M.acoEsc); o.bola(8.6, mat('#c2557f', .4, .35), { pos: [-9, 14, 0], esc: [1.1, 1, 1] }, 16); for (const x of [-13, -9, -5]) o.toro(8.8 - Math.abs(x + 9) * .3, .9, M.ouro, { pos: [x, 14, 0], rot: [0, PI / 2, 0] }, 20); corneta(o, -4, 14, 0, 9.6, 19, mat('#ff8fb8', .4, .25), mat('#5c1f3d', .6)); },
+    o => { coluna(o, 8, 5, M.acoEsc); o.torno([[11.6, -8], [13.4, -5], [13.6, 5], [12.4, 8], [11, 7], [11, -7], [11.6, -8]], mat('#d3698f', .35, .5), { pos: [0, 18, 0], rot: [0, 0, -PI / 2] }, 26); o.toro(12.4, 1.1, luz('#ff9dc0', 1.5), { pos: [8, 18, 0], rot: [0, PI / 2, 0] }, 30); helice(o, 3, 18, 10.8, 9, M.branco, 8.5, .42); o.cone(4.2, 8, mat('#e64980', .35, .4, .25), { pos: [8, 18, 0], rot: [0, 0, -PI / 2] }, 12); o.cone(4.2, 9, M.acoEsc, { pos: [-8, 18, 0], rot: [0, 0, PI / 2] }, 12); },
+    o => { coluna(o, 8, 5.5, M.preto); o.caixa(15, 8, 12, mat('#8f2f56', .4, .4), { pos: [-9, 14, 0] }, 2); for (const [x, g] of [[-1, 7], [6, -8.5]]) { o.toro(12, 1.3, x < 0 ? M.aco : luz('#ff9dc0', 1.4), { pos: [x, 18, 0], rot: [0, PI / 2, 0] }, 30); helice(o, x, 18, 11, 4, mat(x < 0 ? '#ffd3e2' : '#ff78a8', .4, .2, .2), g, .7); } o.bola(3, M.ouro, { pos: [8, 18, 0] }, 10); for (const s of [-1, 1]) corneta(o, -8, 13, s * 14, 5.6, 19, mat('#e64980', .4, .3), mat('#5c1f3d', .6)); },
+    o => { // ciclone: funil de anéis abertos girando
+      o.torno([[12, 0], [9, 3], [4, 5]], mat('#8f2f56', .4, .4), {}, 14); o.bola(3.6, luz('#ffd3e2', 2), { pos: [0, 6, 0] }, 12);
+      for (let i = 0; i < 7; i++) o.toro(3.6 + i * 2.2, 1.15 + i * .1, mat(i % 2 ? '#ff78a8' : '#ffe3ee', .4, 0, .55), { pos: [0, 6 + i * 3.4, 0], rot: [PI / 2 + .07, 0, i * .9], fx: [0, 0, 5.4 - i * .35, 0] }, 22, 4.6);
+      for (let i = 0; i < 6; i++) { const a = i * PI2 / 6, r = 9 + i % 3 * 3; o.caixa(2.2, 2.2, 2.2, M.ouro, { pos: [Math.cos(a) * r, 14 + i * 2, Math.sin(a) * r], rot: [a, a, 0], fx: [0, 0, 4.2, 0] }, .4); }
+    },
+    o => { // tufão: dois funis em sentidos opostos, olho aceso e nuvem em volta
+      o.torno([[14, 0], [10, 3], [5, 5]], mat('#5c1f3d', .35, .5), {}, 16); o.bola(6, luz('#d8fbff', 1.6), { pos: [0, 24, 0] }, 16); o.bola(2.9, luz('#24b8e0', 2.6), { pos: [0, 29, 0] }, 10);
+      for (let i = 0; i < 8; i++) o.toro(4 + i * 2.1, 1.2 + i * .08, mat(i % 2 ? '#ff5f98' : '#fff0f5', .4, 0, .6), { pos: [0, 5 + i * 3, 0], rot: [PI / 2 + .1, 0, i * .8], fx: [0, 0, 6.4 - i * .4, 0] }, 22, 4.3);
+      for (let i = 0; i < 3; i++) o.toro(9 + i * 5.4, .9, luz('#8eeaff', 1.5), { pos: [0, 11 + i * 7, 0], rot: [PI / 2 - .12, 0, i * 2], fx: [0, 0, -4.6 + i, 0] }, 24, 3.4);
+      for (let i = 0; i < 9; i++) { const a = i * PI2 / 9; o.bola(3.1 + i % 3 * .7, mat('#ffe3ee', .8, 0, .25), { pos: [Math.cos(a) * 19, 27, Math.sin(a) * 19], fx: [0, 0, 2.2, 0] }, 7); }
+    },
+  ],
+};
+// hélice em pé, de frente para o alvo; giro (radianos/s) feito na placa de vídeo
+function helice(o, x, y, raio, n, mt, giro, larg = .55) { for (let i = 0; i < n; i++) { const a = i * PI2 / n; o.caixa(1.1, raio * .86, raio * larg, mt, { pos: [x, y + Math.cos(a) * raio * .55, Math.sin(a) * raio * .55], rot: [a, .5, 0], fx: [0, 0, 0, giro], hx: y }, .3); } }
+// corneta deitada no eixo X, aberta para a frente
+const corneta = (o, x, y, z, r, comp, mt, dentro) => { o.torno([[0, 0], [r * .34, 0], [r * .4, comp * .45], [r, comp]], mt, { pos: [x, y, z], rot: [0, 0, -PI / 2] }, 16); o.torno([[r * 1.08, comp], [r * .94, comp], [r * .36, comp * .5], [0, comp * .46]], dentro, { pos: [x, y, z], rot: [0, 0, -PI / 2] }, 16); o.toro(r, r * .1, M.branco, { pos: [x + comp, y, z], rot: [0, PI / 2, 0] }, 22); };
+// canos em volta de um eixo; giro (radianos/s) feito na placa de vídeo só quando o eixo está no meio (z = 0)
+function gatling(o, y, z, n, raio, r, comp, mt, giro) {
+  for (let i = 0; i < n; i++) { const a = i * PI2 / n; o.cano(-1, y + Math.sin(a) * raio, z + Math.cos(a) * raio, comp, r, mt, M.preto, { fx: [0, 0, 0, giro], hx: y }, 8); }
+  o.cil(raio + r, raio + r, 2, M.acoEsc, { pos: [comp * .62, y, z], rot: [0, 0, PI / 2] }, 14);
+}
+function pedestal(o, h) { o.torno([[10, 0], [9, 2.5], [4.5, 5], [3.6, h - 2], [6, h]], mat('#6b5bb0', .4, .5), {}, 10); o.toro(5.2, .9, luz('#b197fc', 1.2), { pos: [0, 5.4, 0], rot: [PI / 2, 0, 0] }, 16); }
+function fuzil(o, y, mt, k, coronha = M.madeira) { o.caixa(11, 5 * k, 4 * k, coronha, { pos: [-13, y - 1.5, 0], rot: [0, 0, .12] }, 1.2); o.caixa(16, 5.4 * k, 5 * k, mt, { pos: [-1, y, 0] }, 1.2); o.cano(6, y, 0, 17, 1.7 * k, M.aco); o.caixa(4, 7, 3.4, M.preto, { pos: [-1, y - 5, 0], rot: [0, 0, .2] }); }
+function luneta(o, y, cor) { o.cil(2.5, 2.5, 13, M.preto, { pos: [-1, y, 0], rot: [0, 0, PI / 2] }, 12); for (const x of [-7.5, 6]) o.cil(3.5, 3.5, 3.2, M.acoEsc, { pos: [x, y, 0], rot: [0, 0, PI / 2] }, 12); o.bola(2.7, luz(cor, 2.2), { pos: [7.4, y, 0] }, 10); }
+
+const cache = {};
+// altura = onde a cabeça assenta; boca = [frente, altura] de onde sai o tiro, em casas
+// quanto a arma é maior que o desenho original: dá para ler o que ela é sem fechar a vista do corredor de trás
+const TAM = { arrow: 1.42, gun: 1.4, ice: 1.34, cannon: 1.4, sniper: 1.36, push: 1.3 }, tamanho = (tipo, lvl) => tipo === 'push' && lvl >= 5 ? 1.12 : tipo === 'sniper' && lvl === 6 ? 1.12 : tipo === 'ice' && lvl === 5 ? 1.2 : tipo === 'arrow' && lvl === 6 ? 1.25 : TAM[tipo];
+const FRENTE = { arrow: 15, gun: 17, ice: 0, cannon: 18, sniper: 21, push: 14 }, ALTO = { arrow: 13, gun: 13, ice: 19, cannon: 14, sniper: 17, push: 15 };
+export function modeloTorre(tipo, lvl) {
+  const k = tipo + lvl; if (cache[k]) return cache[k];
+  const o = new Obra(); CABECA[tipo][lvl](o);
+  return cache[k] = { base: base(tipo, lvl), cabeca: o.fim(tamanho(tipo, lvl) / 40), altura: alturaBase(lvl) / 40, boca: [FRENTE[tipo] * tamanho(tipo, lvl) / 40, (alturaBase(lvl) + ALTO[tipo] * tamanho(tipo, lvl)) / 40], vira: tipo === 'push' ? lvl < 5 : tipo !== 'ice' || lvl === 4 };
+}

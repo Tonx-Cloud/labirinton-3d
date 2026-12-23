@@ -1,0 +1,1 @@
+{ "name": "LabirinTON 3D", "short_name": "LabirinTON", "lang": "pt-BR", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "any", "background_color": "#070a10", "theme_color": "#070a10", "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }] }

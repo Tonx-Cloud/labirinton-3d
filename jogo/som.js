@@ -1,0 +1,41 @@
+// Sons gerados na hora pelo navegador, sem nenhum arquivo de áudio.
+import{evolucao}from'./timbres.js';
+import{guarda}from'./ligacao.js';
+let AC=null,mestre=null,ruidoBuf=null,somLigado=false,ultimo={};
+export function ligarSom(liga){
+ if(!AC){AC=new AudioContext();mestre=AC.createGain();mestre.connect(AC.destination);ruidoBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=ruidoBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ somLigado=liga;if(liga)AC.resume();mestre.gain.value=liga?document.getElementById('vol').value/100:0;
+ const b=document.getElementById('b-som');b.textContent=liga?'🔊 Som':'🔇 Som';b.className=liga?'on':'';
+}
+function nota(f1,f2,dur,tipo='sine',vol=.3,quando=0){const t=AC.currentTime+quando,o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(mestre);o.start(t);o.stop(t+dur)}
+function chiado(dur,corte,vol=.3,quando=0,tipo='lowpass'){const t=AC.currentTime+quando,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=ruidoBuf;f.type=tipo;f.frequency.value=corte;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(mestre);s.start(t,Math.random()*.5);s.stop(t+dur)}
+const SONS={
+ arrow:()=>{nota(900,300,.07,'triangle',.12);chiado(.03,3000,.08,0,'highpass')},
+ gun:()=>chiado(.04,1800,.14),
+ ice:()=>{nota(1800,2400,.18,'sine',.08);nota(2400,1600,.22,'sine',.06,.05)},
+ cannon:()=>{nota(140,40,.28,'sine',.5);chiado(.25,600,.35)},
+ sniper:()=>{chiado(.12,2500,.3,0,'highpass');nota(500,80,.16,'sawtooth',.14)},
+ push:()=>{chiado(.24,700,.32,0,'bandpass');nota(260,640,.2,'sine',.09)},
+ magia:()=>{chiado(.06,6000,.5,0,'highpass');nota(1200,1200,.05,'square',.2);[523,659,784,988,1319,1568,2093].forEach((f,i)=>nota(f,f*1.02,.3,'sine',.14,.35+i*.11))},
+ morte:()=>{nota(420,70,.14,'square',.12);chiado(.09,900,.22)},
+ constroi:()=>{nota(180,90,.12,'sine',.5);chiado(.06,1200,.25);nota(600,600,.05,'square',.08,.09)},
+ funde:()=>{nota(90,880,.55,'sawtooth',.18);nota(180,1760,.55,'sine',.14);chiado(.55,900,.1,0,'bandpass');nota(160,35,.5,'sine',.6,.55);chiado(.35,1500,.35,.55);[784,988,1175,1568,2093].forEach((f,i)=>nota(f,f,.45,'triangle',.16,.62+i*.06))},
+ gelo:()=>{chiado(.7,5000,.25,0,'highpass');[2093,1760,1568,1319].forEach((f,i)=>nota(f,f*.98,.3,'sine',.14,i*.09))},
+ bomba:()=>{nota(110,28,.9,'sine',.7);chiado(.8,500,.5);chiado(.3,3000,.2,0,'highpass')},
+ turbo:()=>{nota(200,900,.35,'sawtooth',.2);[660,880,1100].forEach((f,i)=>nota(f,f*1.5,.12,'square',.12,.3+i*.09))},
+ evolui:()=>[523,659,784,1047].forEach((f,i)=>nota(f,f,.16,'triangle',.25,i*.07)),
+ vende:()=>{nota(988,988,.07,'square',.1);nota(1319,1319,.18,'square',.1,.07)},
+ bloqueado:()=>{nota(150,120,.16,'sawtooth',.3);nota(120,95,.2,'sawtooth',.3,.18)},
+ horda:()=>{nota(196,196,.22,'sawtooth',.2);nota(262,262,.4,'sawtooth',.2,.2)},
+ venceu:()=>[523,659,784,659,1047].forEach((f,i)=>nota(f,f,.14,'square',.12,i*.1)),
+ vazou:()=>{nota(660,220,.35,'square',.25)},
+ fim:()=>[392,330,262,196].forEach((f,i)=>nota(f,f*.97,.4,'sawtooth',.2,i*.3))
+};
+// evoluções tocam uma de cada vez, com pequeno intervalo, para dar para ouvir qual torre subiu
+let proxEvo=0;
+export function somEvolucao(familia,grau){if(!somLigado)return;const agora=performance.now(),q=Math.max(0,proxEvo-agora);if(q>900)return;proxEvo=agora+q+300;setTimeout(()=>{if(somLigado)evolucao(AC,mestre,ruidoBuf,familia,grau)},q)}
+// intervalo mínimo por som, senão em 4x vira uma barulheira só
+export function som(nome){if(!somLigado||!SONS[nome])return;const agora=performance.now(),min={arrow:110,gun:110,ice:300,cannon:220,sniper:220,push:250,morte:90,constroi:90,evolui:250,funde:400}[nome]||150;if(agora-(ultimo[nome]||0)<min)return;ultimo[nome]=agora;SONS[nome]()}
+document.getElementById('b-som').onclick=()=>{ligarSom(!somLigado);guarda.poe('som',somLigado?'1':'0');if(somLigado){SONS.evolui()}};
+document.getElementById('vol').oninput=()=>{if(somLigado)ligarSom(true)};
+

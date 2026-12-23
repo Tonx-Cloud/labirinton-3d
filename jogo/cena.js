@@ -1,0 +1,173 @@
+// Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js';
+
+export const QUALIDADES = {
+  alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
+  media: { nome: 'Média', pixel: .8, amostras: 2, cadaSombra: 4, sombra: 1024, brilho: true, particulas: .6 },
+  baixa: { nome: 'Baixa', pixel: .66, amostras: 0, cadaSombra: 4, sombra: 1024, brilho: false, particulas: .3 },
+  leve: { nome: 'Leve', pixel: .55, amostras: 0, cadaSombra: 4, sombra: 0, brilho: false, particulas: .15 },
+};
+export const COLS = 22, ROWS = 14;
+export const X = px => px / 40 - COLS / 2, Z = py => py / 40 - ROWS / 2;
+
+const TELA = `varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}`;
+
+// emPe: a câmera olha pela ponta da saída, então a entrada fica em cima e a saída embaixo
+export function criaCena(canvas, emPe = false) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false });
+  renderer.setPixelRatio(1); renderer.autoClear = false; renderer.info.autoReset = false;
+  const cena = new T.Scene(), cam = new T.PerspectiveCamera(17, 16 / 9, 15, 110);
+  const unico = materialUnico();
+
+  const sol = new T.DirectionalLight('#fff0d8', 3.1); sol.position.set(emPe ? 9 : -9, 20, 9); sol.target.position.set(0, 0, 0); cena.add(sol, sol.target);
+  Object.assign(sol.shadow.camera, { left: -13, right: 13, top: 10.5, bottom: -10.5, near: 5, far: 42 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .03; sol.shadow.radius = 2.5;
+  cena.add(new T.HemisphereLight('#b9d2ff', '#4a3a34', 1.15));
+
+  // nem todo celular desenha em textura de ponto flutuante: usa a melhor que esta placa aceitar. A primeira gasta metade da memória da segunda
+  const gl = renderer.getContext(), aceita = (f, fmt, tipo) => { const t = gl.createTexture(), b = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, f, 4, 4, 0, fmt, tipo, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, null); gl.deleteFramebuffer(b); gl.deleteTexture(t); return ok; };
+  const LEVE = aceita(gl.R11F_G11F_B10F, gl.RGB, gl.HALF_FLOAT) ? { type: T.HalfFloatType, format: 'RGB', internalFormat: 'R11F_G11F_B10F' } : aceita(gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT) ? { type: T.HalfFloatType } : { type: T.UnsignedByteType }; renderer.resetState();
+
+  // ---------- arena ----------
+  const rnd = semente(77), estatico = new Obra();
+  const aberto = (c, r) => (c === 0 && r === 6) || (c === COLS - 1 && r === 7), muro = (c, r) => (c === 0 || r === 0 || c === COLS - 1 || r === ROWS - 1) && !aberto(c, r);
+  const TIJOLO = ['#8a6450', '#7b5847', '#96705a', '#6e4f41', '#84604f'];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (muro(c, r)) {
+    const x = c - 10.5, z = r - 6.5; estatico.caixa(.98, .44, .98, mat('#4b3a33', .95), { pos: [x, .22, z] }, .02);
+    for (let k = 0; k < 2; k++) for (const [bx, bz, w] of (r + c + k) % 2 ? [[-.25, -.25, .47], [.25, -.25, .47], [0, .25, .97]] : [[0, -.25, .97], [-.25, .25, .47], [.25, .25, .47]])
+      estatico.caixa(w + .03, .235, .5, mat(TIJOLO[Math.floor(rnd() * 5)], .82, 0), { pos: [x + bx, .12 + k * .25 + rnd() * .03, z + bz], rot: [0, (rnd() - .5) * .03, 0], ao: .4 }, .035);
+  }
+  // torres de canto e tochas
+  const tochas = [];
+  for (const [x, z] of [[-10.5, -6.5], [10.5, -6.5], [-10.5, 6.5], [10.5, 6.5]]) { estatico.cil(.6, .68, .85, mat('#6d5143', .85), { pos: [x, .42, z] }, 10); estatico.cil(.7, .64, .18, mat('#96705a', .75), { pos: [x, .9, z] }, 10); for (let i = 0; i < 6; i++) estatico.caixa(.2, .2, .2, mat('#96705a', .8), { pos: [x + Math.cos(i * PI / 3) * .56, 1.06, z + Math.sin(i * PI / 3) * .56], rot: [0, -i * PI / 3, 0] }); }
+  for (const c of [3, 8, 13, 18]) for (const z of [-6.5]) tochas.push([c - 10.5, z]); for (const z of [-3.5, 3.5]) tochas.push([-10.5, z], [10.5, z]);
+  for (const [x, z] of tochas) { estatico.cil(.13, .07, .34, M.acoEsc, { pos: [x, .66, z] }, 8); estatico.toro(.14, .025, M.ouro, { pos: [x, .82, z], rot: [PI / 2, 0, 0] }, 12); for (let i = 0; i < 3; i++) estatico.cone(.1 - i * .02, .3 + i * .05, luz(['#ff5a1f', '#ff9d2e', '#ffe07a'][i], 2 + i * .5), { pos: [x, .98 + i * .03, z], fx: [0, .02, 0, 0] }, 7); }
+  // plataforma
+  estatico.caixa(22.7, .5, 14.7, mat('#2c3440', .6, .3), { pos: [0, -.31, 0] }, .12); estatico.caixa(23.1, .5, 15.1, mat('#1b212a', .5, .5), { pos: [0, -.72, 0] }, .15);
+  for (const s of [-1, 1]) { estatico.caixa(22.9, .07, .07, luz('#ffb13b', 1.3), { pos: [0, -.42, s * 7.42] }, .01); estatico.caixa(.07, .07, 14.9, luz('#ffb13b', 1.3), { pos: [s * 11.42, -.42, 0] }, .01); }
+  // portões: colunas, viga e runas
+  for (const [x, z, cor] of [[-10.5, -.5, '#37e06b'], [10.5, .5, '#ff4343']]) {
+    for (const s of [-1, 1]) { estatico.caixa(.5, 1.05, .26, mat('#59636f', .45, .6), { pos: [x, .52, z + s * .56], ao: .5 }, .05); estatico.caixa(.52, .07, .28, luz(cor, 2.2), { pos: [x, .8, z + s * .56] }, .01); estatico.bola(.13, luz(cor, 2.6), { pos: [x, 1.16, z + s * .56] }, 10); }
+    estatico.caixa(.98, .05, .84, luz(cor, .42), { pos: [x, .02, z] }, .02);
+  }
+  const vazio = new T.InstancedBufferAttribute(new Float32Array(4), 4);
+  const mE = new T.InstancedMesh(estatico.fim().setAttribute('inst', vazio), unico, 1); mE.setMatrixAt(0, new T.Matrix4()); mE.castShadow = mE.receiveShadow = true; mE.frustumCulled = false; cena.add(mE);
+
+  // ---------- piso: uma laje por casa; as do caminho ficam mais claras ----------
+  const piso = new T.InstancedMesh(caixa(.972, .12, .972, .03), new T.MeshLambertMaterial(), COLS * ROWS); piso.receiveShadow = true; piso.frustumCulled = false;
+  const corPiso = [], alvoPiso = [], m4 = new T.Matrix4(), c0 = new T.Color();
+  for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); m4.makeTranslation(c - 10.5, -.06 + (muro(c, r) ? 0 : (rnd() - .5) * .012), r - 6.5); piso.setMatrixAt(i, m4); const b = new T.Color((c + r) % 2 ? '#38465a' : '#303c4d').multiplyScalar(.9 + rnd() * .2); corPiso.push(b); alvoPiso.push(b.clone()); piso.setColorAt(i, b); }
+  cena.add(piso);
+
+  // ---------- caminho: faixa com setas correndo para a saída ----------
+  const uCam = { uT: uni.uT, uNovo: { value: 0 }, uTam: { value: 1 } };
+  const matCam = new T.ShaderMaterial({ uniforms: uCam, transparent: true, depthWrite: false, vertexShader: `attribute float ao;varying vec2 vUv;void main(){vUv=vec2(uv.x,ao);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 vUv;uniform float uT,uNovo,uTam;void main(){float d=abs(vUv.x);float x=vUv.y*1.6-uT*1.5+d*.55;float f=fract(x);float seta=smoothstep(.0,.06,f)*smoothstep(.36,.28,f)*smoothstep(.62,.52,d);
+     float beira=smoothstep(.74,.84,d)*smoothstep(1.,.92,d);float onda=exp(-pow((vUv.y-uNovo*uTam*1.3)*.55,2.))*step(uNovo,.999);
+     vec3 c=vec3(1.,.74,.14);float a=seta*.95+beira*.5+.1*step(d,.92)+onda*.6;gl_FragColor=vec4(c*(1.05+seta*.55+onda*1.5),min(a,1.));}` });
+  const faixa = new T.Mesh(new T.BufferGeometry(), matCam); faixa.position.y = .022; faixa.renderOrder = 1; faixa.frustumCulled = false; cena.add(faixa);
+  let chave = '';
+  function caminho(p) {
+    const k = p.join(';'); if (k === chave) return; const primeira = !chave; chave = k; if (p.length < 2) { faixa.visible = false; return; } faixa.visible = true;
+    // cantos arredondados: troca a quina por uma curva curta
+    const P = p.map(([c, r]) => [c - 10.5, r - 6.5]), pts = [P[0]];
+    for (let i = 1; i < P.length - 1; i++) { const [a, b, c] = [P[i - 1], P[i], P[i + 1]]; if (a[0] + c[0] === 2 * b[0] && a[1] + c[1] === 2 * b[1]) { pts.push(b); continue; } const A = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], C = [(c[0] + b[0]) / 2, (c[1] + b[1]) / 2]; for (let j = 0; j <= 6; j++) { const t = j / 6, q = 1 - t; pts.push([q * q * A[0] + 2 * q * t * b[0] + t * t * C[0], q * q * A[1] + 2 * q * t * b[1] + t * t * C[1]]); } }
+    pts.push(P[P.length - 1]);
+    const pos = [], uv = [], ao = [], idx = []; let L = 0; const w = .3;
+    pts.forEach((v, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; if (i) L += Math.hypot(v[0] - pts[i - 1][0], v[1] - pts[i - 1][1]); for (const s of [-1, 1]) { pos.push(v[0] - dz / l * w * s, 0, v[1] + dx / l * w * s); uv.push(s, 0); ao.push(L); } if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('ao', new T.Float32BufferAttribute(ao, 1)); g.setIndex(idx); faixa.geometry.dispose(); faixa.geometry = g; matCam.side = T.DoubleSide;
+    uCam.uTam.value = L; uCam.uNovo.value = primeira ? 1 : 0;
+    const dentro = new Set(p.map(([c, r]) => r * COLS + c)); alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (dentro.has(i)) a.lerp(c0.set('#c59a45'), .42); });
+    pisoVivo = 60;
+  }
+  let pisoVivo = 0;
+  function anda(dt) {
+    if (uCam.uNovo.value < 1) uCam.uNovo.value = Math.min(1, uCam.uNovo.value + dt * .9);
+    if (pisoVivo > 0) { pisoVivo--; for (let i = 0; i < alvoPiso.length; i++) { piso.getColorAt(i, c0); c0.lerp(alvoPiso[i], pisoVivo ? .12 : 1); piso.setColorAt(i, c0); } piso.instanceColor.needsUpdate = true; }
+  }
+
+  // ---------- fundo: corrente sanguínea desfocada, bem escura para não disputar com o labirinto ----------
+  // desenhado numa textura pequena, a cada 6 quadros: é borrado mesmo, e em tela cheia custava mais que as torres
+  const cenaF = new T.Scene(), rtF = new T.WebGLRenderTarget(320, 180, { ...LEVE, depthBuffer: false });
+  const fundo = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { uT: uni.uT, uProp: { value: 16 / 9 } }, vertexShader: TELA,
+    fragmentShader: `varying vec2 vUv;uniform float uT,uProp;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+     void main(){vec2 p=(vUv-.5)*vec2(uProp,1.);vec3 c=mix(vec3(.012,.022,.045),vec3(.05,.014,.03),smoothstep(-.6,.7,p.x+p.y*.6));
+     for(int k=0;k<2;k++){float s=k==0?3.2:5.5;vec2 q=p*s+vec2(uT*(k==0?.05:.09),sin(uT*.1+float(k))*.2),i=floor(q),f=fract(q);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=vec2(h(i+g),h(i+g+7.));float r=.22+.3*h(i+g+3.),d=length((g+o-f)*vec2(1.,1.35));float disco=smoothstep(r,r*.55,d),miolo=smoothstep(r*.2,r*.7,d);c+=mix(vec3(.16,.02,.035),vec3(.03,.07,.15),h(i+g+11.))*disco*(.35+.65*miolo)*(k==0?.5:.28);}}
+     gl_FragColor=vec4(c*(1.-.5*dot(p,p)),1.);}` }));
+  fundo.frustumCulled = false; cenaF.add(fundo);
+  const telaF = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthWrite: false, uniforms: { t: { value: rtF.texture } }, vertexShader: TELA, fragmentShader: 'varying vec2 vUv;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,vUv).rgb,1.);}' })); telaF.renderOrder = 50; telaF.frustumCulled = false; cena.add(telaF); // por último: só preenche o que sobrou
+
+  // ---------- acabamento ----------
+  let Q = QUALIDADES.alta, alvo = null, niveis = [], L = 1, A = 1;
+  const quad = new T.Mesh(new T.PlaneGeometry(2, 2)); quad.frustumCulled = false; const camQ = new T.Camera();
+  const passe = (frag, u) => new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: TELA, fragmentShader: 'varying vec2 vUv;' + frag });
+  const desce = passe(`uniform sampler2D t;uniform vec2 px;uniform float corte;void main(){vec3 c=texture2D(t,vUv).rgb*4.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=texture2D(t,vUv+o*px).rgb;}c/=8.;
+     if(corte>0.){c=min(c,vec3(14.));float b=max(c.r,max(c.g,c.b));c*=smoothstep(corte,corte+.9,b);}gl_FragColor=vec4(c,1.);}`, { t: { value: null }, px: { value: new T.Vector2() }, corte: { value: 0 } });
+  const sobe = passe(`uniform sampler2D t;uniform vec2 px;uniform float f;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=texture2D(t,vUv+o*px).rgb*2.;}c+=texture2D(t,vUv+vec2(px.x*2.,0.)).rgb+texture2D(t,vUv-vec2(px.x*2.,0.)).rgb+texture2D(t,vUv+vec2(0.,px.y*2.)).rgb+texture2D(t,vUv-vec2(0.,px.y*2.)).rgb;gl_FragColor=vec4(c/12.*f,1.);}`, { t: { value: null }, px: { value: new T.Vector2() }, f: { value: 1 } });
+  sobe.blending = T.AdditiveBlending; sobe.transparent = true;
+  const uFim = { t: { value: null }, b: { value: null }, fb: { value: .5 }, uT: uni.uT, uGelo: uni.uGelo, uTurbo: uni.uTurbo, clarao: { value: 0 }, dano: { value: 0 }, vida: { value: 0 } };
+  const fim = passe(`uniform sampler2D t,b;uniform float fb,uT,uGelo,uTurbo,clarao,dano,vida;
+     vec3 tom(vec3 c){float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<.72)return c;float d=1.-.72;float n=1.-d*d/(p+d-.72);c*=n/p;float g=1.-1./(.12*(p-n)+1.);return mix(c,vec3(n),g);}
+     void main(){vec3 c=texture2D(t,vUv).rgb+texture2D(b,vUv).rgb*fb;vec2 q=vUv-.5;float v=dot(q,q);
+     c=mix(c,c*vec3(.72,.95,1.25)+vec3(.0,.02,.05),uGelo*.6);c+=vec3(.15,.45,.7)*uGelo*smoothstep(.2,.5,v)*.5;c+=vec3(1.,.42,.06)*uTurbo*smoothstep(.22,.5,v)*.55;c+=vec3(1.,.05,.08)*dano*smoothstep(.1,.5,v)*1.2;c+=vec3(1.,.2,.45)*vida*(.12+v);c+=clarao;
+     c=tom(c*1.12);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.12);c*=1.-v*.38;gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),1.);}`, uFim);
+  const desenha = (m, onde) => { quad.material = m; renderer.setRenderTarget(onde); renderer.render(quad, camQ); };
+
+  function qualidade(nome) {
+    Q = QUALIDADES[nome]; const s = Q.sombra; sol.castShadow = !!s; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+    if (s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } renderer.shadowMap.needsUpdate = true;
+    cena.traverse(o => { if (o.material) o.material.needsUpdate = true; }); tamanho(L, A, escalaPx); return Q;
+  }
+  // w x h = tamanho do quadro em medidas da página; k = quantos pixels reais cada medida ocupa
+  let escalaPx = 1, regiao = null;
+  function tamanho(w, h, k = 1) {
+    L = w; A = h; escalaPx = k; const e = Math.min(k, 1.5) * Q.pixel, W = Math.max(64, Math.round(w * e)), H = Math.max(64, Math.round(h * e));
+    renderer.setSize(W, H, false); if (alvo) alvo.dispose(); niveis.forEach(n => n.dispose());
+    alvo = new T.WebGLRenderTarget(W, H, { ...LEVE, samples: Q.amostras }); niveis = [];
+    if (Q.brilho) for (let i = 2; i <= 5; i++) niveis.push(new T.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), { ...LEVE, depthBuffer: false }));
+    fundo.material.uniforms.uProp.value = w / h; if (regiao) enquadra(regiao);
+  }
+  // acha a distância em que a arena inteira cabe na região livre da tela (entre os painéis)
+  const cantos = []; for (const x of [-11.1, 11.1]) for (const z of [-7.1, 7.1]) for (const y of [0, .55]) cantos.push(new T.Vector3(x, y, z));
+  const v3 = new T.Vector3(); let camBase = new T.Vector3();
+  function enquadra(r) {
+    regiao = r; const ELEV = (emPe ? 64 : 56) * PI / 180; cam.aspect = L / A; cam.clearViewOffset(); let lo = 20, hi = 105, cx = 0, cy = 0;
+    for (let i = 0; i < 26; i++) {
+      const d = (lo + hi) / 2; cam.position.set(emPe ? Math.cos(ELEV) * d : 0, Math.sin(ELEV) * d, emPe ? 0 : Math.cos(ELEV) * d); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9; for (const c of cantos) { v3.copy(c).project(cam); const x = (v3.x + 1) / 2 * L, y = (1 - v3.y) / 2 * A; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      if (x1 - x0 > r.w || y1 - y0 > r.h) lo = d; else hi = d; cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
+    }
+    cam.setViewOffset(L, A, cx - (r.x + r.w / 2), cy - (r.y + r.h / 2), L, A); camBase.copy(cam.position); cam.updateMatrixWorld();
+  }
+  let tremor = 0, quadro = 0, quadroF = 0;
+  const treme = f => { tremor = Math.max(tremor, f); };
+  function render(dt) {
+    renderer.info.reset(); tremor *= Math.exp(-dt * 6); if (tremor > .002) { cam.position.set(camBase.x + (Math.random() - .5) * tremor, camBase.y + (Math.random() - .5) * tremor, camBase.z); } else cam.position.copy(camBase);
+    uFim.clarao.value *= Math.exp(-dt * 7); uFim.dano.value *= Math.exp(-dt * 2.2); uFim.vida.value *= Math.exp(-dt * 1.4);
+    if (Q.sombra && quadro++ % Q.cadaSombra === 0) renderer.shadowMap.needsUpdate = true;
+    if (quadroF++ % 6 === 0) { renderer.setRenderTarget(rtF); renderer.render(cenaF, camQ); }
+    renderer.setRenderTarget(alvo); renderer.clear(); renderer.render(cena, cam);
+    if (Q.brilho) {
+      let de = alvo; niveis.forEach((n, i) => { desce.uniforms.t.value = de.texture; desce.uniforms.px.value.set((i ? 1 : 1.5) / de.width, (i ? 1 : 1.5) / de.height); desce.uniforms.corte.value = i ? 0 : .95; desenha(desce, n); de = n; });
+      for (let i = niveis.length - 1; i > 0; i--) { sobe.uniforms.t.value = niveis[i].texture; sobe.uniforms.px.value.set(.5 / niveis[i].width, .5 / niveis[i].height); sobe.uniforms.f.value = .82; desenha(sobe, niveis[i - 1]); }
+    }
+    uFim.t.value = alvo.texture; uFim.b.value = Q.brilho ? niveis[0].texture : null; uFim.fb.value = Q.brilho ? .3 : 0; desenha(fim, null);
+  }
+  // ponto do mundo -> posição na página
+  const projeta = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * L, (1 - v3.y) / 2 * A]; };
+  const raio = new T.Raycaster(), chao = new T.Plane(new T.Vector3(0, 1, 0), 0), nd = new T.Vector2();
+  function casa(x, y, alt = .28) { nd.set(x / L * 2 - 1, 1 - y / A * 2); raio.setFromCamera(nd, cam); chao.constant = -alt; const p = raio.ray.intersectPlane(chao, v3); return p ? { c: Math.floor(p.x + COLS / 2), r: Math.floor(p.z + ROWS / 2) } : null; }
+
+  // ---------- retratos: desenha um modelo num quadrinho, para a loja, a tabela e a legenda ----------
+  const cenaR = new T.Scene(), s2 = new T.DirectionalLight('#fff0d8', 2.6); s2.position.set(-3, 6, 5); cenaR.add(s2, new T.HemisphereLight('#cfe0ff', '#3a3230', .9));
+  const camR = new T.PerspectiveCamera(24, 1, .1, 20), tons = v => { const c = Math.min(1, v * 1.15 / (1 + Math.max(0, v - .75) * .75)); return 255 * Math.pow(Math.max(0, c), 1 / 2.2); };
+  function retrato(partes, N = 144, { alto = 0, dist = 2.9, elev = 42, brilho = 1 } = {}) {
+    const rt = new T.WebGLRenderTarget(N, N, { type: T.UnsignedByteType, colorSpace: T.SRGBColorSpace, samples: 4 }), ms = partes.map(([g, m]) => { const ge = g.clone().setAttribute('inst', vazio), i = new T.InstancedMesh(ge, unico, 1); i.setMatrixAt(0, m || new T.Matrix4()); i.frustumCulled = false; cenaR.add(i); return i; });
+    const e = elev * PI / 180; camR.position.set(0, alto + Math.sin(e) * dist, Math.cos(e) * dist); camR.lookAt(0, alto, 0); renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(cenaR, camR);
+    const b = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, b); renderer.setRenderTarget(null); rt.dispose(); ms.forEach(i => { cenaR.remove(i); i.geometry.dispose(); i.dispose(); });
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = ((N - 1 - y) * N + x) * 4, d = (y * N + x) * 4, al = b[a + 3] / 255 || 1; for (let k = 0; k < 3; k++) im.data[d + k] = tons((b[a + k] / 255) ** 2.2 / al * brilho); im.data[d + 3] = b[a + 3]; }
+    g.putImageData(im, 0, 0); return cv;
+  }
+  const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); renderer.shadowMap.needsUpdate = true; };
+  return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, qualidade, render, projeta, casa, treme, retrato, tochas, tela: uFim, get Q() { return Q; }, get dims() { return [L, A]; } };
+}
