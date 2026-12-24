@@ -1,5 +1,5 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 2 jogadas à frente.
-const PESO = { cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
+const PESO = { support: 4.5, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
 import { escolhe } from './improvisa.js';
 import './antidotos.js';
@@ -7,7 +7,7 @@ const MAXIMO = 128; // torres no mapa; acima disso o labirinto fica sem corredor
 const { ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const fundiu = new Set();
 // quantas vizinhas cabem mesmo (teto de 24): contar as que não cabem travava a fusão e deixava o dinheiro parado
-const encostadas = (s, t) => { let cabe = 24 - t.fundidas, n = 0; for (const v of s.filter(v => v !== t && !v.spec && v.type === t.type && Math.max(Math.abs(v.c - t.c), Math.abs(v.r - t.r)) === 1).sort((a, b) => b.lvl - a.lvl || b.xp - a.xp)) { if (1 + v.fundidas <= cabe) { cabe -= 1 + v.fundidas; n++; } } return n; };
+const encostadas = (s, t) => { let cabe = 24 - t.fundidas, n = 0; for (const v of s.filter(v => v !== t && !v.spec && !v.mae && !t.mae && v.type === t.type && Math.max(Math.abs(v.c - t.c), Math.abs(v.r - t.r)) === 1).sort((a, b) => b.lvl - a.lvl || b.xp - a.xp)) { if (1 + v.fundidas <= cabe) { cabe -= 1 + v.fundidas; n++; } } return n; };
 
 // J = { G (estado atual), TOWERS, caminho(), act(ação) }
 async function gasta(J, o = PLANO) {
@@ -57,8 +57,17 @@ async function gasta(J, o = PLANO) {
       // o isolante vale pelas torres fortes que protege; os outros, pelo tanto de caminho que alcançam
       const protege = t => s.filter(v => v.type !== 'arrow' && Math.abs(v.c - t.c) <= 2 && Math.abs(v.r - t.r) <= 2 && !s.some(i => i.spec === 'isolante' && Math.abs(i.c - v.c) <= 2 && Math.abs(i.r - v.r) <= 2)).length;
       const vale = t => id === 'isolante' ? protege(t) : cobre([t.c, t.r], J.TOWERS[t.type].range);
-      const t = s.filter(t => t.type === a.torre && t.lvl >= ANTIDOTO_NIVEL && (!t.spec || !pede.includes(t.spec))).sort((x, y) => vale(y) - vale(x))[0];
+      const t = s.filter(t => t.type === a.torre && !t.mae && t.lvl >= ANTIDOTO_NIVEL && (!t.spec || !pede.includes(t.spec))).sort((x, y) => vale(y) - vale(x))[0];
       if (t && (await J.act({ type: 'spec', id: t.id, spec: id })).ok) return true;
+    }
+    return false;
+  };
+  const posiciona = async () => {
+    const s = J.G.towers;
+    for (const c of s.filter(t => t.type === 'cannon' && !t.mae).sort((a, b) => b.lvl - a.lvl || b.fundidas - a.fundidas)) {
+      const alc = c.range || J.TOWERS.cannon.range, aqui = cobre([c.c, c.r], alc);
+      const v = s.filter(v => (v.type === 'arrow' || v.type === 'gun') && !v.mae).map(v => ({ v, n: cobre([v.c, v.r], alc) })).sort((a, b) => b.n - a.n)[0];
+      if (v && v.n - aqui >= 3 && (await J.act({ type: 'troca', id: c.id, com: v.v.id })).ok) return true;
     }
     return false;
   };
@@ -82,11 +91,27 @@ async function gasta(J, o = PLANO) {
       if (G.money < J.TOWERS[tipo].cost) return forjas;
       if (await poe(tipo, vagas[0])) continue;
     }
+    if (o.antidotos && await especializa()) continue;
+    const sd = J.TOWERS.support;
+    if (G.wave >= sd.unlock && G.money >= sd.cost && s.filter(t => t.type === 'support').length < (o.apoios ?? 6) && s.length >= 30) {
+      const fontes = s.filter(t => t.type === 'support');
+      const vale = v => s.reduce((n, t) => n + (t !== v && t.type !== 'support' && Math.hypot(t.c - v.c, t.r - v.r) * 40 <= sd.range && !fontes.some(f => Math.hypot(t.c - f.c, t.r - f.r) * 40 <= (f.range || sd.range)) ? 1 + t.lvl + t.fundidas : 0), 0);
+      const sai = s.filter(t => t.type !== 'support' && !t.mae && !t.spec && !t.fundidas && t.lvl <= 3).sort((a, b) => vale(b) - vale(a) || PESO[a.type] - PESO[b.type] || a.lvl - b.lvl)[0];
+      if (sai && vale(sai) >= 8) { const onde = [sai.c, sai.r]; if ((await J.act({ type: 'sell', id: sai.id })).ok && await poe('support', onde)) continue; }
+    }
+    // canhão vai para onde o caminho fica mais tempo no alcance: troca de lugar com uma flecha ou metralha (o desenho não muda)
+    if (await posiciona()) continue;
     // fusão como estratégia: absorve vizinhas quando há dinheiro para repor o muro que abre
     if (o.funde && G.wave >= o.funde.de) {
       const t = s.filter(t => t.fundidas < 24 && encostadas(s, t) >= o.funde.min && G.money >= encostadas(s, t) * J.TOWERS.arrow.cost * o.funde.reserva)
         .sort((a, b) => quente(b) - quente(a) || (b.type !== 'arrow') - (a.type !== 'arrow') || b.lvl - a.lvl || b.dano - a.dano)[0];
-      if (t && (await J.act({ type: 'merge', id: t.id })).ok) continue;
+      if (t) {
+        const antes = s.filter(v => v !== t && v.type === t.type && perto(v, t)).map(v => [v.c, v.r]);
+        if ((await J.act({ type: 'merge', id: t.id })).ok) {
+          for (const onde of antes) if (!J.G.occ[onde[1]][onde[0]] && J.G.money >= J.TOWERS.arrow.cost) await poe('arrow', onde);
+          continue;
+        }
+      }
     }
     const falta = vazio(), meta = est ? est.length : Math.min(MAXIMO, o.base + G.wave * o.ritmo);
     const feitos = s.length, fortes = s.filter(t => t.type !== 'arrow').length;
@@ -118,12 +143,11 @@ async function gasta(J, o = PLANO) {
         if (onde) { if (J.G.occ[onde[1]][onde[0]] > 0) await J.act({ type: 'sell', id: troca.id }); if (await poe(tipo, onde)) continue; }
       }
     }
-    if (o.evoluiFlecha && s.length >= o.evoluiFlecha && await evolui(t => t.type === 'arrow')) continue;
     if (falta && feitos < meta) { if (G.money < J.TOWERS.arrow.cost) return forjas; if (await poe('arrow', falta)) continue; }
+    if (o.evoluiFlecha && s.length >= o.evoluiFlecha && await evolui(t => t.type === 'arrow')) continue;
     if (await evolui(t => t.type !== 'arrow')) continue;
     if (await evolui(() => true)) continue;
     if (falta) { if (G.money < J.TOWERS.arrow.cost) return forjas; if (await poe('arrow', falta)) continue; }
-    if (o.antidotos && await especializa()) continue;
     if (o.forja && forjas < o.forja.max && await forja()) { forjas++; continue; }
     return forjas;
   }

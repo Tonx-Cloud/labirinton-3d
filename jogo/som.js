@@ -24,6 +24,8 @@ const SONS={
  bomba:()=>{nota(110,28,.9,'sine',.7);chiado(.8,500,.5);chiado(.3,3000,.2,0,'highpass')},
  turbo:()=>{nota(200,900,.35,'sawtooth',.2);[660,880,1100].forEach((f,i)=>nota(f,f*1.5,.12,'square',.12,.3+i*.09))},
  evolui:()=>[523,659,784,1047].forEach((f,i)=>nota(f,f,.16,'triangle',.25,i*.07)),
+ mae:()=>{SONS.funde();[392,523,659,784,1047].forEach((f,i)=>{nota(f,f,1.1,'sawtooth',.09,.6+i*.13);nota(f*1.005,f*1.005,1.1,'triangle',.12,.6+i*.13)});nota(98,49,1.4,'sine',.5,1.1)},
+ troca:()=>{nota(330,660,.16,'triangle',.2);nota(660,330,.16,'triangle',.2,.16);nota(180,90,.12,'sine',.4,1.4)},
  vende:()=>{nota(988,988,.07,'square',.1);nota(1319,1319,.18,'square',.1,.07)},
  bloqueado:()=>{nota(150,120,.16,'sawtooth',.3);nota(120,95,.2,'sawtooth',.3,.18)},
  horda:()=>{nota(196,196,.22,'sawtooth',.2);nota(262,262,.4,'sawtooth',.2,.2)},

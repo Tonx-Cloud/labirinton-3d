@@ -1,5 +1,5 @@
 // Som de evolução: cada família tem o seu instrumento e cada estágio (1 a 6) soa mais rico que o anterior.
-// flecha = corda dedilhada | metralha = catraca e aço | gelo = sinos de vidro | canhão = tambor e metais | atirador = sintetizador | vento = sopro e flauta
+// flecha = corda dedilhada | metralha = catraca e aço | gelo = sinos de vidro | canhão = tambor e metais | atirador = sintetizador | vento = sopro e flauta | suporte = moedas e caixa registradora
 const NOTA = n => 261.63 * 2 ** (n / 12), ESCALA = [0, 4, 7, 12, 16, 19, 24, 28];
 export function evolucao(ac, saida, ruido, familia, grau) {
   const g = Math.max(1, Math.min(6, grau)), T0 = ac.currentTime + .01;
@@ -43,6 +43,11 @@ export function evolucao(ac, saida, ruido, familia, grau) {
       const s = .3 + g * .12; for (let i = 0; i < 5; i++) chiado(s * .5, 380 + i * (150 + g * 45), .1 + g * .022, i * s * .18, 'bandpass', 1.6);
       if (g >= 4) { nota(NOTA(0), NOTA(12), .6, 'triangle', .13, n * p); nota(NOTA(7), NOTA(19), .6, 'triangle', .09, n * p); } if (g >= 5) nota(NOTA(24), NOTA(36), .7, 'sine', .07, n * p);
       if (g === 6) { chiado(1, 520, .4, n * p, 'bandpass', .8); nota(120, 38, .8, 'sine', .4, n * p); for (let i = 0; i < 4; i++) nota(NOTA(31 + i % 2 * 3), NOTA(34 - i % 2 * 3), .22, 'sine', .07, n * p + .1 + i * .16); }
+    },
+    support() { // moedas caindo uma a uma e a gaveta da caixa registradora
+      const n = 1 + g; for (let i = 0; i < n; i++) { const f = NOTA(24 + [0, 4, 7, 12, 16, 19, 24][i]), q = i * .08; nota(f, f, .07, 'square', .07, q); nota(f * 1.335, f * 1.335, .3 + g * .03, 'triangle', .15, q + .045); if (g >= 3) nota(f * 2.67, f * 2.67, .14, 'sine', .04, q + .045); }
+      const fim = n * .08 + .06; chiado(.07, 1400, .5, fim, 'bandpass', 3); nota(NOTA(36), NOTA(36), .5 + g * .06, 'sine', .12, fim + .07); nota(NOTA(43), NOTA(43), .4 + g * .06, 'sine', .06, fim + .07);
+      if (g >= 4) for (const k of [0, 4, 7, 12]) nota(NOTA(12 + k), NOTA(12 + k), .7, 'triangle', .08, fim + .12); if (g === 6) for (let i = 0; i < 10; i++) nota(NOTA(36 + (i * 7) % 12), NOTA(36 + (i * 7) % 12), .1, 'square', .035, fim + .25 + i * .05);
     },
   };
   TOCA[familia]();

@@ -86,7 +86,7 @@ export class Barras {
 
 // ---------- selos: antídoto, torre apagada, nível baixado, número da fusão ----------
 export class Selos {
-  constructor(cena, max = 500) {
+  constructor(cena, max = 900) {
     const N = 8, K = 128, cv = document.createElement('canvas'); cv.width = cv.height = N * K; const g2 = cv.getContext('2d'); this.idx = {}; let i = 0;
     const cel = (nome, f) => { const x = i % N, y = Math.floor(i / N); this.idx[nome] = i++; g2.save(); g2.translate(x * K + K / 2, y * K + K / 2); f(g2); g2.restore(); };
     const disco = (g, c, borda = '#0b1015') => { g.beginPath(); g.arc(0, 0, 54, 0, PI2); g.fillStyle = c; g.fill(); g.lineWidth = 9; g.strokeStyle = borda; g.stroke(); };
@@ -98,6 +98,8 @@ export class Selos {
     cel('turbo', g => { disco(g, '#ff922b'); texto(g, '»', 104, '#0b1015', -4); });
     for (const [k, c] of Object.entries({ arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac' })) cel('res-' + k, g => { g.beginPath(); g.moveTo(0, -54); g.lineTo(46, -36); g.lineTo(40, 22); g.lineTo(0, 56); g.lineTo(-40, 22); g.lineTo(-46, -36); g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = 9; g.strokeStyle = '#0b1015'; g.stroke(); texto(g, { arrow: 'F', gun: 'M', ice: 'G', cannon: 'C', sniper: 'A', push: 'V' }[k], 64, '#0b1015'); });
     for (let n = 1; n <= 24; n++) cel('+' + n, g => { g.beginPath(); g.roundRect(-58, -36, 116, 72, 34); g.fillStyle = '#ffd43b'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#0b1015'; g.stroke(); texto(g, '+' + n, 58, '#0b1015', 4); });
+    cel('max', g => { g.beginPath(); g.roundRect(-60, -33, 120, 66, 18); g.fillStyle = '#ffd43b'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a3300'; g.stroke(); texto(g, 'MAX', 52, '#241a00', 4); });
+    cel('apoio', g => { disco(g, '#38d9a9'); texto(g, '$', 88, '#062a20'); });
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
     this.max = max; this.n = 0; const g = this.g = plano(); this.p = instAttr(g, 'onde', max, 4); this.q = instAttr(g, 'qual', max, 2);
     const m = new T.ShaderMaterial({ uniforms: { t: { value: tx } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: `attribute vec4 onde;attribute vec2 qual;varying vec2 vUv;varying float vA;void main(){float i=qual.x;vUv=(vec2(mod(i,8.),7.-floor(i/8.))+uv)/8.;vA=qual.y;vec4 m=viewMatrix*vec4(onde.xyz,1.);m.xy+=(uv-.5)*onde.w;gl_Position=projectionMatrix*m;}`, fragmentShader: `uniform sampler2D t;varying vec2 vUv;varying float vA;void main(){vec4 c=texture2D(t,vUv);gl_FragColor=vec4(c.rgb*.95,c.a*vA);}` });

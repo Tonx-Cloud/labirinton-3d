@@ -22,7 +22,14 @@
     push: { nome: 'Vento', letra: 'V', unlock: 5, cost: 90, range: 80, dmg: 3, rate: 1.8, aoe: 0, slow: 0, empurra: 30, up: [
       { cost: 45, empurra: 40 }, { cost: 80, empurra: 50, range: 90 }, { cost: 130, empurra: 55, aoe: 40 },
       { cost: 260, dmg: 20, empurra: 65, rate: 1.6 }, { cost: 520, dmg: 40, empurra: 75, aoe: 60, range: 110 }, { cost: 1000, dmg: 90, empurra: 100, aoe: 80, rate: 1.3 }] },
+    // suporte: não atira. Quem está no alcance atira mais rápido (vel), ignora parte da casca (perf) e rende mais por abate (ouro). Não soma: vale a melhor.
+    support: { nome: 'Suporte', letra: 'S', unlock: 8, cost: 150, range: 90, dmg: 0, rate: 1, aoe: 0, slow: 0, apoio: 1, vel: .1, perf: .15, ouro: .1, up: [
+      { cost: 100, vel: .14, perf: .2, ouro: .15 }, { cost: 180, vel: .18, perf: .25, ouro: .2, range: 100 }, { cost: 300, vel: .22, perf: .3, ouro: .28, range: 110 },
+      { cost: 500, vel: .27, perf: .4, ouro: .36, range: 115 }, { cost: 800, vel: .32, perf: .5, ouro: .45, range: 125 }, { cost: 1300, vel: .4, perf: .6, ouro: .6, range: 140 }] },
   };
+  // cristal: fração da vida máxima do bicho que cada torre de gelo arranca por segundo (as camadas somam)
+  [.0015, .002, .0025, .003, .004, .005, .0065].map(v => v * .2).forEach((v, i) => { if (i) TOWERS.ice.up[i - 1].cristal = v; else TOWERS.ice.cristal = v; });
+  [.08, .1, .12, .14, .17, .2, .25].forEach((v, i) => { if (i) TOWERS.support.up[i - 1].alc = v; else TOWERS.support.alc = v; });
   for (const d of Object.values(TOWERS)) d.up.forEach((u, i) => { u.xp = XP[i]; });
   const ESTAGIOS = {
     arrow: ['Arco', 'Arco longo', 'Besta', 'Balista', 'Balista gêmea', 'Arco solar', 'Fênix'],
@@ -30,6 +37,7 @@
     ice: ['Cristal', 'Floco', 'Geada', 'Nevasca', 'Lança de gelo', 'Iceberg', 'Era glacial'],
     cannon: ['Canhão', 'Canhão de bronze', 'Obus', 'Morteiro', 'Canhão duplo', 'Artilharia', 'Canhão de plasma'],
     push: ['Abanador', 'Ventilador', 'Soprador', 'Turbina', 'Vendaval', 'Ciclone', 'Tufão'],
+    support: ['Tenda', 'Barraca', 'Oficina', 'Armazém', 'Banco', 'Tesouraria', 'Farol dourado'],
     sniper: ['Rifle', 'Rifle com luneta', 'Rifle pesado', 'Fuzil de trilho', 'Laser', 'Feixe iônico', 'Olho cósmico'],
   };
   Object.assign(raiz, { TOWERS, ESTAGIOS });

@@ -9,12 +9,15 @@ Tower defense em 3D em que **as torres formam o labirinto**. O mapa começa vazi
 ## Como joga
 
 - Escolha uma torre e toque (ou clique) no mapa para colocar. No celular, dá para arrastar o dedo até a casa certa e soltar.
-- Toque numa torre pronta para evoluir, fundir com as vizinhas iguais, vender ou comprar um antídoto.
+- Toque numa torre pronta para evoluir, fundir com as vizinhas iguais, trocar de lugar com outra, vender ou comprar um antídoto.
+- A cada horda, vencida ou perdida, todas ganham experiência. No último estágio (selo MAX) ela vira maestria.
+- A torre Suporte não atira: deixa as vizinhas mais rápidas, com mais alcance e rendendo mais dinheiro.
+- Uma torre de cada família que atira, todas no máximo e próximas, podem virar a torre mãe, que absorve tudo em volta.
 - ▶ chama a horda. Os quatro botões redondos são boosters de emergência e só funcionam com a horda andando.
 - O botão do robô entrega os controles para o jogo se jogar sozinho; o do controle devolve para você.
 - A partida fica guardada no próprio aparelho.
 
-No teclado: `Q W E R T Y` escolhem a torre, `U` evolui, `F` funde, `V` vende, espaço chama a horda, `1` a `4` usam os boosters, `G` muda a qualidade do 3D.
+No teclado: `Q W E R T Y A` escolhem a torre, `U` evolui, `F` funde, `V` vende, espaço chama a horda, `1` a `4` usam os boosters, `G` muda a qualidade do 3D.
 
 ## Rodar no seu computador
 
