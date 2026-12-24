@@ -599,7 +599,7 @@ function cristaliza() {
     const vivas = []; let soma = 0;
     for (const [id, c] of z.cristais) if (c.ate > G.time && porId.has(id)) { vivas.push([porId.get(id), c]); soma += c.f; } else z.cristais.delete(id);
     if (!vivas.length || z.imune) continue;
-    const taxa = Math.min(CRISTAL_TETO, soma * (1 + .1 * (vivas.length - 1))) * (z.kind === 'chefe' ? .25 : 1) * (z.res === 'ice' ? .4 : 1);
+    const taxa = Math.min(CRISTAL_TETO, soma * (1 + .1 * (vivas.length - 1))) * (z.necro ? .45 : z.kind === 'chefe' ? .25 : 1) * (z.res === 'ice' ? .4 : 1);
     const tirou = Math.min(z.hp, z.maxhp * taxa * DT); z.hp -= tirou;
     for (const [t, c] of vivas) { const parte = tirou * c.f / soma; t.dano += parte; G.porTipo[t.type].dano += parte; t.xp += parte / vidaRef * 10; }
     if (z.hp <= 0) abate(z, vivas[0][0]);
