@@ -59,7 +59,6 @@ export function criaCena(canvas, emPe = false) {
       o.caixa(.58, .045, PI * (R - .23) / 9 * .7, luz(cor, 1.7), { pos: [x, H0 + .08 + Math.sin(a) * (R - .23), z + Math.cos(a) * (R - .23)], rot: giro }, .01); }
     o.caixa(.66, .56, .32, mat('#d6c9b8', .7, 0), { pos: [x, H0 + .12 + R, z] }, .04); // pedra-chave
     o.bola(.17, luz(cor, 2.8), { pos: [x, H0 + .6 + R, z] }, 10);
-    o.caixa(.98, .05, 1.2, luz(cor, .18), { pos: [x, .02, z] }, .02);
     peca(o, unico, g); return g;
   });
 

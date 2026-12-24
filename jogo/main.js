@@ -98,7 +98,7 @@ function lendo() {
   const vistos = new Set(); let morreram = 0;
   for (const d of S.zombies) {
     vistos.add(d.id); const x = X(d.x), z = Z(d.y); let b = bichos.get(d.id);
-    if (!b) { bichos.set(d.id, b = { x, z, ax: x, az: z, dx: 1, dz: 0, clarao: 0, fase: Math.random() * 6, nasceu: t, lento: 0 }); if (!primeiro && d.col === 0) fx.chao.onda(-10.5, -.5, .15, .7, '#4dff88', .5); }
+    if (!b) { bichos.set(d.id, b = { x, z, ax: x, az: z, dx: 1, dz: 0, clarao: 0, fase: Math.random() * 6, nasceu: t, lento: 0 }); }
     else if (d.soprado && !b.d.soprado) { b.soprado = t + .55; for (let i = 0; i < 3; i++) { const o = (i - 1) * .22; fx.part.uma(b.x + o, .3, b.z + o, (x - b.x) * 2.5, .5, (z - b.z) * 2.5, '#ffd3e2', { vida: .5, grav: 0, tam: .16 }); } }
     else if (Math.hypot(x - b.bx, z - b.bz) > 1.9 + S.speed * .12) { fx.part.estouro(b.x, .4, b.z, 16, ['#8ef0ff', '#ffffff'], { vel: 1.6 }); fx.risco.n < 800 && relampagos.push([b.x, .4, b.z, x, .4, z, '#8ef0ff', t + .35]); b.x = x; b.z = z; fx.part.estouro(x, .4, z, 16, ['#8ef0ff', '#ffffff'], { vel: 1.6 }); }
     if (b.d && d.hp < b.d.hp) b.clarao = Math.min(.55, .2 + (b.d.hp - d.hp) / d.maxhp);
@@ -322,8 +322,6 @@ function desenha(dt) {
   relampagos = relampagos.filter(r => r[7] > t).slice(-60); for (const r of relampagos) fx.risco.raio(...r.slice(0, 7), .1, .6, .2, 4);
   pulos = pulos.filter(p => t - p.t0 < 2.4); for (const p of pulos) { let a = null; for (let i = 0; i <= 14; i++) { const k = i / 14, b = [p.x1 + (p.x2 - p.x1) * k, .4 + Math.sin(k * PI) * 1.2, p.z1 + (p.z2 - p.z1) * k]; if (a && i % 2) fx.risco.poe(...a, ...b, '#ffd43b', .14, Math.min(1, (2.4 - (t - p.t0)) * 1.2), 1.8); a = b; } }
   for (const [x, z] of C.tochas) { fx.chao.poe(x, .47, z, .95 + .08 * Math.sin(t * 9 + x), '#ff8a2b', .42, 1, 1.2, .8); if (chance(3, dt)) fx.part.uma(x + (Math.random() - .5) * .12, 1.1, z, (Math.random() - .5) * .2, .8, 0, '#ff9d2e', { vida: .7, grav: .2, tam: .09 }); }
-  fx.chao.poe(-10.5, .06, -.5, .85 + .06 * Math.sin(t * 3), '#3dff7c', .3, 1, 1); fx.chao.poe(10.5, .06, .5, .85 + .06 * Math.sin(t * 3), '#ff4b4b', .3, 1, 1);
-  if (chance(5, dt)) fx.part.uma(-10.5 + (Math.random() - .5) * .8, .05, -.5 + (Math.random() - .5) * .8, 0, .8, 0, '#5dff96', { vida: 1, grav: 0, tam: .08 }); if (chance(5, dt)) fx.part.uma(10.5 + (Math.random() - .5) * .8, .05, .5 + (Math.random() - .5) * .8, 0, .8, 0, '#ff7b7b', { vida: 1, grav: 0, tam: .08 });
   if (fria > .3 && chance(70, dt)) fx.part.uma((Math.random() - .5) * 22, 4, (Math.random() - .5) * 15, .5, -1.4, .3, '#e8f7ff', { vida: 2.4, grav: -.5, tam: .13, freio: .3 });
   if (hov && podeMexer() && !S.over && hov.c > 0 && hov.c < 21 && hov.r > 0 && hov.r < 13 && !ocup.has(hov.r * 22 + hov.c)) { const [x, z] = casaXZ(hov.c, hov.r), c = hov.ok == null ? '#ffffff' : hov.ok ? '#51ff7a' : '#ff5a5a'; fx.chao.poe(x, .05, z, .5, c, 1, 2); fx.topo.poe(x, .2, z, S.tower_defs[pick].range / 40, c, .7, 3); if (hov.ok) poeTorre({ type: pick, lvl: 0 }, x, .04, z, .5, 1, 0, .12 + .08 * Math.sin(t * 6), 0, 0); }
   fx.chao.vive(t); fx.topo.vive(t); fx.coluna.anda(t);
