@@ -104,7 +104,7 @@ export function materialUnico({ bicho = false, rim = .25 } = {}) {
         if(fx.y!=0.)transformed.xz+=fx.y*vec2(sin(ft*6.+position.y*9.+position.x*5.),cos(ft*5.+position.y*8.+position.z*5.));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMat; varying vec4 vInst; uniform float uT,uGelo,uTurbo;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${bicho ? 'float fr=max(vInst.w,uGelo*.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.46,1.),fr*.78);' : 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))*.35),vInst.z*.85);'}`)
+        ${bicho ? 'float fr=max(vInst.w,uGelo*.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.46,1.),fr*.42);' : 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))*.35),vInst.z*.85);'}`)
       .replace('#include <emissivemap_fragment>', `
         float borda=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
         totalEmissiveRadiance+=diffuseColor.rgb*vMat.z*(1.-vInst.z*.95)${bicho ? '' : '*.72*(1.+uTurbo*(.5+.5*sin(uT*16.+vInst.x)))'};

@@ -9,7 +9,8 @@ const envia = (g, attrs, n) => { g.instanceCount = n; for (const a of attrs) { a
 // ---------- partículas: o processador só diz onde nasce; o movimento é conta da placa de vídeo ----------
 export class Particulas {
   constructor(cena, max = 7000) {
-    this.max = max; this.i = 0; this.taxa = 1; const g = this.g = new T.BufferGeometry(), at = (n, k) => { const a = new T.BufferAttribute(new Float32Array(max * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+    this.max = max; this.i = 0; this.taxa = 1; this.k = 1; this.dose = 1; // k = força da luz, dose = quantidade: caem quando há muito tiro
+    const g = this.g = new T.BufferGeometry(), at = (n, k) => { const a = new T.BufferAttribute(new Float32Array(max * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
     this.p = at('position', 3); this.v = at('vel', 3); this.c = at('cor', 4); this.d = at('dado', 4); this.e = at('jeito', 2); this.u = { uT: uni.uT, uEsc: { value: 900 } };
     this.d.array.fill(-99); this.sujo = [max, 0];
     const m = new T.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
@@ -23,10 +24,10 @@ export class Particulas {
   // brilho 1 = luz que soma; 0 = fumaça, poeira
   uma(x, y, z, vx, vy, vz, c, { vida = .6, tam = .12, grav = -3, brilho = 1, freio = 2.5, alfa = 1, atraso = 0, forca = 1.5 } = {}) {
     const i = this.i, k = cor(c); this.i = (i + 1) % this.max; this.sujo[0] = Math.min(this.sujo[0], i); this.sujo[1] = Math.max(this.sujo[1], i + 1);
-    this.p.setXYZ(i, x, y, z); this.v.setXYZ(i, vx, vy, vz); const f = brilho ? forca : 1; this.c.setXYZW(i, k.r * f, k.g * f, k.b * f, alfa); this.d.setXYZW(i, uni.uT.value + atraso, vida, tam, grav); this.e.setXY(i, brilho, freio);
+    this.p.setXYZ(i, x, y, z); this.v.setXYZ(i, vx, vy, vz); const f = brilho ? forca : 1; this.c.setXYZW(i, k.r * f, k.g * f, k.b * f, alfa * this.k); this.d.setXYZW(i, uni.uT.value + atraso, vida, tam, grav); this.e.setXY(i, brilho, freio);
   }
   estouro(x, y, z, n, c, o = {}) {
-    n = Math.ceil(n * this.taxa); const f = o.vel ?? 2.4, cs = Array.isArray(c) ? c : [c];
+    n = Math.ceil(n * this.taxa * this.dose); const f = o.vel ?? 2.4, cs = Array.isArray(c) ? c : [c];
     for (let i = 0; i < n; i++) { const a = Math.random() * PI2, s = Math.random() * (o.chato ? .35 : 1.4) - (o.chato ? 0 : .3), q = f * (.35 + Math.random() * .65), r = o.raio || 0; this.uma(x + Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a) * q, s * q + (o.sobe || 0), Math.sin(a) * q, cs[i % cs.length], { ...o, vida: (o.vida || .6) * (.6 + Math.random() * .6), tam: (o.tam || .12) * (.6 + Math.random() * .7) }); }
   }
   envia() { if (this.sujo[1] <= this.sujo[0]) return; const [a, b] = this.sujo; for (const t of [this.p, this.v, this.c, this.d, this.e]) { t.clearUpdateRanges(); t.addUpdateRange(a * t.itemSize, (b - a) * t.itemSize); t.needsUpdate = true; } this.sujo = [this.max, 0]; }
@@ -35,7 +36,7 @@ export class Particulas {
 // ---------- riscos: faixas de A até B sempre viradas para a câmera ----------
 export class Riscos {
   constructor(cena, max = 900) {
-    this.max = max; this.n = 0; const g = this.g = plano(); this.a = instAttr(g, 'pa', max, 3); this.b = instAttr(g, 'pb', max, 3); this.c = instAttr(g, 'cor', max, 4); this.l = instAttr(g, 'larg', max, 2);
+    this.max = max; this.n = 0; this.k = 1; const g = this.g = plano(); this.a = instAttr(g, 'pa', max, 3); this.b = instAttr(g, 'pb', max, 3); this.c = instAttr(g, 'cor', max, 4); this.l = instAttr(g, 'larg', max, 2);
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
       vertexShader: `attribute vec3 pa,pb;attribute vec4 cor;attribute vec2 larg;varying vec4 vC;varying vec2 vUv;varying float vB;void main(){vec4 a=viewMatrix*vec4(pa,1.),b=viewMatrix*vec4(pb,1.);vec2 d=normalize(b.xy-a.xy+vec2(1e-5));vec4 p=mix(a,b,uv.x);p.xy+=vec2(-d.y,d.x)*(uv.y-.5)*larg.x+d*(uv.x-.5)*larg.x*.5;gl_Position=projectionMatrix*p;vC=cor;vUv=uv;vB=larg.y;}`,
       fragmentShader: `varying vec4 vC;varying vec2 vUv;varying float vB;void main(){float d=abs(vUv.y-.5)*2.;float q=pow(max(0.,1.-d),1.5);float cauda=mix(1.,vUv.x*vUv.x,vB);vec3 c=mix(vC.rgb,vec3(1.)*max(vC.r,max(vC.g,vC.b)),smoothstep(.62,.95,1.-d));gl_FragColor=vec4(c*q*cauda*vC.a,1.);}` });
@@ -43,7 +44,7 @@ export class Riscos {
   }
   zera() { this.n = 0; }
   // cauda 1 = some na direção de A (rastro); 0 = feixe inteiro
-  poe(ax, ay, az, bx, by, bz, c, larg = .1, alfa = 1, forca = 2, cauda = 0) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.a.setXYZ(i, ax, ay, az); this.b.setXYZ(i, bx, by, bz); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa); this.l.setXY(i, larg, cauda); }
+  poe(ax, ay, az, bx, by, bz, c, larg = .1, alfa = 1, forca = 2, cauda = 0) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.a.setXYZ(i, ax, ay, az); this.b.setXYZ(i, bx, by, bz); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa * this.k); this.l.setXY(i, larg, cauda); }
   raio(ax, ay, az, bx, by, bz, c, larg = .09, alfa = 1, treme = .22, n = 5) { let x = ax, y = ay, z = az; for (let i = 1; i <= n; i++) { const p = i / n, t = i < n ? treme : 0, X = ax + (bx - ax) * p + (Math.random() - .5) * t, Y = ay + (by - ay) * p + (Math.random() - .5) * t, Z = az + (bz - az) * p + (Math.random() - .5) * t; this.poe(x, y, z, X, Y, Z, c, larg, alfa, 2.4); x = X; y = Y; z = Z; } }
   envia() { envia(this.g, [this.a, this.b, this.c, this.l], this.n); }
 }
@@ -60,12 +61,12 @@ export class Marcas {
        else if(vT.x<2.5){vec2 q=abs(vP);float m=max(q.x,q.y);a=step(.86,m)*step(.5,fract((q.x>q.y?vP.y:vP.x)*3.+uT*2.));}
        else{float w=.05/vR;a=smoothstep(1.,1.-w,d)*smoothstep(1.-w*2.4,1.-w,d)+.022*step(d,1.);}
        gl_FragColor=vec4(vC.rgb*a*vC.a,1.);}` });
-    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = porCima ? 8 : 2; cena.add(o); this.vivas = [];
+    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = porCima ? 8 : 2; cena.add(o); this.vivas = []; this.k = 1;
   }
   zera() { this.n = 0; }
   poe(x, y, z, raio, c, alfa = 1, tipo = 0, esp = .1, forca = 1.6) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.p.setXYZW(i, x, y, z, raio); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa); this.t.setXY(i, tipo, esp); }
   // onda que cresce e some sozinha
-  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: o.forca ?? 2 }); if (this.vivas.length > 160) this.vivas.shift(); }
+  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: (o.forca ?? 2) * this.k }); if (this.vivas.length > 160) this.vivas.shift(); }
   vive(t) { this.vivas = this.vivas.filter(v => t - v.t0 < v.dur); for (const v of this.vivas) { const k = (t - v.t0) / v.dur; if (k < 0) continue; const e = 1 - (1 - k) ** 3; this.poe(v.x, v.y, v.z, v.r0 + (v.r1 - v.r0) * e, v.c, 1 - k, v.tipo, v.tipo === 1 ? v.esp : v.esp * (1 - k * .6), v.forca); } }
   envia() { envia(this.g, [this.p, this.c, this.t], this.n); }
 }
@@ -117,6 +118,10 @@ export const matEscudo = () => new T.ShaderMaterial({ uniforms: { uT: uni.uT }, 
 export const matFantasma = () => new T.ShaderMaterial({ uniforms: { uT: uni.uT }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
   vertexShader: `attribute vec4 inst;attribute vec3 color;varying vec3 vN,vV,vC;varying float vY;void main(){vC=color;vec4 w=instanceMatrix*vec4(position,1.);vY=w.y+inst.x;vec4 m=viewMatrix*w;vN=normalize((viewMatrix*instanceMatrix*vec4(normal,0.)).xyz);vV=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`,
   fragmentShader: `uniform float uT;varying vec3 vN,vV,vC;varying float vY;void main(){float f=pow(1.-min(1.,abs(dot(normalize(vN),normalize(vV)))),1.8);float l=.65+.35*sin(vY*30.-uT*7.);gl_FragColor=vec4(mix(vC,vec3(.5,.95,1.),.7)*(f*.85+.05)*l,1.);}` });
+
+// contorno dos inimigos: a própria malha um pouco inchada, vista por dentro. A grossura é medida na tela; frente = 0 desenha só em volta do grupo, outro valor separa um bicho do vizinho
+export const matContorno = (c, larg, frente) => new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(c) }, larg: { value: larg }, frente: { value: frente } }, side: T.BackSide, transparent: true, depthWrite: frente !== 0,
+  vertexShader: `uniform float larg,frente;void main(){mat4 mv=viewMatrix*instanceMatrix;vec4 m=mv*vec4(position,1.);vec3 n=(mv*vec4(normal,0.)).xyz;m.xy+=normalize(n.xy+vec2(1e-5))*larg;m.z+=frente;gl_Position=projectionMatrix*m;}`, fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}' });
 
 // ---------- colunas de luz (evolução, fusão, ressurreição) ----------
 export class Colunas {

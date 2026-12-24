@@ -72,7 +72,7 @@ const alcanceDaMae = t => G.towers.filter(v => v !== t && !v.mae && !TOWERS[v.ty
 function criaMae(t) {
   const vao = alcanceDaMae(t), todas = [t, ...vao];
   for (const v of todas) { v.down = 0; calcula(v); }
-  const de = vao.map(v => ({ x: v.x, y: v.y, lvl: v.lvl }));
+  const de = vao.map(v => ({ x: v.x, y: v.y, lvl: v.lvl, tipo: v.type }));
   t.mae = {
     dps: todas.reduce((n, v) => n + v.dmg / v.rate * v.alvos, 0), slow: Math.min(1, ...todas.filter(v => v.slow).map(v => v.slow)),
     slowT: Math.max(0, ...todas.map(v => v.slowT)), cristal: Math.min(.03, todas.reduce((n, v) => n + (v.cristal || 0), 0)), empurra: Math.max(0, ...todas.map(v => v.empurra)), quente: todas.some(v => v.quente) ? 1 : 0,
@@ -81,13 +81,15 @@ function criaMae(t) {
   if (t.mae.slow >= 1) t.mae.slow = 0;
   for (const v of vao) { t.spent += v.spent; t.kills += v.kills; t.dano += v.dano; t.fundidas += 1 + v.fundidas; G.occ[v.r][v.c] = 0; }
   G.towers = G.towers.filter(v => !vao.includes(v)); t.maestria = 0; t.marca = t.xp; G.estrutura = null; calcula(t); recompute();
-  ev({ type: 'merge', id: t.id, tipo: t.type, x: t.x, y: t.y, de }); return vao.length;
+  ev({ type: 'merge', mae: 1, id: t.id, tipo: t.type, x: t.x, y: t.y, de }); return vao.length;
 }
 // o jogo inteiro vira texto e a página guarda no aparelho: dá para fechar no meio da horda e continuar depois
-const foto = () => JSON.stringify({ regras: REGRAS, G: { ...G, D: null, events: [], log: G.log.slice(-10) } }, (k, v) => k === 'cristais' || k === 'ap' ? undefined : v); // cristais e apoio se refazem sozinhos em instantes
+const foto = () => JSON.stringify({ regras: REGRAS, vagas: [...J.vagas], G: { ...G, D: null, events: [], log: G.log.slice(-10) } }, (k, v) => k === 'cristais' || k === 'ap' ? undefined : v); // cristais e apoio se refazem sozinhos em instantes
 const salvar = () => postMessage({ salva: foto() });
+// partida que a pessoa mandou guardar: uma só, separada do salvamento automático
+let ponto = null, contada = null, conta = null; const resumo = p => { if (p === contada) return conta; contada = p; try { const d = JSON.parse(p); conta = d && d.regras === REGRAS ? { horda: d.G.wave, torres: d.G.towers.length } : null; } catch (e) { conta = null; } return conta; };
 function carregar(texto) {
-  try { const d = JSON.parse(texto); if (d.regras !== REGRAS || !d.G.towers) return; const zero = G.porTipo; Object.assign(G, d.G); G.porTipo = { ...zero, ...d.G.porTipo }; for (const t of G.towers) calcula(t); recompute(); } catch (e) { reset(); }
+  try { const d = JSON.parse(texto); if (d.regras !== REGRAS || !d.G.towers) return; const zero = G.porTipo; Object.assign(G, d.G); G.porTipo = { ...zero, ...d.G.porTipo }; for (const t of G.towers) calcula(t); recompute(); J.vagas = new Set(d.vagas || []); } catch (e) { reset(); }
 }
 // ---------- torres: os números saem sempre do estágio + o que foi absorvido - os efeitos dos inimigos ----------
 function novaTorre(id, type, c, r) {
@@ -237,18 +239,18 @@ function executa(a) {
   if (a.type === 'mao') { if (G.humano && !a.on) G.estrutura = G.towers.length >= 30 ? G.towers.map(t => [t.c, t.r]) : null; G.humano = !!a.on; say('sistema', G.humano ? 'você assumiu os controles' : 'o Claude voltou a jogar'); return { ok: true, humano: G.humano }; }
   if (who === 'claude' && (a.type === 'mae' || (['sell', 'merge', 'spec', 'troca'].includes(a.type) && G.towers.some(v => (v.id === a.id || v.id === a.com) && v.mae)))) return { ok: false, error: 'só quem joga cria ou mexe na torre mãe' };
   if (who === 'claude' && G.estrutura) {
-    if (a.type === 'place' && !G.estrutura.some(([c, r]) => c === a.col && r === a.row)) return { ok: false, error: 'fora da estrutura do jogador' };
+    if (a.type === 'place' && !a.reforco && !G.estrutura.some(([c, r]) => c === a.col && r === a.row)) return { ok: false, error: 'fora da estrutura do jogador' };
   }
   // com a pessoa jogando, nada do robô mexe na partida
   if (G.humano && who === 'claude' && ['place', 'upgrade', 'spec', 'sell', 'merge', 'mae', 'troca', 'start_wave', 'boost', 'revive', 'reset', 'speed', 'say', 'auto'].includes(a.type)) return { ok: false, error: 'humano' };
-  if (G.over && !['reset', 'revive', 'say', 'narra', 'voz', 'dica', 'speed'].includes(a.type)) return { ok: false, error: 'jogo terminou: ' + G.over };
+  if (G.over && !['reset', 'voltar', 'revive', 'say', 'narra', 'roteiro', 'voz', 'dica', 'speed'].includes(a.type)) return { ok: false, error: 'jogo terminou: ' + G.over };
   switch (a.type) {
     case 'place': {
       const err = canPlace(a.tower, a.col, a.row); if (err) { if (err.startsWith('fecharia') || err.startsWith('prenderia')) say('sistema', `BLOQUEADO para ${who} em (col ${a.col}, row ${a.row}): ${err}`, a.col, a.row); return { ok: false, error: err }; }
       const d = TOWERS[a.tower]; G.money -= d.cost;
       const t = novaTorre(G.nextId++, a.tower, a.col, a.row);
       G.porTipo[a.tower].gasto += d.cost;
-      G.towers.push(t); G.occ[a.row][a.col] = t.id; recompute();
+      G.towers.push(t); G.occ[a.row][a.col] = t.id; recompute(); if (a.reforco && G.estrutura) G.estrutura.push([a.col, a.row]);
       say(who, `colocou ${d.nome} #${t.id} em (col ${a.col}, row ${a.row}) por $${d.cost} · caminho agora tem ${pathCells().length - 1} passos${a.note ? ' · ' + a.note : ''}`, a.col, a.row);
       return { ok: true, id: t.id, money: G.money, path_steps: pathCells().length - 1 };
     }
@@ -297,7 +299,7 @@ function executa(a) {
       if (G.boost.ate[a.id] > G.time) return { ok: false, error: `${d.nome} já está ativo` };
       G.boost.cargas[a.id]--; G.boost.ate[a.id] = G.time + d.dur;
       if (a.id === 'turbo') for (const t of G.towers) { t.off = 0; t.down = 0; t.lento = 0; t.caida = false; t.cd = 0; calcula(t); }
-      if (a.id === 'magia') { if (!G.towers.length) { G.boost.cargas.magia++; return { ok: false, error: 'não há torre para reorganizar' }; } reorganizaTudo(); G.estrutura = null; } // depois de reorganizar o desenho já não é o da pessoa: a trava cai
+      if (a.id === 'magia') { if (!G.towers.length) { G.boost.cargas.magia++; return { ok: false, error: 'não há torre para reorganizar' }; } reorganizaTudo(); J.vagas.clear(); G.estrutura = null; } // depois de reorganizar o desenho já não é o da pessoa: a trava cai
       if (a.id === 'bomba') {
         for (const z of [...G.zombies]) { z.hp -= z.maxhp * (z.kind === 'chefe' ? .15 : .4); if (z.hp <= 0) { z.morto = 1; G.money += z.reward; G.stats.kills++; morreu(z); } }
         G.zombies = G.zombies.filter(z => !z.morto);
@@ -331,7 +333,9 @@ function executa(a) {
       for (const [id, d] of Object.entries(BOOSTERS)) { G.boost.ate[id] = 0; if (!d.fixo && G.wave >= d.unlock) G.boost.cargas[id] = Math.min(3, G.boost.cargas[id] + 1); }
       ev({ type: 'revive', restam: G.coracoes }); say(who, `RESSUSCITOU na horda ${G.wave} · restam ${G.coracoes} coração(ões)`); salvar(); return { ok: true, coracoes: G.coracoes };
     }
-    case 'reset': reset(); return { ok: true };
+    case 'reset': reset(); J.vagas.clear(); J.absorveu = 0; return { ok: true };
+    case 'guardar': ponto = foto(); postMessage({ ponto }); return { ok: true, ...resumo(ponto) };
+    case 'voltar': { if (!ponto) return { ok: false, error: 'não há partida salva' }; const recorde = G.recorde, humano = G.humano; reset(); carregar(ponto); G.recorde = Math.max(G.recorde, recorde); G.humano = humano; return { ok: true, ...resumo(ponto) }; }
   }
   return { ok: false, error: 'ação desconhecida: ' + a.type };
 }
@@ -524,7 +528,7 @@ setInterval(() => { if (!ativa || G.over || G.speed <= 0) return; for (let i = 0
 
 function state() {
   const p = pathCells();
-  return { tick: G.tick, time: +G.time.toFixed(2), phase: G.phase, wave: G.wave, money: G.money, lives: G.lives, speed: G.speed, auto: G.auto, over: G.over, humano: !!G.humano, estrutura: G.estrutura, coracoes: G.coracoes, stats: G.stats, pensando: G.pensando, narracao: G.narracao, narra_n: G.narraN, audio: G.audio, dicas: (G.dicas || []).slice(-5), recorde: G.recorde, recorde_antigo: G.recordeAntigo, boosters: Object.entries(BOOSTERS).map(([id, d]) => ({ id, nome: d.nome, unlock: d.unlock, dur: d.dur, fixo: d.fixo || 0, cargas: G.boost.cargas[id], ativo: +Math.max(0, G.boost.ate[id] - G.time).toFixed(1) })), proxima: proximaHorda(), seguintes: [G.wave + 1, G.wave + 2].map(n => proximaHorda(n)),
+  return { tick: G.tick, time: +G.time.toFixed(2), phase: G.phase, wave: G.wave, money: G.money, lives: G.lives, speed: G.speed, auto: G.auto, over: G.over, humano: !!G.humano, salvo: resumo(ponto), estrutura: G.estrutura, coracoes: G.coracoes, stats: G.stats, pensando: G.pensando, narracao: G.narracao, narra_n: G.narraN, audio: G.audio, dicas: (G.dicas || []).slice(-5), recorde: G.recorde, recorde_antigo: G.recordeAntigo, boosters: Object.entries(BOOSTERS).map(([id, d]) => ({ id, nome: d.nome, unlock: d.unlock, dur: d.dur, fixo: d.fixo || 0, cargas: G.boost.cargas[id], ativo: +Math.max(0, G.boost.ate[id] - G.time).toFixed(1) })), proxima: proximaHorda(), seguintes: [G.wave + 1, G.wave + 2].map(n => proximaHorda(n)),
     por_tipo: Object.fromEntries(Object.entries(G.porTipo).map(([k, v]) => [k, { ...v, dano: Math.round(v.dano), torres: G.towers.filter(t => t.type === k).length }])),
     grid: { cols: COLS, rows: ROWS, cell: CS, spawn: SPAWN, exit: EXIT }, path: p, path_steps: Math.max(0, p.length - 1), queue_restante: G.queue.length,
     towers: (apoia(), G.towers).map(t => ({ apoio: t.ap ? { vel: t.ap.vel, perf: t.ap.perf, ouro: t.ap.ouro, alc: t.ap.alc } : null, alc: t.alc, vel: t.vel, perf: t.perf, ouro: t.ouro, cristal: t.cristal, cobre: t.cobre || 0, ganhou: t.ganhou || 0, id: t.id, type: t.type, alvos: t.alvos, fura: t.fura, slow: t.slow, col: t.c, row: t.r, lvl: t.lvl, estagio: ESTAGIOS[t.type][t.lvl], xp: Math.floor(t.xp), range: Math.round(t.range * (1 + (t.ap ? t.ap.alc : 0))), empurra: t.empurra, dmg: Math.round(t.dmg), rate: t.rate, aoe: t.aoe, fundidas: t.fundidas, spec: t.spec, maestria: t.maestria || 0, perfura: t.perfura || 0, mae: !!t.mae, mae_falta: faltaParaMae(t), mae_leva: faltaParaMae(t)?.length === 0 ? alcanceDaMae(t).length : 0, vizinhas_iguais: cabem(t).length, vizinhas_total: vizinhas(t).length, off: t.off > G.time, down: t.down > G.time, kills: t.kills, venda: Math.floor(t.spent * 0.7), dano: Math.round(t.dano), next_upgrade_cost: (TOWERS[t.type].up[t.lvl] || {}).cost ?? null, next_upgrade_xp: (TOWERS[t.type].up[t.lvl] || {}).xp ?? null })),
@@ -535,9 +539,13 @@ function state() {
 // ---------- robô: joga quando a pessoa entrega os controles ----------
 const espera = ms => new Promise(r => setTimeout(r, ms)), PARA = Symbol('humano');
 const manda = a => { const r = act({ who: 'claude', ...a }); if (r.error === 'humano') throw PARA; return r; };
-const J = { TOWERS, partida: 0, caminho: () => pathCells(), estrutura: () => G.estrutura, pede: () => proximaHorda().antidotos,
-  get G() { return { wave: G.wave, money: G.money, towers: G.towers, occ: G.occ.map(l => l.map(v => (v > 0 ? v : 0))) }; },
-  act: async a => { const r = manda(a); await espera(a.type === 'place' ? 120 : 260); return r; } };
+const perto = (a, b) => a.type === b.type && Math.max(Math.abs(a.c - b.c), Math.abs(a.r - b.r)) === 1;
+const J = { TOWERS, partida: 0, vagas: new Set(), caminho: () => pathCells(), estrutura: () => G.estrutura, pede: () => proximaHorda().antidotos,
+  // com uma torre mãe ao alcance de quem joga, o robô não gasta o caixa do labirinto novo
+  get reserva() { return !G.towers.some(t => t.mae) && G.towers.some(t => { const f = faltaParaMae(t); return f && !f.length; }) ? 2500 : 0; },
+  get G() { return { wave: G.wave, money: Math.max(0, G.money - J.reserva), towers: G.towers, occ: G.occ.map(l => l.map(v => (v > 0 ? v : 0))) }; },
+  // casa de torre absorvida fica vazia até o fim da partida (ou até o Reorganizar)
+  act: async a => { const alvo = a.type === 'merge' && G.towers.find(t => t.id === a.id), vizinhas = alvo ? G.towers.filter(v => perto(v, alvo)) : [], r = manda(a); if (r.ok) for (const v of vizinhas) if (!G.occ[v.r][v.c]) J.vagas.add(v.c + ',' + v.r); await espera(a.type === 'place' ? 120 : 260); return r; } };
 async function robo() {
   for (;;) {
     await espera(300); if (!ativa || G.humano || G.speed <= 0) continue;
@@ -551,7 +559,7 @@ async function robo() {
 
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
 const RESPONDE = {
-  inicio: texto => { reset(); if (texto) carregar(texto); robo(); return { horda: G.wave, torres: G.towers.length }; },
+  inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
   ativa: v => { ativa = v; return true; }, estado: () => state(), act: a => act(a), foto,
   pode: a => { const e = canPlace(a.type, a.col, a.row); return { ok: !e, error: e }; },
 };

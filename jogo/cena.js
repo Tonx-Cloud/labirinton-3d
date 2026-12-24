@@ -104,10 +104,11 @@ export function criaCena(canvas, emPe = false) {
      if(corte>0.){c=min(c,vec3(14.));float b=max(c.r,max(c.g,c.b));c*=smoothstep(corte,corte+.9,b);}gl_FragColor=vec4(c,1.);}`, { t: { value: null }, px: { value: new T.Vector2() }, corte: { value: 0 } });
   const sobe = passe(`uniform sampler2D t;uniform vec2 px;uniform float f;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=texture2D(t,vUv+o*px).rgb*2.;}c+=texture2D(t,vUv+vec2(px.x*2.,0.)).rgb+texture2D(t,vUv-vec2(px.x*2.,0.)).rgb+texture2D(t,vUv+vec2(0.,px.y*2.)).rgb+texture2D(t,vUv-vec2(0.,px.y*2.)).rgb;gl_FragColor=vec4(c/12.*f,1.);}`, { t: { value: null }, px: { value: new T.Vector2() }, f: { value: 1 } });
   sobe.blending = T.AdditiveBlending; sobe.transparent = true;
-  const uFim = { t: { value: null }, b: { value: null }, fb: { value: .5 }, uT: uni.uT, uGelo: uni.uGelo, uTurbo: uni.uTurbo, clarao: { value: 0 }, dano: { value: 0 }, vida: { value: 0 } };
-  const fim = passe(`uniform sampler2D t,b;uniform float fb,uT,uGelo,uTurbo,clarao,dano,vida;
+  const uFim = { t: { value: null }, b: { value: null }, fb: { value: .5 }, uT: uni.uT, uGelo: uni.uGelo, uTurbo: uni.uTurbo, clarao: { value: 0 }, dano: { value: 0 }, vida: { value: 0 }, escuro: { value: 0 }, foco: { value: new T.Vector3(.5, .5, 1) } };
+  const fim = passe(`uniform sampler2D t,b;uniform float fb,uT,uGelo,uTurbo,clarao,dano,vida,escuro;uniform vec3 foco;
      vec3 tom(vec3 c){float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<.72)return c;float d=1.-.72;float n=1.-d*d/(p+d-.72);c*=n/p;float g=1.-1./(.12*(p-n)+1.);return mix(c,vec3(n),g);}
      void main(){vec3 c=texture2D(t,vUv).rgb+texture2D(b,vUv).rgb*fb;vec2 q=vUv-.5;float v=dot(q,q);
+     if(escuro>0.)c*=1.-escuro*smoothstep(.12,.55,length((vUv-foco.xy)*vec2(foco.z,1.)));
      c=mix(c,c*vec3(.72,.95,1.25)+vec3(.0,.02,.05),uGelo*.6);c+=vec3(.15,.45,.7)*uGelo*smoothstep(.2,.5,v)*.5;c+=vec3(1.,.42,.06)*uTurbo*smoothstep(.22,.5,v)*.55;c+=vec3(1.,.05,.08)*dano*smoothstep(.1,.5,v)*1.2;c+=vec3(1.,.2,.45)*vida*(.12+v);c+=clarao;
      c=tom(c*1.12);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.12);c*=1.-v*.38;gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),1.);}`, uFim);
   const desenha = (m, onde) => { quad.material = m; renderer.setRenderTarget(onde); renderer.render(quad, camQ); };
@@ -124,7 +125,7 @@ export function criaCena(canvas, emPe = false) {
     renderer.setSize(W, H, false); if (alvo) alvo.dispose(); niveis.forEach(n => n.dispose());
     alvo = new T.WebGLRenderTarget(W, H, { ...LEVE, samples: Q.amostras }); niveis = [];
     if (Q.brilho) for (let i = 2; i <= 5; i++) niveis.push(new T.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), { ...LEVE, depthBuffer: false }));
-    fundo.material.uniforms.uProp.value = w / h; if (regiao) enquadra(regiao);
+    fundo.material.uniforms.uProp.value = uFim.foco.value.z = w / h; if (regiao) enquadra(regiao);
   }
   // acha a distância em que a arena inteira cabe na região livre da tela (entre os painéis)
   const cantos = []; for (const x of [-11.1, 11.1]) for (const z of [-7.1, 7.1]) for (const y of [0, .55]) cantos.push(new T.Vector3(x, y, z));
@@ -136,8 +137,17 @@ export function criaCena(canvas, emPe = false) {
       let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9; for (const c of cantos) { v3.copy(c).project(cam); const x = (v3.x + 1) / 2 * L, y = (1 - v3.y) / 2 * A; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       if (x1 - x0 > r.w || y1 - y0 > r.h) lo = d; else hi = d; cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
     }
-    cam.setViewOffset(L, A, cx - (r.x + r.w / 2), cy - (r.y + r.h / 2), L, A); camBase.copy(cam.position); cam.updateMatrixWorld();
+    ox = cx - (r.x + r.w / 2); oy = cy - (r.y + r.h / 2); aplica(); camBase.copy(cam.position); cam.updateMatrixWorld();
   }
+  // lente: aproxima a imagem já enquadrada. x, y = canto do recorte, sempre dentro do tabuleiro
+  const vista = { z: 1, x: 0, y: 0 }; let ox = 0, oy = 0;
+  function aplica() {
+    const r = regiao, q = 1 / vista.z, lim = (v, a, t) => Math.max(a - a * q, Math.min(a + t - (a + t) * q, v));
+    vista.x = lim(vista.x, r.x, r.w); vista.y = lim(vista.y, r.y, r.h); cam.setViewOffset(L, A, ox + vista.x, oy + vista.y, L * q, A * q);
+  }
+  // o ponto (x, y) da página continua embaixo do dedo
+  function zoom(z, x = 0, y = 0) { z = Math.max(1, Math.min(4.5, z)); if (z < 1.03) z = 1; const d = 1 / vista.z - 1 / z; vista.x += x * d; vista.y += y * d; vista.z = z; aplica(); }
+  const move = (dx, dy) => { vista.x -= dx / vista.z; vista.y -= dy / vista.z; aplica(); };
   let tremor = 0, quadro = 0, quadroF = 0;
   const treme = f => { tremor = Math.max(tremor, f); };
   function render(dt) {
@@ -169,5 +179,5 @@ export function criaCena(canvas, emPe = false) {
     g.putImageData(im, 0, 0); return cv;
   }
   const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); renderer.shadowMap.needsUpdate = true; };
-  return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, qualidade, render, projeta, casa, treme, retrato, tochas, tela: uFim, get Q() { return Q; }, get dims() { return [L, A]; } };
+  return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, vista, zoom, move, qualidade, render, projeta, casa, treme, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; } };
 }

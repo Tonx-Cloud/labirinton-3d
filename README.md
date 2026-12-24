@@ -14,10 +14,11 @@ Tower defense em 3D em que **as torres formam o labirinto**. O mapa começa vazi
 - A torre Suporte não atira: deixa as vizinhas mais rápidas, com mais alcance e rendendo mais dinheiro.
 - Uma torre de cada família que atira, todas no máximo e próximas, podem virar a torre mãe, que absorve tudo em volta.
 - ▶ chama a horda. Os quatro botões redondos são boosters de emergência e só funcionam com a horda andando.
-- O botão do robô entrega os controles para o jogo se jogar sozinho; o do controle devolve para você.
-- A partida fica guardada no próprio aparelho.
+- Dois dedos aproximam e afastam a tela; com ela aproximada, arraste para andar pelo mapa. No computador, use a roda do mouse. "Ver tudo" volta ao mapa inteiro.
+- No menu ☰ ficam: salvar, voltar à partida salva, jogo novo, quem joga (você ou o robô), som, virar a tela e a galeria. Com o menu aberto, o jogo espera.
+- A partida em andamento fica guardada sozinha no próprio aparelho. "Salvar agora" guarda uma cópia à parte, para voltar quando quiser.
 
-No teclado: `Q W E R T Y A` escolhem a torre, `U` evolui, `F` funde, `V` vende, espaço chama a horda, `1` a `4` usam os boosters, `G` muda a qualidade do 3D.
+No teclado: `Q W E R T Y A` escolhem a torre, `U` evolui, `F` funde, `V` vende, espaço chama a horda, `1` a `4` usam os boosters, `G` muda a qualidade do 3D, `M` abre o menu, `0` mostra o mapa inteiro.
 
 ## Rodar no seu computador
 
