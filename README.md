@@ -16,7 +16,9 @@ Tower defense em 3D em que **as torres formam o labirinto**. O mapa começa vazi
 - O alcance das torres só aparece ao tocar nelas ou com um inimigo por perto.
 - O Atirador tem um oitavo estágio, a Lua de Plasma: o tiro deixa no chão uma bola que queima quem passa. O canhão espalha estilhaços.
 - A torre Suporte não atira: deixa as vizinhas mais rápidas, com mais alcance e rendendo mais dinheiro.
-- Uma torre de cada família que atira, todas no máximo e próximas, podem virar a torre mãe, que absorve tudo em volta.
+- O **Mago** (a partir da horda 10) suga a vida do inimigo e o deixa fraco contra todas as torres. A cada 15 almas ele rouba um coração, até 2 por horda, e do 4º estágio em diante amaldiçoa: o inimigo comum da frente volta mordendo os amigos.
+- Uma torre de cada família que atira (menos o Mago), todas no máximo e próximas, podem virar a torre mãe, que absorve tudo em volta.
+- Da horda 63 em diante há dois inimigos que o gelo não segura: o **Antigelo** (cachecol e floco riscado) e o **Purificador** (argola branca), que limpa o gelo e o vento de quem está perto.
 - Fique de olho: há inimigos velozes (anel azul) e pesados (anel laranja). O **voador** passa por cima das torres e, derrubado antes da saída, dá um booster. O **subchefe** (estrela) vem a cada 3 hordas e dá experiência às torres perto de quem o derruba. O **Ressuscitador** chega na horda 70 e traz inimigos mortos de volta.
 - ▶ chama a horda. Os quatro botões redondos são boosters de emergência e só funcionam com a horda andando.
 - Dois dedos aproximam e afastam a tela; com ela aproximada, arraste para andar pelo mapa. No computador, use a roda do mouse. "Ver tudo" volta ao mapa inteiro.

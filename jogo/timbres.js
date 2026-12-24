@@ -1,5 +1,5 @@
 // Som de evolução: cada família tem o seu instrumento e cada estágio (1 a 6) soa mais rico que o anterior.
-// flecha = corda dedilhada | metralha = catraca e aço | gelo = sinos de vidro | canhão = tambor e metais | atirador = sintetizador | vento = sopro e flauta | suporte = moedas e caixa registradora
+// flecha = corda dedilhada | metralha = catraca e aço | gelo = sinos de vidro | canhão = tambor e metais | atirador = sintetizador | vento = sopro e flauta | suporte = moedas e caixa registradora | mago = coro e sinos de feitiço
 const NOTA = n => 261.63 * 2 ** (n / 12), ESCALA = [0, 4, 7, 12, 16, 19, 24, 28];
 export function evolucao(ac, saida, ruido, familia, grau) {
   const g = Math.max(1, Math.min(6, grau)), T0 = ac.currentTime + .01;
@@ -48,6 +48,11 @@ export function evolucao(ac, saida, ruido, familia, grau) {
       const n = 1 + g; for (let i = 0; i < n; i++) { const f = NOTA(24 + [0, 4, 7, 12, 16, 19, 24][i]), q = i * .08; nota(f, f, .07, 'square', .07, q); nota(f * 1.335, f * 1.335, .3 + g * .03, 'triangle', .15, q + .045); if (g >= 3) nota(f * 2.67, f * 2.67, .14, 'sine', .04, q + .045); }
       const fim = n * .08 + .06; chiado(.07, 1400, .5, fim, 'bandpass', 3); nota(NOTA(36), NOTA(36), .5 + g * .06, 'sine', .12, fim + .07); nota(NOTA(43), NOTA(43), .4 + g * .06, 'sine', .06, fim + .07);
       if (g >= 4) for (const k of [0, 4, 7, 12]) nota(NOTA(12 + k), NOTA(12 + k), .7, 'triangle', .08, fim + .12); if (g === 6) for (let i = 0; i < 10; i++) nota(NOTA(36 + (i * 7) % 12), NOTA(36 + (i * 7) % 12), .1, 'square', .035, fim + .25 + i * .05);
+    },
+    mage() { // coro que sobe em quintas e, no topo, o feitiço que gira
+      const n = 1 + g; for (let i = 0; i < n; i++) { const f = NOTA(6 + [0, 3, 7, 10, 12, 15, 19][i]), q = i * .09; nota(f, f, .5, 'triangle', .13, q); nota(f * 1.5, f * 1.5, .42, 'sine', .08, q + .03); nota(f * 2.01, f * 1.99, .3, 'sine', .05, q + .05); }
+      const fim = n * .09; if (g >= 3) for (const k of [0, 3, 7]) nota(NOTA(18 + k), NOTA(18 + k), .7 + g * .05, 'sine', .08, fim); if (g >= 4) { nota(NOTA(6), NOTA(-6), .8, 'sawtooth', .07, fim, 900); chiado(.6, 1400, .08, fim, 'bandpass', 5); }
+      if (g === 6) for (let i = 0; i < 10; i++) nota(NOTA(30 + [0, 3, 7, 10][i % 4]), NOTA(30 + [0, 3, 7, 10][i % 4]), .16, 'sine', .06, fim + .2 + i * .06);
     },
   };
   TOCA[familia]();

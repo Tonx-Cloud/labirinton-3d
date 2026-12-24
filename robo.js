@@ -1,5 +1,5 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
-const PESO = { support: 4.5, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
+const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
 import { escolhe, alonga, caminho as rota } from './improvisa.js';
 import './antidotos.js';
@@ -178,6 +178,24 @@ async function gasta(J, o = PLANO) {
           if (melhor.sai && !(await J.act({ type: 'sell', id: melhor.sai.id })).ok) recusadas.add(melhor.casa.join());
           else if (await poe('support', melhor.casa)) continue;
           else recusadas.add(melhor.casa.join());
+        }
+      }
+    }
+    // Num labirinto forte o bicho morre cedo, então o trecho perto da entrada pesa mais
+    // Mago: um a partir da horda 10 e mais um a cada 8 hordas (até 4), só com sobra de caixa; é o dobro do preço na mão para não desfalcar a defesa
+    const md = J.TOWERS.mage;
+    if (md && G.wave >= md.unlock && s.length >= 20) {
+      if (await evolui(t => t.type === 'mage' && t.lvl < 3 && G.money >= 2 * md.up[t.lvl].cost)) continue;
+      if (s.filter(t => t.type === 'mage').length < (o.magos ?? Math.min(4, 1 + Math.floor((G.wave - md.unlock) / 8))) && G.money >= 2 * md.cost) {
+        const opcoes = [];
+        if (s.length < MAXIMO && !est) for (let r = 1; r < G.occ.length - 1; r++) for (let c = 1; c < G.occ[r].length - 1; c++)
+          if (!G.occ[r][c] && !(J.vagas && J.vagas.has(c + ',' + r))) opcoes.push({ casa: [c, r] });
+        for (const t of s.filter(t => t.type === 'arrow' && !t.spec && !t.fundidas && t.lvl <= 2)) opcoes.push({ casa: [t.c, t.r], sai: t });
+        const rotaM = J.caminho(), cedo = ([c, r]) => rotaM.reduce((n, [x, y], i) => n + (Math.hypot(x - c, y - r) * 40 <= md.range ? 1 - .8 * i / rotaM.length : 0), 0);
+        const melhor = opcoes.filter(x => !recusadas.has(x.casa.join())).map(x => ({ ...x, v: cedo(x.casa) + (apoiada(...x.casa) ? 1 : 0) - (x.sai ? .5 : 0) })).sort((a, b) => b.v - a.v)[0];
+        if (melhor && melhor.v >= 3) {
+          if ((!melhor.sai || (await J.act({ type: 'sell', id: melhor.sai.id })).ok) && await poe('mage', melhor.casa)) continue;
+          recusadas.add(melhor.casa.join()); continue;
         }
       }
     }

@@ -1,10 +1,10 @@
-// As 50 torres (7 famílias x 7 estágios, e um oitavo do Atirador) em 3D. Medidas em pixels do mapa antigo (uma casa = 40), x = frente da arma, y = altura.
+// As 57 torres (8 famílias x 7 estágios, e um oitavo do Atirador) em 3D. Medidas em pixels do mapa antigo (uma casa = 40), x = frente da arma, y = altura.
 // Cada modelo sai em duas geometrias: base (parada, é a parede do labirinto) e cabeça (gira e mira).
 import { T, Obra, M, mat, luz, gelo, PI, PI2 } from './kit.js';
-export const COR = { arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac', support: '#38d9a9' };
+export const COR = { arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac', support: '#38d9a9', mage: '#e0315f' };
 export const BORDA = [null, '#ff8a2e', '#f4f7fb', '#ffc91f', '#22d3f5', '#d23bff', '#ff3535', '#a06bff'];
-const TOPO = { arrow: '#3f8a50', gun: '#7d8a99', ice: '#3577b0', cannon: '#a85a24', sniper: '#6a51b5', push: '#b0567c', support: '#23997a' };
-const PEDRA = { arrow: '#4d6a4f', gun: '#5d6875', ice: '#3d6489', cannon: '#7a5236', sniper: '#554a86', push: '#7d4a62', support: '#2f6b5a' };
+const TOPO = { arrow: '#3f8a50', gun: '#7d8a99', ice: '#3577b0', cannon: '#a85a24', sniper: '#6a51b5', push: '#b0567c', support: '#23997a', mage: '#7a1f45' };
+const PEDRA = { arrow: '#4d6a4f', gun: '#5d6875', ice: '#3d6489', cannon: '#7a5236', sniper: '#554a86', push: '#7d4a62', support: '#2f6b5a', mage: '#4a2f55' };
 const alturaBase = lvl => 11 + lvl * .9;
 
 function contorno(lvl, k = 1) {
@@ -43,6 +43,11 @@ const ENFEITE = {
   support(o, h) { // barraca de feira: madeira, saia listrada nas paredes e um poste com lampião em cada canto
     o.caixa(33, h - 1, 33, mat('#7a5230', .75), { pos: [0, h / 2, 0], ao: 9 }, 2); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const c = mat(i % 2 ? '#f1f3f5' : '#20c997', .6, 0, .12); o.caixa(6, 5.4, 1.4, c, { pos: [(i - 2) * 6, h - 3.4, s * 17.2], rot: [-s * .28, 0, 0] }, .3); o.caixa(1.4, 5.4, 6, c, { pos: [s * 17.2, h - 3.4, (i - 2) * 6], rot: [0, 0, s * .28] }, .3); }
     for (const [x, z] of QUINAS) { o.cil(1.5, 1.9, h + 4, M.madeiraEsc, { pos: [x * 16.2, (h + 4) / 2, z * 16.2], ao: 8 }, 6); o.bola(2.3, luz('#ffd43b', 1.5), { pos: [x * 16.2, h + 5.4, z * 16.2] }, 7); }
+  },
+  mage(o, h, lvl) { // santuário de pedra roxa com arcos acesos e uma vela derretida em cada canto
+    o.torno([[20, 0], [18.6, 2.6], [17, h * .6], [18, h - 1], [0, h - 1]], mat('#4d3260', .75, .1), { ao: 10, rot: [0, PI / 8, 0] }, 8);
+    for (const a of [0, 1, 2, 3]) { const c = Math.cos(a * PI / 2), s = Math.sin(a * PI / 2), rot = [0, -a * PI / 2, 0]; o.caixa(1.4, h - 6, 6, luz('#ff5c8a', 1.1), { pos: [c * 16.8, h / 2, s * 16.8], rot }, .3); o.caixa(2, 1.4, 8, M.ouro, { pos: [c * 17, h - 2.4, s * 17], rot }, .3); }
+    for (const [i, [x, z]] of QUINAS.entries()) { const v = h + 2 + i % 3 * 1.6; o.cil(2.4, 3, v, mat('#f1e4d0', .7), { pos: [x * 15.4, v / 2, z * 15.4], ao: 6 }, 8); o.cone(1.3, 3.8, luz(lvl >= 3 ? '#e599f7' : '#ffb03b', 2.4), { pos: [x * 15.4, v + 1.9, z * 15.4], fx: [0, .02, 0, 0] }, 6); }
   },
 };
 const QUINAS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
@@ -203,6 +208,41 @@ const CABECA = {
     },
   ],
 };
+// ---------- mago: manto, chapéu pontudo e cajado; a frente (eixo x) olha para quem está sendo sugado ----------
+const PELE = mat('#ffd0a0', .7);
+function bruxo(o, manto, chapeu, fita, barba = false) {
+  const m = mat(manto, .7, 0, .1), c = mat(chapeu, .6, 0, .14), f = mat(fita, .4, .5, .35);
+  o.torno([[11, 0], [10.4, 1.6], [7, 9], [5, 14], [0, 15.4]], m, { ao: 5 }, 16); o.toro(10.7, .75, f, { pos: [0, 1.4, 0], rot: [PI / 2, 0, 0] }, 24); o.barra([9.8, 2, 0], [5, 13.6, 0], .9, f, {}, 5); o.toro(6.4, .7, f, { pos: [0, 10, 0], rot: [PI / 2, 0, 0] }, 18);
+  for (const s of [-1, 1]) { o.barra([.5, 13, s * 4], [s > 0 ? 8 : 9, 12, s * 7.6], 1.7, m, {}, 8, 2.7); o.bola(1.8, PELE, { pos: [s > 0 ? 9 : 10, 12, s * 7.8] }, 8); o.bola(.95, M.preto, { pos: [5.2, 19.6, s * 1.9] }, 7); }
+  o.bola(5.4, PELE, { pos: [.6, 18.6, 0] }, 14); o.bola(1.2, mat('#f2a878', .7), { pos: [6, 18, 0] }, 7);
+  if (barba) { o.cone(3.9, 11, mat('#f4f6f8', .8, 0, .1), { pos: [5.2, 11.8, 0], rot: [0, 0, PI + .18] }, 9); for (const s of [-1, 1]) o.barra([6, 16.9, 0], [4.8, 15.8, s * 3.6], 1, mat('#ffffff', .8, 0, .1), {}, 6, .4); }
+  o.torno([[0, 0], [11.6, -.6], [11.8, .3], [6.6, 1.5], [6.1, 3], [4.4, 7.6], [3, 11.4], [0, 12.2]], c, { pos: [0, 21.6, 0], rot: [0, 0, -.06] }, 18); o.barra([-.2, 32.4, 0], [-3.6, 37.2, 0], 3, c, {}, 9, 1.8); o.barra([-3.6, 37.2, 0], [-8.6, 38.4, 0], 1.9, c, {}, 8, .3); o.toro(6.3, 1, f, { pos: [.2, 23.8, 0], rot: [PI / 2, .06, 0] }, 22);
+}
+const cajado = (o, topo = 24, mt = M.madeira) => { o.barra([9, 0, -9], [10, topo, -9], 1.1, mt); for (const s of [-1, 1]) o.barra([10, topo, -9], [10 + s * 2.6, topo + 3.4, -9], .8, mt, {}, 5, .4); };
+const orbe = (o, y, r, cor) => { o.bola(r, luz(cor, 1.9), { pos: [10, y, -9], fx: [.012, 0, 0, 0] }, 14); o.toro(r + 1.6, .45, luz(cor, 1.5), { pos: [10, y, -9], rot: [PI / 2 + .3, 0, 0] }, 20); };
+const caveira = (o, y, r) => { const b = mat('#f1f3f5', .5, 0, .2); o.bola(r, b, { pos: [10, y, -9] }, 12); o.caixa(r * 1.1, r * .8, r * 1.1, b, { pos: [10 + r * .3, y - r * .85, -9] }, .4); for (const s of [-1, 1]) o.bola(r * .3, luz('#ff3d7f', 2.4), { pos: [10 + r * .84, y + r * .1, -9 + s * r * .42] }, 7); };
+// almas: gotinhas acesas dando voltas no mago
+const almas = (o, n, raio, y, cor, gira = 1.5) => { for (let i = 0; i < n; i++) { const a = i * PI2 / n, x = Math.cos(a) * raio, z = Math.sin(a) * raio, b = a + (gira > 0 ? .3 : -.3), ex = { fx: [0, 0, gira, 0] }; o.bola(1.9, luz(cor, 2.1), { pos: [x, y + i % 2 * 3, z], ...ex }, 8); o.barra([x, y + i % 2 * 3, z], [Math.cos(b) * raio, y + 1 + i % 2 * 3, Math.sin(b) * raio], 1.5, luz(cor, 1.2), ex, 6, .2); } };
+const runas = (o, raio, cor, gira, n = 8) => { for (let i = 0; i < n; i++) { const a = i * PI2 / n; o.toro(raio, .7, luz(cor, 1.7), { pos: [0, 1.4, 0], rot: [PI / 2, 0, a], fx: [0, 0, gira, 0] }, 20, PI2 / n * .62); } };
+const estrela = (o, x, y, r, cor = '#ffd43b') => o.chapa(Array.from({ length: 10 }, (_, i) => { const a = i * PI / 5, k = i % 2 ? r * .45 : r; return [Math.cos(a) * k, Math.sin(a) * k]; }), .9, luz(cor, 1.5), { pos: [x, y, 0], rot: [0, 0, -PI / 2 + .25] }, .2);
+CABECA.mage = [
+  o => { bruxo(o, '#b0204f', '#d02a60', '#ffc2d8'); cajado(o); orbe(o, 28, 2.9, '#ff8fab'); },
+  o => { bruxo(o, '#862e9c', '#9c36b5', '#ffd43b'); estrela(o, 5.4, 27.6, 3.4); cajado(o); orbe(o, 28.6, 3.7, '#ff8fab'); },
+  o => { bruxo(o, '#5f3dc4', '#7048e8', '#ffd43b', true); estrela(o, 5.4, 27.6, 3); cajado(o); orbe(o, 28.8, 4, '#7dff8f'); for (const [y, g] of [[0, .4], [2, -.3]]) o.caixa(8, 2, 6, mat(y ? '#c2255c' : '#2f9e44', .7), { pos: [-3, 1 + y, -13], rot: [0, g, 0] }, .4); },
+  o => { runas(o, 16.5, '#e599f7', .9); bruxo(o, '#3b1f6e', '#5f3dc4', '#e599f7', true); cajado(o); caveira(o, 29, 4.2); },
+  o => { // ceifador: foice no lugar do cajado e três almas presas
+    bruxo(o, '#30353d', '#4a525c', '#ff6b6b', true); o.barra([9, 0, -9], [10, 31, -9], 1.2, M.acoEsc); const f = [[13, 31, -9], [8, 34.6, -10], [1, 35.6, -11], [-5, 33, -11.6], [-9, 28.6, -12]]; for (let i = 0; i < 4; i++) o.barra(f[i], f[i + 1], 1.9 - i * .4, mat('#f1f5f9', .15, .75, .25), {}, 6, 1.5 - i * .46);
+    orbe(o, 30.6, 2.8, '#ff6b6b'); almas(o, 3, 16, 9, '#b2f2bb');
+  },
+  o => { // arquimago: raios de runa girando no chão, orbe de cristal e quatro almas
+    for (let i = 0; i < 8; i++) { const a = i * PI2 / 8; o.barra([Math.cos(a) * 12.5, 1.4, Math.sin(a) * 12.5], [Math.cos(a) * 18.5, 1.4, Math.sin(a) * 18.5], 1, luz('#e599f7', 1.9), { fx: [0, 0, .7, 0] }, 5, .3); }
+    bruxo(o, '#c2255c', '#862e9c', '#ffd43b', true); estrela(o, 5.4, 27.6, 3.8); cajado(o, 24, M.ouro); o.cristal(4, 13, luz('#66e4ff', 1.8), { pos: [10, 24.5, -9] }, 6); o.toro(5.6, .6, luz('#c9f7ff', 1.8), { pos: [10, 30, -9], rot: [PI / 2 + .35, 0, 0] }, 22); almas(o, 4, 17, 10, '#ff8fab', -1.6);
+  },
+  o => { // grão-mago: flor de magia aberta no chão, manto branco e cinco almas
+    for (let i = 0; i < 6; i++) { const a = i * PI2 / 6; o.chapa([[9, -3.4], [19.5, 0], [9, 3.4]], 1, luz(i % 2 ? '#e599f7' : '#ff8fab', 1.3), { pos: [0, .8, 0], rot: [0, a, 0], fx: [0, 0, -.9, 0] }, .2); } o.toro(13.4, .9, M.ouro, { pos: [0, 2.2, 0], rot: [PI / 2, 0, 0] }, 30);
+    bruxo(o, '#f1f3f5', '#c2255c', '#ffd43b', true); estrela(o, 5.4, 27.6, 3.8); cajado(o, 24, M.ouro); caveira(o, 29.6, 4.6); o.toro(7, .6, luz('#ffd43b', 1.9), { pos: [10, 29.6, -9], rot: [PI / 2 + .3, 0, 0] }, 24); almas(o, 5, 18, 11, '#8ce99a', 2.2);
+  },
+];
 // hélice em pé, de frente para o alvo; giro (radianos/s) feito na placa de vídeo
 function helice(o, x, y, raio, n, mt, giro, larg = .55) { for (let i = 0; i < n; i++) { const a = i * PI2 / n; o.caixa(1.1, raio * .86, raio * larg, mt, { pos: [x, y + Math.cos(a) * raio * .55, Math.sin(a) * raio * .55], rot: [a, .5, 0], fx: [0, 0, 0, giro], hx: y }, .3); } }
 // corneta deitada no eixo X, aberta para a frente
@@ -219,8 +259,8 @@ function luneta(o, y, cor) { o.cil(2.5, 2.5, 13, M.preto, { pos: [-1, y, 0], rot
 const cache = {}, C7 = Math.cos, S7 = Math.sin;
 // altura = onde a cabeça assenta; boca = [frente, altura] de onde sai o tiro, em casas
 // quanto a arma é maior que o desenho original: dá para ler o que ela é sem fechar a vista do corredor de trás
-const TAM = { arrow: 1.42, gun: 1.4, ice: 1.34, cannon: 1.4, sniper: 1.36, push: 1.3, support: 1.16 }, tamanho = (tipo, lvl) => tipo === 'push' && lvl >= 5 ? 1.12 : tipo === 'sniper' && lvl >= 6 ? 1.12 : tipo === 'ice' && lvl === 5 ? 1.2 : tipo === 'arrow' && lvl === 6 ? 1.25 : TAM[tipo];
-const FRENTE = { arrow: 15, gun: 17, ice: 0, cannon: 18, sniper: 21, push: 14, support: 0 }, ALTO = { arrow: 13, gun: 13, ice: 19, cannon: 14, sniper: 17, push: 15, support: 15 };
+const TAM = { arrow: 1.42, gun: 1.4, ice: 1.34, cannon: 1.4, sniper: 1.36, push: 1.3, support: 1.16, mage: 1.12 }, tamanho = (tipo, lvl) => tipo === 'push' && lvl >= 5 ? 1.12 : tipo === 'sniper' && lvl >= 6 ? 1.12 : tipo === 'ice' && lvl === 5 ? 1.2 : tipo === 'arrow' && lvl === 6 ? 1.25 : TAM[tipo];
+const FRENTE = { arrow: 15, gun: 17, ice: 0, cannon: 18, sniper: 21, push: 14, support: 0, mage: 9 }, ALTO = { arrow: 13, gun: 13, ice: 19, cannon: 14, sniper: 17, push: 15, support: 15, mage: 29 };
 export function modeloTorre(tipo, lvl) {
   const k = tipo + lvl; if (cache[k]) return cache[k];
   const o = new Obra(); CABECA[tipo][lvl](o); const cabeca = o.fim(tamanho(tipo, lvl) / 40); cabeca.computeBoundingBox();

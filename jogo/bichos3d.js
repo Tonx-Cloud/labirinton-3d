@@ -74,4 +74,7 @@ export function modeloNecro(louco) {
   return cache[k] = { geo: o.fim(1 / 40), r: r / 40, cor: louco ? '#ff5a5a' : '#9d7bff', marcas: new Set(), chao: r * 1.2 / 40 };
 }
 // asa do voador: presa na origem, cresce no eixo X
+// Antigelo: cachecol de lã com as pontas ao vento. Purificador: argola branca com quatro gotas de luz (nunca uma bolha, que quer dizer escudo)
+export const modeloCachecol = () => { const o = new Obra(), v = mat('#ff4d3b', .85, 0, .3), b = mat('#fff3e6', .85, 0, .2); for (let i = 0; i < 10; i++) o.toro(1, .24, i % 2 ? b : v, { pos: [0, 0, 0], rot: [PI / 2, 0, i * PI / 5] }, 12, PI / 5 + .02); for (const [i, z] of [-.2, .28].entries()) for (let j = 0; j < 3; j++) o.caixa(.42, .1, .36, (i + j) % 2 ? v : b, { pos: [-1.2 - j * .38, -.06 - j * .05, z * (1 + j * .3)], fx: [0, .03 * (j + 1), 0, 0] }, .03); return o.fim(); };
+export const modeloArgola = () => { const o = new Obra(); o.toro(1, .11, luz('#ffffff', 1.5), { rot: [PI / 2, 0, 0] }, 30); for (let i = 0; i < 4; i++) { const a = i * PI / 2, c = Math.cos(a), s = Math.sin(a); o.bola(.2, luz('#bff3ff', 2), { pos: [c, -.08, s] }, 9); o.cone(.19, .42, luz('#bff3ff', 2), { pos: [c, .2, s] }, 8); } return o.fim(); };
 export const modeloAsa = () => { const o = new Obra(); for (const [x, z, w, d, r] of [[.62, -.12, .66, .3, .25], [.5, .24, .5, .22, -.35]]) o.bola(1, mat('#dff2ff', .25, .1, .45), { pos: [x, 0, z], esc: [w, .045, d], rot: [0, r, 0] }, 16); o.barra([0, 0, 0], [1.15, 0, -.28], .035, mat('#4dabf7', .4, 0, .6), {}, 5); return o.fim(); };

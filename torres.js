@@ -27,6 +27,14 @@
     support: { nome: 'Suporte', letra: 'S', unlock: 8, cost: 150, range: 90, dmg: 0, rate: 1, aoe: 0, slow: 0, apoio: 1, vel: .1, perf: .15, ouro: .1, up: [
       { cost: 100, vel: .14, perf: .2, ouro: .15 }, { cost: 180, vel: .18, perf: .25, ouro: .2, range: 100 }, { cost: 300, vel: .22, perf: .3, ouro: .28, range: 110 },
       { cost: 500, vel: .27, perf: .4, ouro: .36, range: 115 }, { cost: 800, vel: .32, perf: .5, ouro: .45, range: 125 }, { cost: 1300, vel: .4, perf: .6, ouro: .6, range: 140 }] },
+    // mago: suporte que suga. suga = fatia da vida cheia por segundo; fraco = quanto o sugado leva a mais dos tiros de todas as torres.
+    // Do 4º estágio em diante lança a Maldição (dura maldDura s, de maldCd em maldCd s, cada mordida tira maldDano da vida cheia do amaldiçoado). semMae: fora da torre mãe.
+    mage: { nome: 'Mago', letra: 'W', unlock: 10, cost: 200, range: 100, dmg: 8, rate: .5, aoe: 0, slow: 0, semMae: 1, suga: .002, fraco: .08, up: [
+      { cost: 120, dmg: 14, suga: .0025, fraco: .1 }, { cost: 220, dmg: 24, suga: .003, fraco: .12, range: 110 },
+      { cost: 380, dmg: 42, suga: .0035, fraco: .15, maldDura: 3, maldCd: 14, maldDano: .2 },
+      { cost: 700, dmg: 75, suga: .004, fraco: .18, alvos: 2, range: 120, maldDura: 3.5, maldCd: 13, maldDano: .25 },
+      { cost: 1300, dmg: 135, suga: .005, fraco: .21, range: 130, maldDura: 4, maldCd: 12, maldDano: .3 },
+      { cost: 2400, dmg: 250, suga: .006, fraco: .25, alvos: 3, range: 140, maldDura: 5, maldCd: 10, maldDano: .4 }] },
   };
   // cristal: fração da vida máxima do bicho que cada torre de gelo arranca por segundo (as camadas somam)
   [.0015, .002, .0025, .003, .004, .005, .0065].map(v => v * .2).forEach((v, i) => { if (i) TOWERS.ice.up[i - 1].cristal = v; else TOWERS.ice.cristal = v; });
@@ -39,6 +47,7 @@
     cannon: ['Canhão', 'Canhão de bronze', 'Obus', 'Morteiro', 'Canhão duplo', 'Artilharia', 'Canhão de plasma'],
     push: ['Abanador', 'Ventilador', 'Soprador', 'Turbina', 'Vendaval', 'Ciclone', 'Tufão'],
     support: ['Tenda', 'Barraca', 'Oficina', 'Armazém', 'Banco', 'Tesouraria', 'Farol dourado'],
+    mage: ['Aprendiz', 'Feiticeiro', 'Bruxo', 'Amaldiçoador', 'Ceifador de almas', 'Arquimago', 'Grão-mago'],
     sniper: ['Rifle', 'Rifle com luneta', 'Rifle pesado', 'Fuzil de trilho', 'Laser', 'Feixe iônico', 'Olho cósmico', 'Lua de Plasma'],
   };
   Object.assign(raiz, { TOWERS, ESTAGIOS });

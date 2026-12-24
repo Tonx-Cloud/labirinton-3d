@@ -48,7 +48,7 @@
 <p>Especialização comprada por $200 numa torre que já está no estágio 3 ou mais. Cada torre leva um antídoto; torre com antídoto não é absorvida na fusão.</p>
 <div id="antidotos"></div>
 <script src="antidotos.js"></script>
-<script>const NT={arrow:'Flecha',gun:'Metralha',ice:'Gelo',cannon:'Canhão',sniper:'Atirador',push:'Vento',support:'Suporte'};document.getElementById('antidotos').innerHTML=Object.values(ANTIDOTOS).map(a=>`<p><b style="background:${a.cor};color:#0b1015;border-radius:99px;padding:2px 10px">${a.letra}</b> <b>${a.nome}</b> (${NT[a.torre]}), contra ${a.alvo}: ${a.faz}</p>`).join('')</script>
+<script>const NT={arrow:'Flecha',gun:'Metralha',ice:'Gelo',cannon:'Canhão',sniper:'Atirador',push:'Vento',support:'Suporte',mage:'Mago'};document.getElementById('antidotos').innerHTML=Object.values(ANTIDOTOS).map(a=>`<p><b style="background:${a.cor};color:#0b1015;border-radius:99px;padding:2px 10px">${a.letra}</b> <b>${a.nome}</b> (${NT[a.torre]}), contra ${a.alvo}: ${a.faz}</p>`).join('')</script>
 <h2>Boosters de emergência</h2>
 <p>Liberam ao longo do jogo e só funcionam com a horda andando. Cada chefão vencido depois da liberação dá mais uma carga, até 3. Na tela do jogo: botões redondos no alto ou teclas 1, 2, 3 e 4.</p>
 <p><b>1 · Gelo total</b> (horda 6): os inimigos param por 6 segundos; o chefão anda a 40% da velocidade.<br>

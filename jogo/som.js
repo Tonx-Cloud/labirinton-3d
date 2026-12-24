@@ -23,6 +23,9 @@ const SONS={
  gelo:()=>{chiado(.7,5000,.25,0,'highpass');[2093,1760,1568,1319].forEach((f,i)=>nota(f,f*.98,.3,'sine',.14,i*.09))},
  bomba:()=>{nota(110,28,.9,'sine',.7);chiado(.8,500,.5);chiado(.3,3000,.2,0,'highpass')},
  turbo:()=>{nota(200,900,.35,'sawtooth',.2);[660,880,1100].forEach((f,i)=>nota(f,f*1.5,.12,'square',.12,.3+i*.09))},
+ mage:()=>{nota(330,247,.2,'sine',.06);nota(495,370,.2,'sine',.04,.04)},
+ coracao:()=>[784,1047,1319].forEach((f,i)=>nota(f,f,.22,'sine',.2,i*.09)),
+ maldicao:()=>{nota(520,130,.45,'sawtooth',.14);nota(390,98,.5,'sine',.14,.05)},
  evolui:()=>[523,659,784,1047].forEach((f,i)=>nota(f,f,.16,'triangle',.25,i*.07)),
  suga:()=>{nota(55,620,2.5,'sawtooth',.1);nota(110,1240,2.5,'sine',.12);chiado(2.5,800,.13,0,'bandpass');for(let i=0;i<9;i++)nota(300+i*70,500+i*90,.16,'triangle',.08,.2+i*.24)},
  mae:()=>{SONS.funde();[392,523,659,784,1047].forEach((f,i)=>{nota(f,f,1.1,'sawtooth',.09,.6+i*.13);nota(f*1.005,f*1.005,1.1,'triangle',.12,.6+i*.13)});nota(98,49,1.4,'sine',.5,1.1)},
@@ -40,7 +43,7 @@ const SONS={
 let proxEvo=0;
 export function somEvolucao(familia,grau){if(!somLigado)return;const agora=performance.now(),q=Math.max(0,proxEvo-agora);if(q>900)return;proxEvo=agora+q+300;setTimeout(()=>{if(somLigado)evolucao(AC,mestre,ruidoBuf,familia,grau)},q)}
 // intervalo mínimo por som, senão em 4x vira uma barulheira só
-export function som(nome){if(!somLigado||!SONS[nome])return;const agora=performance.now(),min={arrow:110,gun:110,ice:300,cannon:220,sniper:220,push:250,morte:90,constroi:90,evolui:250,funde:400}[nome]||150;if(agora-(ultimo[nome]||0)<min)return;ultimo[nome]=agora;SONS[nome]()}
+export function som(nome){if(!somLigado||!SONS[nome])return;const agora=performance.now(),min={arrow:110,gun:110,ice:300,cannon:220,sniper:220,push:250,mage:700,morte:90,constroi:90,evolui:250,funde:400}[nome]||150;if(agora-(ultimo[nome]||0)<min)return;ultimo[nome]=agora;SONS[nome]()}
 document.getElementById('b-som').onclick=()=>{ligarSom(!somLigado);guarda.poe('som',somLigado?'1':'0');if(somLigado){SONS.evolui()}};
 document.getElementById('vol').oninput=()=>{if(somLigado)ligarSom(true)};
 
