@@ -51,4 +51,5 @@ export function evolucao(ac, saida, ruido, familia, grau) {
     },
   };
   TOCA[familia]();
+  if (grau >= 7) { nota(55, 27, 1.8, 'sine', .5, .5); for (const [i, k] of [0, 7, 12, 15, 19].entries()) nota(NOTA(k), NOTA(k), 1.3, 'triangle', .09, .55 + i * .1); chiado(1.4, 900, .12, .5, 'bandpass', 2); } // Lua de Plasma: acorde fundo que fica no ar
 }

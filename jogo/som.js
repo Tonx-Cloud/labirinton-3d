@@ -26,6 +26,8 @@ const SONS={
  evolui:()=>[523,659,784,1047].forEach((f,i)=>nota(f,f,.16,'triangle',.25,i*.07)),
  suga:()=>{nota(55,620,2.5,'sawtooth',.1);nota(110,1240,2.5,'sine',.12);chiado(2.5,800,.13,0,'bandpass');for(let i=0;i<9;i++)nota(300+i*70,500+i*90,.16,'triangle',.08,.2+i*.24)},
  mae:()=>{SONS.funde();[392,523,659,784,1047].forEach((f,i)=>{nota(f,f,1.1,'sawtooth',.09,.6+i*.13);nota(f*1.005,f*1.005,1.1,'triangle',.12,.6+i*.13)});nota(98,49,1.4,'sine',.5,1.1)},
+ cospe:()=>{nota(90,420,.3,'sawtooth',.16);chiado(.35,900,.25,0,'bandpass')},
+ rola:()=>{for(let i=0;i<9;i++)chiado(.03,1600+i%3*500,.3,i*.13+i*i*.012,'bandpass')},
  troca:()=>{nota(330,660,.16,'triangle',.2);nota(660,330,.16,'triangle',.2,.16);nota(180,90,.12,'sine',.4,1.4)},
  vende:()=>{nota(988,988,.07,'square',.1);nota(1319,1319,.18,'square',.1,.07)},
  bloqueado:()=>{nota(150,120,.16,'sawtooth',.3);nota(120,95,.2,'sawtooth',.3,.18)},

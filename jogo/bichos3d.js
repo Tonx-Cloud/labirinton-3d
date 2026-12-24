@@ -62,3 +62,16 @@ export function modeloCasca() {
   o.add(new T.SphereGeometry(1.27, 10, 3, 0, PI2, 0, .42), aco, { rot: [-.55, 0, 0] }); o.toro(1.2, .06, borda, { pos: [0, -.18, 0], rot: [PI / 2, 0, 0] }, 24);
   return o.fim();
 }
+
+// O Ressuscitador (desenho próprio): capuz com olhos acesos, farrapos balançando e almas girando em volta. Enlouquecido fica vermelho
+export function modeloNecro(louco) {
+  const k = louco ? 'necroL' : 'necro'; if (cache[k]) return cache[k]; const o = new Obra(), r = 25, pano = mat(louco ? '#c42a2a' : '#6a3fe0', .6, 0, .22), escuro = mat('#160a26', .8), ouro = M.ouro, olho = louco ? '#ffe45c' : '#7dff9a', alma = louco ? '#ff7a7a' : '#8dffd8';
+  o.torno([[r * .55, -r * .7], [r * .9, -r * .5], [r * .98, r * .05], [r * .72, r * .7], [r * .3, r * 1.12], [0, r * 1.25]], pano, { fx: [.012, 0, 0, 0] }, 22); o.cone(r * .3, r * .8, pano, { pos: [0, r * 1.45, -r * .2], rot: [-.5, 0, 0] }, 10);
+  o.bola(r * .66, escuro, { pos: [0, r * .32, r * .5] }, 18); o.toro(r * .68, r * .08, ouro, { pos: [0, r * .34, r * .66], rot: [-.4, 0, 0] }, 26);
+  for (const s of [-1, 1]) { o.bola(r * .17, luz(olho, 3), { pos: [s * r * .27, r * .56, r * 1.02], esc: [1.25, louco ? 1.3 : .8, .7] }, 10); o.bola(r * .24, pano, { pos: [s * r * 1.12, r * .05, r * .45] }, 10); for (let i = 0; i < 3; i++) o.cone(r * .06, r * .34, M.branco, { pos: [s * r * (1.02 + i * .1), -r * .06, r * .72], rot: [PI / 2, 0, 0] }, 5); }
+  o.bola(r * .2, mat('#000000', .9), { pos: [0, r * .14, r * 1.08], esc: [1.3, .9, .5] }, 10); for (let i = 0; i < 9; i++) { const a = i * PI2 / 9; o.cone(r * .2, r * .75, pano, { pos: [C(a) * r * .68, -r * .78, S(a) * r * .68], rot: [PI, 0, 0], fx: [0, .05, 0, 0] }, 6); }
+  for (let i = 0; i < 6; i++) { const a = i * PI / 3, q = r * 1.62; o.bola(r * .15, luz(alma, 2.2), { pos: [C(a) * q, r * (.1 + (i % 3) * .28), S(a) * q], fx: [0, 0, louco ? 3.4 : 1.5, 0] }, 9); o.bola(r * .09, luz(alma, 1.3), { pos: [C(a - .2) * q, r * (.1 + (i % 3) * .28), S(a - .2) * q], fx: [0, 0, louco ? 3.4 : 1.5, 0] }, 6); }
+  return cache[k] = { geo: o.fim(1 / 40), r: r / 40, cor: louco ? '#ff5a5a' : '#9d7bff', marcas: new Set(), chao: r * 1.2 / 40 };
+}
+// asa do voador: presa na origem, cresce no eixo X
+export const modeloAsa = () => { const o = new Obra(); for (const [x, z, w, d, r] of [[.62, -.12, .66, .3, .25], [.5, .24, .5, .22, -.35]]) o.bola(1, mat('#dff2ff', .25, .1, .45), { pos: [x, 0, z], esc: [w, .045, d], rot: [0, r, 0] }, 16); o.barra([0, 0, 0], [1.15, 0, -.28], .035, mat('#4dabf7', .4, 0, .6), {}, 5); return o.fim(); };

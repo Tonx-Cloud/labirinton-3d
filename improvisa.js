@@ -38,12 +38,8 @@ function escolhe(occ, g = GRADE, sorte = Math.random, veta) {
   const chave = occ.map(l => l.map(v => (v ? 1 : 0)).join('')).join('|') + '#' + (veta ? veta.size : 0);
   if (chave === cache.chave) return cache.casa;
   const mapa = occ.map(l => l.slice()), base = caminho(mapa, g).length;
-  const jogadas = notas(mapa, g, base, veta).slice(0, 12).map(a => {
-    mapa[a.r][a.c] = -1;
-    const b = notas(mapa, g, caminho(mapa, g).length, veta)[0]; // o segundo passo, e para por aí
-    mapa[a.r][a.c] = 0;
-    return { ...a, total: a.v + .7 * (b ? b.v : 0) + sorte() * 5 };
-  }).sort((a, b) => b.total - a.total);
+  // só uma jogada à frente
+  const jogadas = notas(mapa, g, base, veta).slice(0, 12).map(a => ({ ...a, total: a.v + sorte() * 5 })).sort((a, b) => b.total - a.total);
   const i = sorte(), x = jogadas[i < .6 ? 0 : i < .85 ? 1 : 2] || jogadas[0];
   cache = { chave, casa: x ? [x.c, x.r] : null };
   return cache.casa;

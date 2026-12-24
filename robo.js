@@ -1,4 +1,4 @@
-// Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 2 jogadas à frente.
+// Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
 import { escolhe, alonga, caminho as rota } from './improvisa.js';
@@ -71,6 +71,17 @@ async function gasta(J, o = PLANO) {
     const vazias = [];
     for (let r = 1; r < J.G.occ.length - 1; r++) for (let c = 1; c < J.G.occ[r].length - 1; c++)
       if (!J.G.occ[r][c] && !recusadas.has(c + ',' + r) && !(J.vagas && J.vagas.has(c + ',' + r))) vazias.push([c, r]);
+    const agora = J.caminho(), passos = agora.length, ve = (v, alc) => agora.filter(([x, y]) => Math.hypot(x - v[0], y - v[1]) * 40 <= alc).length;
+    for (const t of s.filter(t => noTeto(t) && !t.mae && t.type !== 'support')) {
+      const alc = t.range || J.TOWERS[t.type].range, aqui = ve([t.c, t.r], alc);
+      for (const v of vazias.filter(v => ve(v, alc) - aqui >= 4)) {
+        const occ = J.G.occ.map(l => l.slice()); occ[t.r][t.c] = 0; occ[v[1]][v[0]] = t.id;
+        const nova = rota(occ, J.grid);
+        if (!nova || nova.length < passos || nova.filter(([x, y]) => Math.hypot(x - v[0], y - v[1]) * 40 <= alc).length - aqui < 4) continue;
+        if ((await J.act({ type: 'troca', id: t.id, col: v[0], row: v[1] })).ok) return true;
+        recusadas.add(v.join());
+      }
+    }
     if (vazias.length && s.length < MAXIMO && J.G.money >= J.TOWERS.arrow.cost)
       for (const t of s.filter(t => noTeto(t) && !t.mae && !['support', 'ice', 'push', 'arrow'].includes(t.type)).sort((a, b) => b.fundidas - a.fundidas || b.dano - a.dano)) {
         const alc = t.range || J.TOWERS[t.type].range, aqui = cobre([t.c, t.r], alc);

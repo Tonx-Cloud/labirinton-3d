@@ -9,10 +9,15 @@ Tower defense em 3D em que **as torres formam o labirinto**. O mapa começa vazi
 ## Como joga
 
 - Escolha uma torre e toque (ou clique) no mapa para colocar. No celular, dá para arrastar o dedo até a casa certa e soltar.
-- Toque numa torre pronta para evoluir, fundir com as vizinhas iguais, trocar de lugar com outra, vender ou comprar um antídoto.
+- Toque numa torre pronta para evoluir, fundir com as vizinhas iguais, trocar de lugar com outra ou mudar para uma casa vazia, vender ou comprar um antídoto.
 - A cada horda, vencida ou perdida, todas ganham experiência. No último estágio (selo MAX) ela vira maestria.
+- Falta experiência para evoluir? O botão vira "Treinar": cada ponto que falta custa $20.
+- O muro traz letras (A a T) e números (1 a 12), para falar de uma casa pelo nome, como C5.
+- O alcance das torres só aparece ao tocar nelas ou com um inimigo por perto.
+- O Atirador tem um oitavo estágio, a Lua de Plasma: o tiro deixa no chão uma bola que queima quem passa. O canhão espalha estilhaços.
 - A torre Suporte não atira: deixa as vizinhas mais rápidas, com mais alcance e rendendo mais dinheiro.
 - Uma torre de cada família que atira, todas no máximo e próximas, podem virar a torre mãe, que absorve tudo em volta.
+- Fique de olho: há inimigos velozes (anel azul) e pesados (anel laranja). O **voador** passa por cima das torres e, derrubado antes da saída, dá um booster. O **subchefe** (estrela) vem a cada 3 hordas e dá experiência às torres perto de quem o derruba. O **Ressuscitador** chega na horda 70 e traz inimigos mortos de volta.
 - ▶ chama a horda. Os quatro botões redondos são boosters de emergência e só funcionam com a horda andando.
 - Dois dedos aproximam e afastam a tela; com ela aproximada, arraste para andar pelo mapa. No computador, use a roda do mouse. "Ver tudo" volta ao mapa inteiro.
 - No menu ☰ ficam: salvar, voltar à partida salva, jogo novo, quem joga (você ou o robô), som, virar a tela e a galeria. Com o menu aberto, o jogo espera.

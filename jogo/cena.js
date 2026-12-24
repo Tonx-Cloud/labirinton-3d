@@ -39,7 +39,7 @@ export function criaCena(canvas, emPe = false) {
   // torres de canto e tochas
   const tochas = [];
   for (const [x, z] of [[-10.5, -6.5], [10.5, -6.5], [-10.5, 6.5], [10.5, 6.5]]) { estatico.cil(.6, .68, .85, mat('#6d5143', .85), { pos: [x, .42, z] }, 10); estatico.cil(.7, .64, .18, mat('#96705a', .75), { pos: [x, .9, z] }, 10); for (let i = 0; i < 6; i++) estatico.caixa(.2, .2, .2, mat('#96705a', .8), { pos: [x + Math.cos(i * PI / 3) * .56, 1.06, z + Math.sin(i * PI / 3) * .56], rot: [0, -i * PI / 3, 0] }); }
-  for (const c of [3, 8, 13, 18]) for (const z of [-6.5]) tochas.push([c - 10.5, z]); for (const z of [-3.5, 3.5]) tochas.push([-10.5, z], [10.5, z]);
+  for (const c of [3, 8, 13, 18]) for (const z of [-6.5]) tochas.push([c - 10, z]); for (const z of [-3, 3]) tochas.push([-10.5, z], [10.5, z]);
   for (const [x, z] of tochas) { estatico.cil(.13, .07, .34, M.acoEsc, { pos: [x, .66, z] }, 8); estatico.toro(.14, .025, M.ouro, { pos: [x, .82, z], rot: [PI / 2, 0, 0] }, 12); for (let i = 0; i < 3; i++) estatico.cone(.1 - i * .02, .3 + i * .05, luz(['#ff5a1f', '#ff9d2e', '#ffe07a'][i], 2 + i * .5), { pos: [x, .98 + i * .03, z], fx: [0, .02, 0, 0] }, 7); }
   // plataforma
   estatico.caixa(22.7, .5, 14.7, mat('#2c3440', .6, .3), { pos: [0, -.31, 0] }, .12); estatico.caixa(23.1, .5, 15.1, mat('#1b212a', .5, .5), { pos: [0, -.72, 0] }, .15);
@@ -52,6 +52,17 @@ export function criaCena(canvas, emPe = false) {
   const vazio = new T.InstancedBufferAttribute(new Float32Array(4), 4);
   const mE = new T.InstancedMesh(estatico.fim().setAttribute('inst', vazio), unico, 1); mE.setMatrixAt(0, new T.Matrix4()); mE.castShadow = mE.receiveShadow = true; mE.frustumCulled = false; cena.add(mE);
 
+  // ---------- coordenadas gravadas no alto do muro: colunas A a T, linhas 1 a 12 ----------
+  const letras = document.createElement('canvas'); letras.width = 768; letras.height = 384; { const g = letras.getContext('2d'); g.font = '900 62px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 11; g.strokeStyle = '#2b1a12'; g.fillStyle = '#ffe2ad'; for (let i = 0; i < 32; i++) { const s = i < 20 ? String.fromCharCode(65 + i) : i - 19 + '', x = i % 8 * 96 + 48, y = (i >> 3) * 96 + 51; g.strokeText(s, x, y); g.fillText(s, x, y); } }
+  const txLetras = new T.CanvasTexture(letras); txLetras.colorSpace = T.SRGBColorSpace; txLetras.anisotropy = 4;
+  const placas = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ map: txLetras, transparent: true, depthWrite: false, opacity: .78 })); placas.renderOrder = 1; placas.frustumCulled = false; cena.add(placas);
+  const gravaCoordenadas = () => { // sempre de pé para quem olha, nas duas posições da tela
+    const lado = emPe ? .43 : .33; placas.material.opacity = emPe ? 1 : .78; const p = [], u = [], idx = [], poe = (i, x, z) => { const n = p.length / 3; for (const [d, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [dx, dz] = emPe ? [b, -d] : [d, b]; p.push(x + dx * lado, .56, z + dz * lado); u.push((i % 8 + (d + 1) / 2) / 8, 1 - ((i >> 3) + (b + 1) / 2) / 4); } idx.push(n, n + 2, n + 1, n, n + 3, n + 2); };
+    for (let c = 1; c < COLS - 1; c++) for (const s of [-1, 1]) poe(c - 1, c - 10.5 - (emPe && c === 20 ? .24 : 0), s * 6.72);
+    for (let r = 1; r < ROWS - 1; r++) { if (!aberto(0, r)) poe(19 + r, -10.72, r - 6.5 - (!emPe && r === 12 ? .24 : 0)); if (!aberto(COLS - 1, r)) poe(19 + r, 10.72, r - 6.5 - (!emPe && r === 12 ? .24 : 0)); }
+    const g = placas.geometry; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(idx);
+  }; gravaCoordenadas();
+
   // ---------- piso: uma laje por casa; as do caminho ficam mais claras ----------
   const piso = new T.InstancedMesh(caixa(.972, .12, .972, .03), new T.MeshLambertMaterial(), COLS * ROWS); piso.receiveShadow = true; piso.frustumCulled = false;
   const corPiso = [], alvoPiso = [], m4 = new T.Matrix4(), c0 = new T.Color();
@@ -63,7 +74,7 @@ export function criaCena(canvas, emPe = false) {
   const matCam = new T.ShaderMaterial({ uniforms: uCam, transparent: true, depthWrite: false, vertexShader: `attribute float ao;varying vec2 vUv;void main(){vUv=vec2(uv.x,ao);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec2 vUv;uniform float uT,uNovo,uTam;void main(){float d=abs(vUv.x);float x=vUv.y*1.6-uT*1.5+d*.55;float f=fract(x);float seta=smoothstep(.0,.06,f)*smoothstep(.36,.28,f)*smoothstep(.62,.52,d);
      float beira=smoothstep(.74,.84,d)*smoothstep(1.,.92,d);float onda=exp(-pow((vUv.y-uNovo*uTam*1.3)*.55,2.))*step(uNovo,.999);
-     vec3 c=vec3(1.,.74,.14);float a=seta*.95+beira*.5+.1*step(d,.92)+onda*.6;gl_FragColor=vec4(c*(1.05+seta*.55+onda*1.5),min(a,1.));}` });
+     vec3 c=vec3(1.,.74,.14);float a=seta*.38+beira*.2+.05*step(d,.92)+onda*.6;gl_FragColor=vec4(c*(1.05+seta*.55+onda*1.5),min(a,1.));}` });
   const faixa = new T.Mesh(new T.BufferGeometry(), matCam); faixa.position.y = .022; faixa.renderOrder = 1; faixa.frustumCulled = false; cena.add(faixa);
   let chave = '';
   function caminho(p) {
@@ -76,7 +87,7 @@ export function criaCena(canvas, emPe = false) {
     pts.forEach((v, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; if (i) L += Math.hypot(v[0] - pts[i - 1][0], v[1] - pts[i - 1][1]); for (const s of [-1, 1]) { pos.push(v[0] - dz / l * w * s, 0, v[1] + dx / l * w * s); uv.push(s, 0); ao.push(L); } if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('ao', new T.Float32BufferAttribute(ao, 1)); g.setIndex(idx); faixa.geometry.dispose(); faixa.geometry = g; matCam.side = T.DoubleSide;
     uCam.uTam.value = L; uCam.uNovo.value = primeira ? 1 : 0;
-    const dentro = new Set(p.map(([c, r]) => r * COLS + c)); alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (dentro.has(i)) a.lerp(c0.set('#c59a45'), .42); });
+    const dentro = new Set(p.map(([c, r]) => r * COLS + c)); alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (dentro.has(i)) a.lerp(c0.set('#c59a45'), .27); });
     pisoVivo = 60;
   }
   let pisoVivo = 0;
@@ -150,7 +161,14 @@ export function criaCena(canvas, emPe = false) {
   const move = (dx, dy) => { vista.x -= dx / vista.z; vista.y -= dy / vista.z; aplica(); };
   let tremor = 0, quadro = 0, quadroF = 0;
   const treme = f => { tremor = Math.max(tremor, f); };
-  function render(dt) {
+  // quadro de perto: a mesma cena vista de outra câmera, pintada num canto da tela (medidas da página)
+  const camP = new T.PerspectiveCamera(24, .8, 1, 60); let rtP = null, quadroP = 0;
+  function perto(p) {
+    const e = renderer.domElement.width / L, w = Math.round(p.w * e), h = Math.round(p.h * e); if (!rtP || rtP.width !== w || rtP.height !== h) { if (rtP) rtP.dispose(); rtP = new T.WebGLRenderTarget(w, h, { ...LEVE, samples: Math.min(2, Q.amostras) }); quadroP = 0; }
+    if (quadroP++ % 2 === 0) { camP.aspect = w / h; camP.position.set(p.cx, 9.2, p.cz + 7.2); camP.lookAt(p.cx, .2, p.cz + .45); camP.updateProjectionMatrix(); p.forca.value = .22; const some = p.some.filter(o => o.visible); for (const o of some) o.visible = false; renderer.setRenderTarget(rtP); renderer.clear(); renderer.render(cena, camP); p.forca.value = 1; for (const o of some) o.visible = true; }
+    const esc = uFim.escuro.value; uFim.escuro.value = 0; uFim.t.value = rtP.texture; uFim.b.value = null; uFim.fb.value = 0; renderer.setViewport(Math.round(p.x * e), renderer.domElement.height - Math.round((p.y + p.h) * e), w, h); desenha(fim, null); renderer.setViewport(0, 0, renderer.domElement.width, renderer.domElement.height); uFim.escuro.value = esc;
+  }
+  function render(dt, p) {
     renderer.info.reset(); tremor *= Math.exp(-dt * 6); if (tremor > .002) { cam.position.set(camBase.x + (Math.random() - .5) * tremor, camBase.y + (Math.random() - .5) * tremor, camBase.z); } else cam.position.copy(camBase);
     uFim.clarao.value *= Math.exp(-dt * 7); uFim.dano.value *= Math.exp(-dt * 2.2); uFim.vida.value *= Math.exp(-dt * 1.4);
     if (Q.sombra && quadro++ % Q.cadaSombra === 0) renderer.shadowMap.needsUpdate = true;
@@ -160,7 +178,7 @@ export function criaCena(canvas, emPe = false) {
       let de = alvo; niveis.forEach((n, i) => { desce.uniforms.t.value = de.texture; desce.uniforms.px.value.set((i ? 1 : 1.5) / de.width, (i ? 1 : 1.5) / de.height); desce.uniforms.corte.value = i ? 0 : .95; desenha(desce, n); de = n; });
       for (let i = niveis.length - 1; i > 0; i--) { sobe.uniforms.t.value = niveis[i].texture; sobe.uniforms.px.value.set(.5 / niveis[i].width, .5 / niveis[i].height); sobe.uniforms.f.value = .82; desenha(sobe, niveis[i - 1]); }
     }
-    uFim.t.value = alvo.texture; uFim.b.value = Q.brilho ? niveis[0].texture : null; uFim.fb.value = Q.brilho ? .3 : 0; desenha(fim, null);
+    uFim.t.value = alvo.texture; uFim.b.value = Q.brilho ? niveis[0].texture : null; uFim.fb.value = Q.brilho ? .3 : 0; desenha(fim, null); if (p) perto(p);
   }
   // ponto do mundo -> posição na página
   const projeta = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * L, (1 - v3.y) / 2 * A]; };
@@ -178,6 +196,6 @@ export function criaCena(canvas, emPe = false) {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = ((N - 1 - y) * N + x) * 4, d = (y * N + x) * 4, al = b[a + 3] / 255 || 1; for (let k = 0; k < 3; k++) im.data[d + k] = tons((b[a + k] / 255) ** 2.2 / al * brilho); im.data[d + 3] = b[a + 3]; }
     g.putImageData(im, 0, 0); return cv;
   }
-  const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); renderer.shadowMap.needsUpdate = true; };
+  const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); gravaCoordenadas(); renderer.shadowMap.needsUpdate = true; };
   return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, vista, zoom, move, qualidade, render, projeta, casa, treme, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; } };
 }

@@ -7,17 +7,19 @@ const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.Plane
 const envia = (g, attrs, n) => { g.instanceCount = n; for (const a of attrs) { a.clearUpdateRanges(); if (n) { a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } } };
 
 // ---------- partículas: o processador só diz onde nasce; o movimento é conta da placa de vídeo ----------
+// no quadro de perto os efeitos quase somem: o bicho é que importa
+export const forca = { value: 1 };
 export class Particulas {
   constructor(cena, max = 7000) {
     this.max = max; this.i = 0; this.taxa = 1; this.k = 1; this.dose = 1; // k = força da luz, dose = quantidade: caem quando há muito tiro
     const g = this.g = new T.BufferGeometry(), at = (n, k) => { const a = new T.BufferAttribute(new Float32Array(max * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
-    this.p = at('position', 3); this.v = at('vel', 3); this.c = at('cor', 4); this.d = at('dado', 4); this.e = at('jeito', 2); this.u = { uT: uni.uT, uEsc: { value: 900 } };
+    this.p = at('position', 3); this.v = at('vel', 3); this.c = at('cor', 4); this.d = at('dado', 4); this.e = at('jeito', 2); this.u = { uT: uni.uT, uEsc: { value: 900 }, uF: forca };
     this.d.array.fill(-99); this.sujo = [max, 0];
     const m = new T.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-      vertexShader: `attribute vec3 vel;attribute vec4 cor,dado;attribute vec2 jeito;uniform float uT,uEsc;varying vec4 vC;varying float vA;
+      vertexShader: `attribute vec3 vel;attribute vec4 cor,dado;attribute vec2 jeito;uniform float uT,uEsc,uF;varying vec4 vC;varying float vA;
        void main(){float t=uT-dado.x,k=t/dado.y;if(t<0.||k>1.||dado.y<=0.){gl_Position=vec4(9.);gl_PointSize=0.;return;}
        vec3 p=position+vel*(1.-exp(-jeito.y*t))/jeito.y+vec3(0.,.5*dado.w*t*t,0.);if(p.y<.03&&dado.w<0.)p.y=.03;
-       vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(dado.z*(jeito.x>.5?1.-k*.75:1.+k*1.6)*uEsc/-m.z,160.);vC=vec4(cor.rgb,cor.a*(1.-k*k)*smoothstep(0.,.06,k));vA=jeito.x;}`,
+       vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(dado.z*(jeito.x>.5?1.-k*.75:1.+k*1.6)*uEsc/-m.z,160.);vC=vec4(cor.rgb,cor.a*(1.-k*k)*smoothstep(0.,.06,k)*uF);vA=jeito.x;}`,
       fragmentShader: `varying vec4 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=vC.a*(vA>.5?pow(1.-d,1.6):(1.-d)*.8);vec3 c=vC.rgb*(vA>.5?1.+1.4*(1.-d):1.);gl_FragColor=vec4(c*a,a*(1.-vA));}` });
     const o = new T.Points(g, m); o.frustumCulled = false; o.renderOrder = 6; cena.add(o);
   }
@@ -37,8 +39,8 @@ export class Particulas {
 export class Riscos {
   constructor(cena, max = 900) {
     this.max = max; this.n = 0; this.k = 1; const g = this.g = plano(); this.a = instAttr(g, 'pa', max, 3); this.b = instAttr(g, 'pb', max, 3); this.c = instAttr(g, 'cor', max, 4); this.l = instAttr(g, 'larg', max, 2);
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-      vertexShader: `attribute vec3 pa,pb;attribute vec4 cor;attribute vec2 larg;varying vec4 vC;varying vec2 vUv;varying float vB;void main(){vec4 a=viewMatrix*vec4(pa,1.),b=viewMatrix*vec4(pb,1.);vec2 d=normalize(b.xy-a.xy+vec2(1e-5));vec4 p=mix(a,b,uv.x);p.xy+=vec2(-d.y,d.x)*(uv.y-.5)*larg.x+d*(uv.x-.5)*larg.x*.5;gl_Position=projectionMatrix*p;vC=cor;vUv=uv;vB=larg.y;}`,
+    const m = new T.ShaderMaterial({ uniforms: { uF: forca }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+      vertexShader: `uniform float uF;attribute vec3 pa,pb;attribute vec4 cor;attribute vec2 larg;varying vec4 vC;varying vec2 vUv;varying float vB;void main(){vec4 a=viewMatrix*vec4(pa,1.),b=viewMatrix*vec4(pb,1.);vec2 d=normalize(b.xy-a.xy+vec2(1e-5));vec4 p=mix(a,b,uv.x);p.xy+=vec2(-d.y,d.x)*(uv.y-.5)*larg.x+d*(uv.x-.5)*larg.x*.5;gl_Position=projectionMatrix*p;vC=vec4(cor.rgb,cor.a*uF);vUv=uv;vB=larg.y;}`,
       fragmentShader: `varying vec4 vC;varying vec2 vUv;varying float vB;void main(){float d=abs(vUv.y-.5)*2.;float q=pow(max(0.,1.-d),1.5);float cauda=mix(1.,vUv.x*vUv.x,vB);vec3 c=mix(vC.rgb,vec3(1.)*max(vC.r,max(vC.g,vC.b)),smoothstep(.62,.95,1.-d));gl_FragColor=vec4(c*q*cauda*vC.a,1.);}` });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 7; cena.add(o);
   }
@@ -51,10 +53,10 @@ export class Riscos {
 
 // ---------- marcas deitadas no chão: 0 anel, 1 mancha de luz, 2 quadrado tracejado, 3 alcance da torre ----------
 export class Marcas {
-  constructor(cena, max = 400, porCima = false) {
+  constructor(cena, max = 800, porCima = false) {
     this.max = max; this.n = 0; const g = this.g = plano(); this.p = instAttr(g, 'onde', max, 4); this.c = instAttr(g, 'cor', max, 4); this.t = instAttr(g, 'tipo', max, 2);
-    const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT }, transparent: true, depthWrite: false, depthTest: !porCima, blending: T.AdditiveBlending, side: T.DoubleSide,
-      vertexShader: `attribute vec4 onde,cor;attribute vec2 tipo;varying vec4 vC;varying vec2 vP,vT;varying float vR;void main(){vP=(uv-.5)*2.;vC=cor;vT=tipo;vR=onde.w;gl_Position=projectionMatrix*viewMatrix*vec4(onde.x+vP.x*onde.w,onde.y,onde.z+vP.y*onde.w,1.);}`,
+    const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT, uF: forca }, transparent: true, depthWrite: false, depthTest: !porCima, blending: T.AdditiveBlending, side: T.DoubleSide,
+      vertexShader: `uniform float uF;attribute vec4 onde,cor;attribute vec2 tipo;varying vec4 vC;varying vec2 vP,vT;varying float vR;void main(){vP=(uv-.5)*2.;vC=vec4(cor.rgb,cor.a*(.4+.6*uF));vT=tipo;vR=onde.w;gl_Position=projectionMatrix*viewMatrix*vec4(onde.x+vP.x*onde.w,onde.y,onde.z+vP.y*onde.w,1.);}`,
       fragmentShader: `uniform float uT;varying vec4 vC;varying vec2 vP,vT;varying float vR;void main(){float d=length(vP),a=0.;
        if(vT.x<.5){float w=min(.45,vT.y/vR);a=smoothstep(1.,1.-w*.4,d)*smoothstep(1.-w*2.2,1.-w*.6,d)+.14*smoothstep(.3,1.,d)*step(d,1.);}
        else if(vT.x<1.5)a=pow(max(0.,1.-d),vT.y);
@@ -100,11 +102,13 @@ export class Selos {
     for (const [k, c] of Object.entries({ arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac' })) cel('res-' + k, g => { g.beginPath(); g.moveTo(0, -54); g.lineTo(46, -36); g.lineTo(40, 22); g.lineTo(0, 56); g.lineTo(-40, 22); g.lineTo(-46, -36); g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = 9; g.strokeStyle = '#0b1015'; g.stroke(); texto(g, { arrow: 'F', gun: 'M', ice: 'G', cannon: 'C', sniper: 'A', push: 'V' }[k], 64, '#0b1015'); });
     for (let n = 1; n <= 24; n++) cel('+' + n, g => { g.beginPath(); g.roundRect(-58, -36, 116, 72, 34); g.fillStyle = '#ffd43b'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#0b1015'; g.stroke(); texto(g, '+' + n, 58, '#0b1015', 4); });
     cel('max', g => { g.beginPath(); g.roundRect(-60, -33, 120, 66, 18); g.fillStyle = '#ffd43b'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a3300'; g.stroke(); texto(g, 'MAX', 52, '#241a00', 4); });
+    cel('sub', g => { disco(g, '#ffd43b'); texto(g, '★', 78, '#4a3300', 2); });
     cel('apoio', g => { disco(g, '#38d9a9'); texto(g, '$', 88, '#062a20'); });
+    for (const [k, [ic, c]] of Object.entries({ gelo: ['❄', '#66e4ff'], turbo: ['⚡', '#ffa94d'], bomba: ['💊', '#ff7b7b'], magia: ['✨', '#e599f7'] })) cel('premio-' + k, g => { disco(g, '#10161d', c); texto(g, ic, 62, c); });
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
     this.max = max; this.n = 0; const g = this.g = plano(); this.p = instAttr(g, 'onde', max, 4); this.q = instAttr(g, 'qual', max, 2);
     const m = new T.ShaderMaterial({ uniforms: { t: { value: tx } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: `attribute vec4 onde;attribute vec2 qual;varying vec2 vUv;varying float vA;void main(){float i=qual.x;vUv=(vec2(mod(i,8.),7.-floor(i/8.))+uv)/8.;vA=qual.y;vec4 m=viewMatrix*vec4(onde.xyz,1.);m.xy+=(uv-.5)*onde.w;gl_Position=projectionMatrix*m;}`, fragmentShader: `uniform sampler2D t;varying vec2 vUv;varying float vA;void main(){vec4 c=texture2D(t,vUv);gl_FragColor=vec4(c.rgb*.95,c.a*vA);}` });
-    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 21; cena.add(o);
+    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 21; cena.add(o); this.m = o;
   }
   zera() { this.n = 0; }
   poe(nome, x, y, z, tam, alfa = 1) { const i = this.n; if (i >= this.max || !(nome in this.idx)) return; this.n++; this.p.setXYZW(i, x, y, z, tam); this.q.setXY(i, this.idx[nome], alfa); }
@@ -141,8 +145,8 @@ export class Nevoa {
       fragmentShader: `varying vec2 vUv;uniform sampler2D t,f;uniform float uT;void main(){vec4 n=texture2D(t,vUv);if(n.r+n.g<.01)discard;vec2 p=vUv*vec2(22.,14.);float s=texture2D(f,p*.13+vec2(uT*.022,uT*.013)).r*texture2D(f,p*.21-vec2(uT*.017,-uT*.026)).r;float a=n.r*(.08+s*1.1)*.5+n.g*.6;gl_FragColor=vec4(vec3(.36,.68,1.),min(a,.34));}` });
     this.m = new T.Mesh(new T.PlaneGeometry(22, 14).rotateX(-Math.PI / 2), m); this.m.position.y = .34; this.m.renderOrder = 3; this.m.visible = false; cena.add(this.m);
   }
-  pinta(torres) {
-    const l = torres.filter(t => t.type === 'ice' && !t.off), k = l.map(t => t.col + ',' + t.row + ',' + t.range).join(';'); if (k === this.chave) return; this.chave = k; this.m.visible = l.length > 0; if (!l.length) return;
+  pinta(l) {
+    const k = l.map(t => t.col + ',' + t.row + ',' + t.range).join(';'); if (k === this.chave) return; this.chave = k; this.m.visible = l.length > 0; if (!l.length) return;
     // vermelho = densidade da fumaça (mais forte perto da borda), verde = risco do alcance; "lighten" evita que alcances sobrepostos somem e tampem o labirinto
     const g = this.cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, 880, 560); g.globalCompositeOperation = 'lighten';
     for (const t of l) { const x = t.col * 40 + 20, y = t.row * 40 + 20, R = t.range, q = g.createRadialGradient(x, y, R * .15, x, y, R); q.addColorStop(0, 'rgb(70,0,0)'); q.addColorStop(.85, 'rgb(215,0,0)'); q.addColorStop(1, 'rgb(0,0,0)'); g.beginPath(); g.arc(x, y, R, 0, PI2); g.fillStyle = q; g.fill(); g.setLineDash([5, 9]); g.strokeStyle = 'rgb(0,150,0)'; g.lineWidth = 1.8; g.stroke(); }

@@ -1,8 +1,8 @@
-// As 49 torres (7 famílias x 7 estágios) em 3D. Medidas em pixels do mapa antigo (uma casa = 40), x = frente da arma, y = altura.
+// As 50 torres (7 famílias x 7 estágios, e um oitavo do Atirador) em 3D. Medidas em pixels do mapa antigo (uma casa = 40), x = frente da arma, y = altura.
 // Cada modelo sai em duas geometrias: base (parada, é a parede do labirinto) e cabeça (gira e mira).
 import { T, Obra, M, mat, luz, gelo, PI, PI2 } from './kit.js';
 export const COR = { arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac', support: '#38d9a9' };
-export const BORDA = [null, '#ff8a2e', '#f4f7fb', '#ffc91f', '#22d3f5', '#d23bff', '#ff3535'];
+export const BORDA = [null, '#ff8a2e', '#f4f7fb', '#ffc91f', '#22d3f5', '#d23bff', '#ff3535', '#a06bff'];
 const TOPO = { arrow: '#3f8a50', gun: '#7d8a99', ice: '#3577b0', cannon: '#a85a24', sniper: '#6a51b5', push: '#b0567c', support: '#23997a' };
 const PEDRA = { arrow: '#4d6a4f', gun: '#5d6875', ice: '#3d6489', cannon: '#7a5236', sniper: '#554a86', push: '#7d4a62', support: '#2f6b5a' };
 const alturaBase = lvl => 11 + lvl * .9;
@@ -47,7 +47,7 @@ const ENFEITE = {
 };
 const QUINAS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 function base(tipo, lvl) {
-  const o = new Obra(), h = alturaBase(lvl), cor = BORDA[lvl] || COR[tipo], gira = lvl === 6 ? { fx: [0, 0, .6, 0] } : {};
+  const o = new Obra(), h = alturaBase(lvl), cor = BORDA[lvl] || COR[tipo], gira = lvl >= 6 ? { fx: [0, 0, .6, 0] } : {};
   o.caixa(38.6, 3.4, 38.6, mat(PEDRA[tipo], .8, .05), { pos: [0, 1.7, 0], ao: 4 }, .9); // sapata encostada na vizinha: é ela que faz o labirinto parecer parede
   ENFEITE[tipo](o, h, lvl);
   o.com(gira, () => {
@@ -163,6 +163,13 @@ const CABECA = {
       o.torno([[8, 0], [5, 3], [2.5, 8], [5, 11]], mat('#4a3690', .3, .6), {}, 12); o.bola(11, mat('#dfe6f5', .2, 0, .05), { pos: [0, 22, 0] }, 22); o.bola(7.4, luz('#6a35ff', .9), { pos: [3, 26.6, 0] }, 18); o.bola(4.3, mat('#07070d', .05, .2), { pos: [4.6, 30.4, 0] }, 14); o.bola(1.5, luz('#ffffff', 3), { pos: [3.4, 34.2, -1.8] }, 8);
       o.toro(17, .9, luz('#b197fc', 1.8), { pos: [0, 20, 0], rot: [PI / 2 + .3, 0, 0], fx: [0, 0, 1, 0] }, 36); o.toro(15, .8, luz('#4fe3ff', 1.8), { pos: [0, 20, 0], rot: [PI / 2 - .35, .3, 0], fx: [0, 0, -1.5, 0] }, 36); o.bola(2.3, luz('#b197fc', 2.5), { pos: [17, 20, 0], fx: [0, 0, 1, 0] }, 9); o.bola(2.3, luz('#4fe3ff', 2.5), { pos: [-15, 20, 0], fx: [0, 0, -1.5, 0] }, 9);
     },
+    o => { // Lua de Plasma: lua de metal com crateras, lente de plasma na frente e um anel com satélite
+      o.torno([[9, 0], [6, 3], [4.4, 6], [7.5, 10]], mat('#3a2a66', .3, .7), {}, 12); for (let i = 0; i < 3; i++) { const a = i * PI2 / 3 + .5; o.tubo([[C7(a) * 6, 6, S7(a) * 6], [C7(a) * 13, 11, S7(a) * 13], [C7(a) * 13.4, 18, S7(a) * 13.4]], 1.3, mat('#b197fc', .3, .6, .3)); }
+      o.bola(13, mat('#aeb8c6', .34, .75, .04), { pos: [0, 24, 0] }, 26); o.toro(13.1, .5, luz('#d58bff', 1.7), { pos: [0, 24, 0], rot: [PI / 2 + .5, 0, 0] }, 34); o.toro(13.1, .35, M.acoEsc, { pos: [0, 24, 0], rot: [.5, .7, 0] }, 30);
+      for (const [x, y, z, r] of [[-.45, .8, .4, 2.8], [.1, .86, -.5, 2.1], [-.7, .55, -.45, 2.4], [-.2, .6, .78, 1.9], [.5, .8, .35, 1.4]]) { const l = Math.hypot(x, y, z), k = 12.6 / l; o.bola(r, mat('#5b6473', .6, .5), { pos: [x * k, 24 + y * k, z * k] }, 10); }
+      o.bola(6.4, mat('#2a1457', .2, .5), { pos: [9.2, 26.5, 0] }, 16); o.bola(4.8, luz('#d06bff', 2.4), { pos: [11.4, 27.4, 0], fx: [.03, 0, 0, 0] }, 14); o.bola(2.2, luz('#ffffff', 3), { pos: [14.4, 28.6, 0] }, 9);
+      o.toro(18.4, 1.1, luz('#a06bff', 1.9), { pos: [0, 23, 0], rot: [PI / 2 + .2, 0, 0], fx: [0, 0, .8, 0] }, 40, 5.6); o.bola(2.6, luz('#ff9df5', 2.6), { pos: [18.4, 24, 0], fx: [0, 0, 1.9, 0] }, 9);
+    },
   ],
   push: [
     o => { coluna(o, 9, 3.4, M.madeiraEsc); o.barra([-15, 12, 0], [-3, 12, 0], 1.5, M.madeira); for (let i = -3; i <= 3; i++) { const a = i * .33; o.caixa(17, 1.1, 4.6, mat(i % 2 ? '#ff9dc0' : '#fff0f5', .55, 0, .12), { pos: [-3 + Math.cos(a) * 9, 12.6 + (i % 2) * .5, Math.sin(a) * 9], rot: [0, -a, 0], fx: [0, .018, 0, 0] }, .3); } o.bola(2.9, M.ouro, { pos: [-3, 13, 0] }, 9); },
@@ -209,10 +216,10 @@ function pedestal(o, h) { o.torno([[10, 0], [9, 2.5], [4.5, 5], [3.6, h - 2], [6
 function fuzil(o, y, mt, k, coronha = M.madeira) { o.caixa(11, 5 * k, 4 * k, coronha, { pos: [-13, y - 1.5, 0], rot: [0, 0, .12] }, 1.2); o.caixa(16, 5.4 * k, 5 * k, mt, { pos: [-1, y, 0] }, 1.2); o.cano(6, y, 0, 17, 1.7 * k, M.aco); o.caixa(4, 7, 3.4, M.preto, { pos: [-1, y - 5, 0], rot: [0, 0, .2] }); }
 function luneta(o, y, cor) { o.cil(2.5, 2.5, 13, M.preto, { pos: [-1, y, 0], rot: [0, 0, PI / 2] }, 12); for (const x of [-7.5, 6]) o.cil(3.5, 3.5, 3.2, M.acoEsc, { pos: [x, y, 0], rot: [0, 0, PI / 2] }, 12); o.bola(2.7, luz(cor, 2.2), { pos: [7.4, y, 0] }, 10); }
 
-const cache = {};
+const cache = {}, C7 = Math.cos, S7 = Math.sin;
 // altura = onde a cabeça assenta; boca = [frente, altura] de onde sai o tiro, em casas
 // quanto a arma é maior que o desenho original: dá para ler o que ela é sem fechar a vista do corredor de trás
-const TAM = { arrow: 1.42, gun: 1.4, ice: 1.34, cannon: 1.4, sniper: 1.36, push: 1.3, support: 1.16 }, tamanho = (tipo, lvl) => tipo === 'push' && lvl >= 5 ? 1.12 : tipo === 'sniper' && lvl === 6 ? 1.12 : tipo === 'ice' && lvl === 5 ? 1.2 : tipo === 'arrow' && lvl === 6 ? 1.25 : TAM[tipo];
+const TAM = { arrow: 1.42, gun: 1.4, ice: 1.34, cannon: 1.4, sniper: 1.36, push: 1.3, support: 1.16 }, tamanho = (tipo, lvl) => tipo === 'push' && lvl >= 5 ? 1.12 : tipo === 'sniper' && lvl >= 6 ? 1.12 : tipo === 'ice' && lvl === 5 ? 1.2 : tipo === 'arrow' && lvl === 6 ? 1.25 : TAM[tipo];
 const FRENTE = { arrow: 15, gun: 17, ice: 0, cannon: 18, sniper: 21, push: 14, support: 0 }, ALTO = { arrow: 13, gun: 13, ice: 19, cannon: 14, sniper: 17, push: 15, support: 15 };
 export function modeloTorre(tipo, lvl) {
   const k = tipo + lvl; if (cache[k]) return cache[k];
@@ -221,4 +228,12 @@ export function modeloTorre(tipo, lvl) {
 }
 // coroa da torre mãe e o losango do cristal de gelo (nunca uma bolha: bolha quer dizer escudo)
 export const modeloCoroa = () => { const o = new Obra(); o.torno([[9, 0], [10.4, .4], [10.8, 4.4], [9.6, 4.4], [9, .4]], M.ouro, {}, 24); for (let i = 0; i < 8; i++) { const a = i * PI2 / 8, g = i % 2; o.cone(3, g ? 6 : 10, M.ouro, { pos: [Math.cos(a) * 10.2, g ? 6.6 : 8.6, Math.sin(a) * 10.2] }, 4); o.bola(g ? 1.2 : 1.7, luz(g ? '#ff6b6b' : '#fff3bf', 2), { pos: [Math.cos(a) * 10.2, g ? 10 : 14, Math.sin(a) * 10.2] }, 7); o.bola(1.3, luz(g ? '#4dabf7' : '#ff5a5a', 1.6), { pos: [Math.cos(a) * 11, 2.4, Math.sin(a) * 11] }, 6); } return o.fim(1 / 40); };
+// torre mãe: a mesma torre banhada a ouro. joia = o que orbita em volta dela
+const BANHO = ['#fff0b0', '#ffc21f', '#a86400'];
+export function dourada(geo) {
+  const g = geo.clone(), c = g.attributes.color.clone(), m = g.attributes.mat.clone(), a = new T.Color(), b = BANHO.map(x => new T.Color(x));
+  for (let i = 0; i < c.count; i++) { a.fromBufferAttribute(c, i); const v = Math.min(1, (a.r * .3 + a.g * .6 + a.b * .1) * 2.2), o = v < .5 ? b[2].clone().lerp(b[1], v * 2) : b[1].clone().lerp(b[0], v * 2 - 1); a.lerp(o, m.getZ(i) > .9 ? .45 : .86); c.setXYZ(i, a.r, a.g, a.b); m.setXYZ(i, .26, .85, Math.max(.16, m.getZ(i))); }
+  g.setAttribute('color', c); g.setAttribute('mat', m); return g;
+}
+export const modeloJoia = () => { const o = new Obra(); o.cone(.5, .9, luz('#ffe27a', 1.5), { pos: [0, .45, 0] }, 4); o.cone(.5, .9, luz('#ffb300', 1.2), { pos: [0, -.45, 0], rot: [PI, 0, 0] }, 4); return o.fim(); };
 export const modeloLosango = () => { const o = new Obra(), c = luz('#bfe6ff', .9); o.cone(.5, 1, c, { pos: [0, .5, 0] }, 4); o.cone(.5, 1, luz('#5fb4ff', .9), { pos: [0, -.5, 0], rot: [PI, 0, 0] }, 4); return o.fim(); };
