@@ -9,7 +9,7 @@ export function ligarSom(liga){
  const b=document.getElementById('b-som');b.textContent=liga?'🔊 Som':'🔇 Som';b.className=liga?'on':'';
 }
 // música de fundo: ponha o arquivo em musica/ e o nome dele aqui; vazio, o controle fica escondido
-const MUSICA='';let musica=null,ganhoMusica=null;
+const MUSICA='floresta-flauta.wav';let musica=null,ganhoMusica=null;
 function aplicaVolumes(){
  if(!AC)return;mestre.gain.value=somLigado?nivel('vol')*abafa:0;if(!MUSICA)return;
  // passa pelo mesmo AudioContext porque o iPhone ignora o volume de um áudio comum

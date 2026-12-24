@@ -125,9 +125,10 @@ const monta = (x, y, z, rx, ry, rz, sx, sy = sx, sz = sx) => m4.compose(v3.set(x
 const suave = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 const chance = (porSegundo, dt) => Math.random() < porSegundo * dt * fx.part.taxa;
 
+const ALTA = 1.25, ARMA = 1.5, ARMA_Y = 1.7; // a arma é o destaque; a base só sustenta
 function poeTorre(d, x, y, z, giro, esc, fase, clarao, apagada, pronta, recuo = 0, torce = 0, cab = esc) {
-  const l = loteTorre(d.type, d.lvl, d.mae); l.b.poe(monta(x, y, z, 0, torce + RUMO, 0, esc), fase, clarao, apagada, pronta);
-  l.c.poe(monta(x - Math.cos(giro) * recuo, y + l.altura * esc, z + Math.sin(giro) * recuo, 0, giro + torce, recuo * 1.2, cab), fase, clarao, apagada, 0); return l;
+  const l = loteTorre(d.type, d.lvl, d.mae); l.b.poe(monta(x, y, z, 0, torce + RUMO, 0, esc, esc * ALTA, esc), fase, clarao, apagada, pronta);
+  l.c.poe(monta(x - Math.cos(giro) * recuo, y + l.altura * esc * ALTA, z + Math.sin(giro) * recuo, 0, giro + torce, recuo * 1.2, cab * ARMA, cab * ARMA_Y, cab * ARMA), fase, clarao, apagada, 0); return l;
 }
 // torre mãe: as absorvidas entram girando no redemoinho dourado; clarão, facho de luz, e ela surge
 const SUGA = 2.6, SURGE = 2.4; let mae = null;
@@ -223,7 +224,7 @@ function desenhaBichos(t, dt, gelado) {
     if (d.casca && !d.invis) casca.poe(monta(b.x, y, b.z, 0, RUMO + rumo * .6, 0, r * 1.02), 0, b.clarao);
     if (d.imune) escudo.poe(monta(b.x, y, b.z, 0, 0, 0, r * (1.62 + .05 * Math.sin(t * 5))), b.fase);
     const topo = y + r * (chefe ? 2.1 : 1.75) + .1, cheia = d.hp / d.maxhp;
-    if (chefe || d.sub || cheia < .995) fx.barra.poe(b.x, topo, b.z, chefe ? 1.25 : d.sub ? .95 : .66, chefe ? .17 : d.sub ? .145 : .115, cheia, cheia > .5 ? '#3ddc5a' : cheia > .25 ? '#ffb01f' : '#ff3b3b');
+    if (chefe || d.sub || cheia < .995) fx.barra.poe(b.x, topo, b.z, chefe ? 2.1 : d.sub ? 1.55 : .66, chefe ? .3 : d.sub ? .23 : .115, cheia, cheia > .5 ? '#3ddc5a' : cheia > .25 ? '#ffb01f' : '#ff3b3b');
     if (d.res) { const [i, j] = gira(chefe ? .8 : .47, 0); fx.selo.poe('res-' + d.res, b.x + i, topo, b.z + j, .32); }
     if (chefe) { fx.chao.poe(b.x, .05, b.z, r * 2.1 + .06 * Math.sin(t * 4), '#ff3b3b', .8, 0, .12); fx.chao.poe(b.x, .045, b.z, r * 2.6, l.cor, .5, 1, 1.1); }
     if (soprado) ventania.poe(monta(b.x, y + r * .35, b.z, 0, -t * 15, 0, r * 2.5));
@@ -257,7 +258,7 @@ function desenhaTiros(t) {
     if (s.mae && escalaMae(s.o.d.id, t) < .5) return false;
     const k = (t - s.t0) / (s.mae ? .2 : DUR[s.kind]); if (k < 0) return true; const { o, lvl } = s, m = loteTorre(s.kind, lvl), c = COR[s.kind];
     if (!s.saiu) {
-      s.saiu = 1; o.tiro = t; o.alvo = Math.atan2(-(s.z - o.z), s.x - o.x); const cx = Math.cos(o.alvo), cz = -Math.sin(o.alvo); Object.assign(s, { ax: o.x + cx * m.boca[0], ay: m.boca[1], az: o.z + cz * m.boca[0] });
+      s.saiu = 1; o.tiro = t; o.alvo = Math.atan2(-(s.z - o.z), s.x - o.x); const cx = Math.cos(o.alvo), cz = -Math.sin(o.alvo); Object.assign(s, { ax: o.x + cx * m.boca[0] * ARMA, ay: m.altura * ALTA + (m.boca[1] - m.altura) * ARMA_Y, az: o.z + cz * m.boca[0] * ARMA });
       if (s.mae) ; else if (s.kind === 'cannon') { fx.part.estouro(s.ax, s.ay, s.az, 6, lvl === 6 ? '#7ff0ff' : '#ffb03b', { vel: 1.4, vida: .22, tam: .24 }); fx.part.estouro(s.ax, s.ay, s.az, 3, '#776f69', { brilho: 0, vel: .7, grav: .8, vida: .7, tam: .3, alfa: .35 }); }
       else if (s.kind !== 'ice' && s.kind !== 'push' && s.kind !== 'mage') fx.part.uma(s.ax, s.ay, s.az, cx, 0, cz, s.kind === 'gun' ? '#ffd76b' : c, { vida: .1, tam: s.kind === 'sniper' ? .6 : .3, grav: 0 });
     }
@@ -370,7 +371,7 @@ function hud() {
   el('s-path').textContent = 'caminho: ' + S.path_steps + ' passos' + (S.phase === 'running' ? ' · faltam ' + (S.queue_restante + S.zombies.length) + ' micróbios' : '');
   el('b-start').disabled = S.phase === 'running' || !!S.over; el('b-auto').className = S.auto ? 'on' : '';
   el('corre').hidden = !S.acelerado; painel.pinta(pick, usa); pintaTroca(); mostraRobo();
-  const ch = S.zombies.find(z => z.kind === 'chefe'); el('chefe').classList.toggle('on', !!ch && !S.over); if (ch) { el('chefe').firstChild.textContent = `👑 ${ch.nome}  ·  ${num(ch.hp)}`; el('chefe').querySelector('i').style.width = 100 * ch.hp / ch.maxhp + '%'; poeChefe(); }
+  const ch = S.zombies.find(z => z.kind === 'chefe') || S.zombies.find(z => z.sub); el('chefe').classList.toggle('on', !!ch && !S.over); if (ch) { el('chefe').firstChild.textContent = `${ch.kind === 'chefe' ? '👑' : '⭐'} ${ch.nome}  ·  ${num(ch.hp)}`; el('chefe').querySelector('i').style.width = 100 * ch.hp / ch.maxhp + '%'; poeChefe(); }
   for (const l of S.log) if (l.n > seenLog) {
     seenLog = l.n; const m = l.msg, d = document.createElement('div'); d.className = m.startsWith('BLOQUEADO') ? 'erro' : l.who; d.textContent = bicho(`[${l.t}s] ${l.who}: ${m}`); el('log').appendChild(d); if (el('log').children.length > 120) el('log').firstChild.remove(); el('log').scrollTop = 1e9; if (primeiro) continue; painel.acao(m);
     som(m.startsWith('BLOQUEADO') ? 'bloqueado' : m.startsWith('colocou') ? 'constroi' : m.startsWith('especializou') ? 'evolui' : m.startsWith('vendeu') ? 'vende' : m.startsWith('trocou') ? 'troca' : m.startsWith('chamou') ? 'horda' : m.includes(' vencida') ? 'venceu' : m.startsWith('Fim de jogo') ? 'fim' : '');

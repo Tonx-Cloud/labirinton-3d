@@ -52,16 +52,13 @@ const ENFEITE = {
 };
 const QUINAS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 function base(tipo, lvl) {
-  const o = new Obra(), h = alturaBase(lvl), cor = BORDA[lvl] || COR[tipo], gira = lvl >= 6 ? { fx: [0, 0, .6, 0] } : {};
-  o.caixa(38.6, 3.4, 38.6, mat(PEDRA[tipo], .8, .05), { pos: [0, 1.7, 0], ao: 4 }, .9); // sapata encostada na vizinha: é ela que faz o labirinto parecer parede
-  ENFEITE[tipo](o, h, lvl);
-  o.com(gira, () => {
-    o.chapa(contorno(lvl, .86), 3, lvl ? luz(cor, lvl >= 5 ? .95 : .55) : mat(cor, .4, .2, .45), { pos: [0, h - 2.6, 0] }, .8);
-    o.chapa(contorno(lvl, .74), 1.6, mat(TOPO[tipo], .55, .25), { pos: [0, h - .9, 0] }, .5);
-  });
-  // estandarte da família na frente, com uma luz por estágio
-  o.caixa(11, 8.5, .9, mat(COR[tipo], .6, 0, .3), { pos: [0, 5.4, 19] }, .2); o.caixa(12.4, 1.4, 1.6, M.ouro, { pos: [0, 9.9, 19] }, .3);
-  for (let i = 0; i < lvl; i++) o.bola(1.75, luz(cor, 2.6), { pos: [(i - (lvl - 1) / 2) * 5, 2.6, 20] }, 7);
+  // neutra e igual para todas (pedido do Ton): não disputa atenção com a arma
+  const o = new Obra(), h = alturaBase(lvl);
+  o.caixa(36, 3, 36, mat('#2b323d', .85, .05), { pos: [0, 1.5, 0], ao: 4 }, .9);
+  o.chapa(contorno(0, .7), h - 3, mat('#4a5361', .6, .2), { pos: [0, 3, 0] }, .8);
+  o.chapa(contorno(0, .73), .9, mat(COR[tipo], .5, .1, .35), { pos: [0, h - 1, 0] }, .2);
+  o.chapa(contorno(0, .66), .8, mat('#59636f', .55, .25), { pos: [0, h - .1, 0] }, .3);
+  for (let i = 0; i < lvl; i++) o.bola(1.5, luz('#ffe2ad', 1.4), { pos: [(i - (lvl - 1) / 2) * 4.4, 3.4, 18] }, 6);
   return o.fim(1 / 40);
 }
 

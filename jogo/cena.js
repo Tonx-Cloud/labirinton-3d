@@ -30,7 +30,7 @@ export function criaCena(canvas, emPe = false) {
   // ---------- arena ----------
   const rnd = semente(77), estatico = new Obra();
   const aberto = (c, r) => (c === 0 && r === 6) || (c === COLS - 1 && r === 7), muro = (c, r) => (c === 0 || r === 0 || c === COLS - 1 || r === ROWS - 1) && !aberto(c, r);
-  const TIJOLO = ['#a87a5e', '#573529']; // claro e escuro por casa, para contar colunas e linhas de relance
+  const TIJOLO = ['#5d4a40', '#33241e']; // claro e escuro por casa, para contar colunas e linhas de relance
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (muro(c, r)) {
     estatico.caixa(.975, .5, .975, mat(TIJOLO[(r + c) % 2], .82, 0), { pos: [c - 10.5, .25, r - 6.5], ao: .4 }, .045); // um bloco só por casa: sem degrau nem emenda no meio
   }
@@ -64,7 +64,7 @@ export function criaCena(canvas, emPe = false) {
   // ---------- piso: uma laje por casa; as do caminho ficam mais claras ----------
   const piso = new T.InstancedMesh(caixa(.972, .12, .972, .03), new T.MeshLambertMaterial(), COLS * ROWS); piso.receiveShadow = true; piso.frustumCulled = false;
   const corPiso = [], alvoPiso = [], m4 = new T.Matrix4(), c0 = new T.Color();
-  for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); m4.makeTranslation(c - 10.5, -.06 + (muro(c, r) ? 0 : (rnd() - .5) * .012), r - 6.5); piso.setMatrixAt(i, m4); const b = new T.Color((c + r) % 2 ? '#38465a' : '#303c4d').multiplyScalar(.9 + rnd() * .2); corPiso.push(b); alvoPiso.push(b.clone()); piso.setColorAt(i, b); }
+  for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); m4.makeTranslation(c - 10.5, -.06 + (muro(c, r) ? 0 : (rnd() - .5) * .012), r - 6.5); piso.setMatrixAt(i, m4); const b = new T.Color((c + r) % 2 ? '#1f2835' : '#1c2430').multiplyScalar(.98 + rnd() * .04); corPiso.push(b); alvoPiso.push(b.clone()); piso.setColorAt(i, b); }
   cena.add(piso);
 
   // ---------- caminho: faixa com setas correndo para a saída ----------
@@ -72,7 +72,7 @@ export function criaCena(canvas, emPe = false) {
   const matCam = new T.ShaderMaterial({ uniforms: uCam, transparent: true, depthWrite: false, vertexShader: `attribute float ao;varying vec2 vUv;void main(){vUv=vec2(uv.x,ao);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec2 vUv;uniform float uT,uNovo,uTam;void main(){float d=abs(vUv.x);float x=vUv.y*1.6-uT*1.5+d*.55;float f=fract(x);float seta=smoothstep(.0,.06,f)*smoothstep(.36,.28,f)*smoothstep(.62,.52,d);
      float beira=smoothstep(.74,.84,d)*smoothstep(1.,.92,d);float onda=exp(-pow((vUv.y-uNovo*uTam*1.3)*.55,2.))*step(uNovo,.999);
-     vec3 c=vec3(1.,.74,.14);float a=seta*.38+beira*.2+.05*step(d,.92)+onda*.6;gl_FragColor=vec4(c*(1.05+seta*.55+onda*1.5),min(a,1.));}` });
+     vec3 c=vec3(1.,.86,.55);float a=seta*.17+beira*.06+.015*step(d,.92)+onda*.45;gl_FragColor=vec4(c*(.8+seta*.15+onda*1.5),min(a,1.));}` });
   const faixa = new T.Mesh(new T.BufferGeometry(), matCam); faixa.position.y = .022; faixa.renderOrder = 1; faixa.frustumCulled = false; cena.add(faixa);
   let chave = '';
   function caminho(p) {
@@ -85,7 +85,7 @@ export function criaCena(canvas, emPe = false) {
     pts.forEach((v, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; if (i) L += Math.hypot(v[0] - pts[i - 1][0], v[1] - pts[i - 1][1]); for (const s of [-1, 1]) { pos.push(v[0] - dz / l * w * s, 0, v[1] + dx / l * w * s); uv.push(s, 0); ao.push(L); } if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('ao', new T.Float32BufferAttribute(ao, 1)); g.setIndex(idx); faixa.geometry.dispose(); faixa.geometry = g; matCam.side = T.DoubleSide;
     uCam.uTam.value = L; uCam.uNovo.value = primeira ? 1 : 0;
-    const dentro = new Set(p.map(([c, r]) => r * COLS + c)); alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (dentro.has(i)) a.lerp(c0.set('#c59a45'), .27); });
+    const dentro = new Set(p.map(([c, r]) => r * COLS + c)); alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (dentro.has(i)) a.lerp(c0.set('#c59a45'), .08); });
     pisoVivo = 60;
   }
   let pisoVivo = 0;
