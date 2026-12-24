@@ -1,6 +1,6 @@
 // Botão ✱ no card da horda: o que vem, o poder do tabuleiro e a chance, medida simulando a própria horda.
 const el = (tag, html = '', id = '') => { const e = document.createElement(tag); if (id) e.id = id; e.innerHTML = html; return e; };
-const curto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : Math.round(n).toLocaleString('pt-BR');
+const curto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : (n < 100 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('pt-BR');
 const estilo = el('style', `
 #b-info{position:absolute;z-index:4;border-radius:14px;border:2px solid #4b6079;background:#22344a;color:#ffd43b;font:900 30px system-ui,sans-serif;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .pe #b-info{right:3px;top:114px;width:44px;height:56px}.pe #hordas{right:51px!important}
@@ -16,17 +16,27 @@ let vez = 0, sim = null;
 const fecha = () => { vez++; sim?.terminate(); sim = null; document.getElementById('info')?.remove(); };
 async function abre() {
   fecha(); const minha = ++vez, S = window.LAB.S, p = S.proxima;
-  const atiram = S.towers.filter(t => t.dmg > 0 && t.type !== 'support' && t.type !== 'push'), forca = atiram.reduce((s, t) => s + t.dmg * (t.alvos || 1) / t.rate, 0);
+  const atiram = S.towers.filter(t => t.dmg > 0 && (t.mae || t.type !== 'support' && t.type !== 'push')), forca = atiram.reduce((s, t) => s + t.dmg * (t.alvos || 1) / t.rate, 0);
   const q = el('div', `<button aria-label="fechar">✕</button><h2>${p.chefao ? '👑 ' : ''}Horda ${p.horda}: ${p.lote_nome}</h2>
     <h3>Bichos</h3><ul>${p.bichos.filter(b => b.qtd).map(b => `<li><b>${b.qtd}× ${b.nome}</b>: ${b.poder}</li>`).join('')}</ul>
     <h3>Vida somada dos bichos</h3><div><b>${curto(p.vida_total)}</b> · ${p.micro} bichos, ${curto(p.vida_cada)} cada${p.vida_chefe ? ` · chefão ${curto(p.vida_chefe)}` : ''}</div>
     ${p.antidotos.length ? `<h3>Antídoto</h3><div>${p.antidotos.map(id => ANTIDOTOS[id].nome).join(', ')}</div>` : ''}
-    <h3>Tática deles</h3><div>${p.tatica}</div>${p.sub ? '<div>⭐ Tem subchefe: quem o derruba dá XP às torres vizinhas.</div>' : ''}${p.voador ? '<div>🕊 Tem voador: derrube antes da saída e ganhe um booster.</div>' : ''}
+    <h3>Tática deles</h3><div>${p.tatica}</div>${p.sub ? '<div>⭐ Tem subchefe: quem o derruba dá XP às torres vizinhas.</div>' : ''}${p.sem_magia ? `<div>🛡 <b>${p.sem_magia}</b> à prova de magia: o Mago não os fere, não suga e não enfeitiça. Use as outras torres.</div>` : ''}${p.voador ? '<div>🕊 Tem voador: derrube antes da saída e ganhe um booster.</div>' : ''}
+    ${TELACAM.extras(S)}
+    ${TELAGUIA.botao}
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
   const alvo = q.querySelector('#chance'), L = await import('./ligacao.js').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
+  if (L.preve) { // no PC quem simula é o servidor do jogo
+    const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
+    if (!r.res?.length) { alvo.textContent = r.error || 'não deu para calcular'; return; }
+    const venceu = r.res.filter(x => x.venceu).length, limpo = r.res.filter(x => x.venceu && !x.perdeu).length, vidas = r.res.reduce((s, x) => s + x.perdeu, 0) / r.res.length, pct = Math.round(100 * venceu / r.res.length);
+    alvo.innerHTML = `<div class="chance" style="color:${pct >= 80 ? '#51ff7a' : pct >= 40 ? '#ffd43b' : '#ff6b6b'}">${pct}%</div>
+      venceu ${venceu} de ${r.res.length} simulações · sem perder vida em ${limpo}<br>perde ${vidas.toFixed(vidas % 1 ? 1 : 0).replace('.', ',')} de ${r.res[0].vidas} vidas em média`;
+    return;
+  }
   const partida = await L.motor('foto'); if (minha !== vez) return;
   sim = new Worker(new URL('../motor.js', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;

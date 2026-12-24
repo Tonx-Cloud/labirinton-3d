@@ -46,20 +46,38 @@ const SONS={
  vende:()=>{nota(988,988,.07,'square',.1);nota(1319,1319,.18,'square',.1,.07)},
  bloqueado:()=>{nota(150,120,.16,'sawtooth',.3);nota(120,95,.2,'sawtooth',.3,.18)},
  horda:()=>{nota(196,196,.22,'sawtooth',.2);nota(262,262,.4,'sawtooth',.2,.2)},
+ mundo:()=>{const b=220*Math.pow(2,(Math.max(0,(window.LAB?.S?.wave||101)-101)/10|0)%10/12);nota(b/2,b/2,1.6,'sine',.3);[1,1.25,1.5,2].forEach((k,i)=>nota(b*k,b*k,1.3-i*.12,'triangle',.13,i*.13));chiado(.9,900,.08,0,'bandpass')},
  venceu:()=>[523,659,784,659,1047].forEach((f,i)=>nota(f,f,.14,'square',.12,i*.1)),
  vazou:()=>{nota(660,220,.35,'square',.25)},
- fim:()=>[392,330,262,196].forEach((f,i)=>nota(f,f*.97,.4,'sawtooth',.2,i*.3))
+ fim:()=>[392,330,262,196].forEach((f,i)=>nota(f,f*.97,.4,'sawtooth',.2,i*.3)),
+ tom:()=>{nota(150,45,.35,'sine',.26);chiado(.2,500,.09);nota(660,990,.16,'triangle',.05,.06)},
+ bonus:()=>[988,1319,1568,1319,1976].forEach((f,i)=>nota(f,f,.2,'sine',.09,i*.14)),
+ premio3:()=>[784,988,1175,1568,1976].forEach((f,i)=>nota(f,f,.25,'triangle',.14,i*.08)),
+ quarentena:()=>{nota(500,120,.5,'triangle',.18);chiado(.3,900,.12)},
+ vitamina:()=>[523,784,1047].forEach((f,i)=>nota(f,f,.22,'sine',.18,i*.1)),
+ // especiais da torre mãe: curtos e baixos, o narrador precisa ser ouvido
+ esp_flechas:()=>{chiado(.22,3500,.06,0,'highpass');for(let i=0;i<4;i++)nota(1200-i*90,400,.07,'triangle',.06,i*.05)},
+ esp_misseis:()=>{for(let i=0;i<4;i++)nota(200,700,.16,'sawtooth',.07,i*.06);chiado(.25,900,.1,.3)},
+ esp_gelo:()=>{nota(2600,900,.4,'sine',.06);chiado(.35,6000,.05,0,'highpass')},
+ esp_meteoro:()=>{nota(700,80,.3,'sine',.06);chiado(.3,450,.16,.3);nota(90,30,.3,'sine',.2,.3)},
+ esp_laser:()=>{nota(1500,300,.3,'sawtooth',.045);nota(1515,310,.3,'square',.025)},
+ esp_tornado:()=>{chiado(.55,600,.14,0,'bandpass');nota(220,500,.45,'sine',.04)},
+ esp_tudo:()=>{[392,523,659,784].forEach((f,i)=>nota(f,f,.3,'triangle',.08,i*.06));chiado(.45,1200,.11,.2,'bandpass');nota(120,35,.45,'sine',.25,.25)}
 };
 // evoluções tocam uma de cada vez, com pequeno intervalo, para dar para ouvir qual torre subiu
 let proxEvo=0;
 export function somEvolucao(familia,grau){if(!somLigado)return;const agora=performance.now(),q=Math.max(0,proxEvo-agora);if(q>900)return;proxEvo=agora+q+300;setTimeout(()=>{if(somLigado)evolucao(AC,mestre,ruidoBuf,familia,grau)},q)}
 // intervalo mínimo por som, senão em 4x vira uma barulheira só
-export function som(nome){if(!somLigado||!SONS[nome])return;const agora=performance.now(),min={arrow:110,gun:110,ice:300,cannon:220,sniper:220,push:250,mage:700,morte:90,constroi:90,evolui:250,funde:400}[nome]||150;if(agora-(ultimo[nome]||0)<min)return;ultimo[nome]=agora;SONS[nome]()}
+export function som(nome){if(!somLigado||!SONS[nome])return;const agora=performance.now(),min={arrow:110,gun:110,ice:300,cannon:220,sniper:220,push:250,mage:700,morte:90,esp_flechas:2400,esp_misseis:2400,esp_gelo:2400,esp_meteoro:2400,esp_laser:2400,esp_tornado:2400,constroi:90,evolui:250,funde:400}[nome]||150;if(agora-(ultimo[nome]||0)<min)return;ultimo[nome]=agora;SONS[nome]()}
 document.getElementById('b-som').onclick=()=>{ligarSom(!somLigado);guarda.poe('som',somLigado?'1':'0');if(somLigado){SONS.evolui()}};
 // mexer no volume com o som desligado liga o som; ao soltar, um efeito de amostra
 const acorda=()=>{if(somLigado)aplicaVolumes();else{ligarSom(true);guarda.poe('som','1')}};
 controle('vol',acorda,()=>som('evolui'));
 if(MUSICAS.length){document.getElementById('l-musica').hidden=false;controle('vol-musica',acorda)}
+
+// falas prontas (falas.js): volume delas e efeitos mais baixos enquanto tocam
+export const volumeFala=()=>somLigado?Math.min(1,nivel('vol')*.6+.4):0;
+export function abaixa(v){abafa=v?.3:1;aplicaVolumes()}
 
 
 addEventListener('pointerdown',()=>{if(somLigado&&AC&&(AC.state!=='running'||(musica&&musica.paused))){AC.resume();aplicaVolumes()}},true);

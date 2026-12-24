@@ -26,7 +26,7 @@ function caminhoAteOChefe(p) {
   const ini = Math.floor((p.horda - 1) / 5) * 5 + 1, t = cria('trilho');
   for (let h = ini; h < ini + 5; h++) {
     const chefe = h === ini + 4, agora = h === p.horda, n = cria('no' + (agora ? ' agora' : h < p.horda ? ' foi' : '') + (chefe ? ' rei' : ''), '', 'span'); n.dataset.h = h;
-    if (agora) { if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2)); else for (const b of vem(p)) n.append(window.LAB.fotoB(p.lote - 1, b.i)); n.append(cria('', chefe ? chefeDe(p) : p.micro, 'b')); }
+    if (agora) { if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2)); else for (const b of vem(p).slice(p.mundo ? -3 : 0)) n.append(window.LAB.fotoB(b.lote ?? p.lote - 1, b.i)); n.append(cria('', chefe ? chefeDe(p) : p.micro, 'b')); }
     else if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2)); else n.textContent = h < p.horda ? '✓' : h;
     t.append(n);
   }
@@ -54,7 +54,7 @@ function mostraMais(S) {
   if (!q) { q = cria(''); q.id = 'cardh-mais'; q.onclick = () => { aberto = null; q.remove(); }; document.body.append(q); }
   let lote, bi, html, chave;
   if (z) {
-    const b = z.lote === p.lote - 1 ? p.bichos.find(v => v.i === z.bi) : null, pct = Math.round(100 * z.hp / z.maxhp); lote = z.lote; bi = z.bi;
+    const b = p.bichos.find(v => v.i === z.bi && (v.lote ?? p.lote - 1) === z.lote), pct = Math.round(100 * z.hp / z.maxhp); lote = z.lote; bi = z.bi;
     html = `<b>${z.nome}</b><div class="vida"><i style="width:${pct}%"></i></div>vida ${pct}% · faltam ${Math.ceil(z.resto_px / 40)} passos${b ? '<br>' + b.curto : ''}`; chave = 'z' + z.id;
   } else {
     const h = aberto.h, ficha = [p, ...(S.seguintes || [])].find(v => v.horda === h), chefe = h % 5 === 0; lote = p.lote - 1; bi = chefe ? 2 : 0; chave = 'h' + h;

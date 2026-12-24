@@ -7,7 +7,7 @@ const L=[
   [['Vírus','espinho',11,'#69db7c','#2b8a3e','','Anda e pronto.'],['Bactéria','bacilo',9,'#ffd43b','#e67700','rastro','Corre mais.']],
   ['Coronão','espinho',21,'#40c057','#2b8a3e','coroa','Muita vida. Se escapar, acaba.'],'Flechas fazendo parede dão conta. É o lote de juntar dinheiro.'],
  ['Carapaça','Casca dura: tiro fraco quase não entra.','#adb5bd',
-  [['Cápsula','bacilo',12,'#ced4da','#495057','casca','A casca tira 3 de dano de cada tiro.'],['Vírus blindado','espinho',11,'#94a3b8','#334155','casca','Mesma casca, anda em bando.']],
+  [['Cápsula','bacilo',12,'#ced4da','#495057','casca','A casca segura parte de cada tiro.'],['Vírus blindado','espinho',11,'#94a3b8','#334155','casca','Mesma casca, anda em bando.']],
   ['Tatu-viral','diatomacea',22,'#adb5bd','#343a40','coroa casca','A casca cai quando fica com metade da vida, e aí ele corre.'],'Canhão e Atirador, que batem forte de uma vez.'],
  ['Divisores','Morrer é só o começo.','#f783ac',
   [['Geminada','dupla',11,'#f783ac','#a61e4d','','Ao morrer, vira duas menores.'],['Fiapo','cadeia',10,'#faa2c1','#c2255c','','Cada gomo perdido sai andando sozinho.']],

@@ -5,4 +5,6 @@ w.onmessage = ({ data }) => { if (data.salva) { guarda.poe('partida', data.salva
 w.onerror = e => { document.getElementById('falha').textContent = 'O jogo não conseguiu começar neste navegador. Atualize o navegador e tente de novo. (' + (e.message || 'worker') + ')'; };
 export const motor = (q, d) => new Promise(r => { espera.set(++n, r); w.postMessage({ n, q, d }); });
 export const act = a => motor('act', { who: 'voce', ...a });
+// a partida de antes da escala nova é convertida ao abrir; a original fica guardada para poder voltar
+const velha = guarda.le('partida'); if (velha && !velha.includes('"escala":') && !guarda.le('antes-escala')) guarda.poe('antes-escala', velha);
 export const inicio = motor('inicio', { partida: guarda.le('partida'), guardada: guarda.le('guardada') });

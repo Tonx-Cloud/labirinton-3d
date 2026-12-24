@@ -19,7 +19,7 @@ export const gelo = (cor = '#9bd7ff', e = .32) => mat(FRIO[cor] || cor, .1, .05,
 // ---------- montagem ----------
 const m4 = new T.Matrix4(), q4 = new T.Quaternion(), e3 = new T.Euler(), n3 = new T.Matrix3(), v3 = new T.Vector3(), c3 = new T.Color();
 export class Obra {
-  constructor() { this.p = []; this.n = []; this.c = []; this.m = []; this.f = []; this.h = []; this.extra = {}; this.fino = .85; } // fino = quanto das divisões das peças redondas manter
+  constructor() { this.p = []; this.n = []; this.c = []; this.m = []; this.f = []; this.h = []; this.x = []; this.anima = false; this.extra = {}; this.fino = .85; } // fino = quanto das divisões das peças redondas manter; anima = guarda a parte móvel de cada vértice (bichos)
   // o.pos, o.rot, o.esc posicionam; fx = [ondula, balança, giroY, giroX]; hx = altura do eixo do giroX
   add(geo, mt, o = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, N = g.attributes.normal, [x, y, z] = o.pos || [0, 0, 0], s = o.esc ?? 1, [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s];
@@ -28,6 +28,7 @@ export class Obra {
     for (let i = 0; i < P.count; i++) {
       const k = vira ? i - i % 3 + [0, 2, 1][i % 3] : i;
       v3.fromBufferAttribute(P, k).applyMatrix4(m4); this.p.push(v3.x, v3.y, v3.z);
+      if (this.anima) { const mv = o.mv ?? this.extra.mv; this.x.push(...(mv ? mv(v3.x, v3.y, v3.z) : [0, 0, 0, 0])); } // o.mv(x, y, z) = [tipo de peça, peso, fase, medida já em unidades do mapa]
       const a = o.ao ? .5 + .5 * Math.min(1, Math.max(0, v3.y / o.ao)) : 1; this.c.push(c3.r * a, c3.g * a, c3.b * a);
       v3.fromBufferAttribute(N, k).applyMatrix3(n3).normalize(); this.n.push(v3.x, v3.y, v3.z);
       this.m.push(mt.r, mt.m, mt.e); this.f.push(...fx); this.h.push(hx);
@@ -37,11 +38,11 @@ export class Obra {
   com(extra, f) { const antes = this.extra; this.extra = { ...antes, ...extra }; f(this); this.extra = antes; return this; }
   fim(escala = 1) {
     // vértices iguais viram um só (com índice): a placa de vídeo faz a conta de cada um uma vez, e não três a seis
-    const listas = [[this.p, 3], [this.n, 3], [this.c, 3], [this.m, 3], [this.f, 4], [this.h, 1]], visto = new Map(), idx = [], fica = [], q = v => Math.round(v * 200);
+    const listas = [[this.p, 3], [this.n, 3], [this.c, 3], [this.m, 3], [this.f, 4], [this.h, 1], ...(this.anima ? [[this.x, 4]] : [])], visto = new Map(), idx = [], fica = [], q = v => Math.round(v * 200);
     for (let i = 0, n = this.h.length; i < n; i++) { let k = ''; for (const [l, t] of listas) for (let j = 0; j < t; j++) k += q(l[i * t + j]) + ','; let v = visto.get(k); if (v === undefined) { visto.set(k, v = fica.length); fica.push(i); } idx.push(v); }
     const vivos = []; for (let i = 0; i < idx.length; i += 3) if (idx[i] !== idx[i + 1] && idx[i + 1] !== idx[i + 2] && idx[i] !== idx[i + 2]) vivos.push(idx[i], idx[i + 1], idx[i + 2]);
     const g = new T.BufferGeometry(), a = (nome, l, t, Tipo, f, norma) => { const v = new Tipo(fica.length * t); fica.forEach((i, o) => { for (let j = 0; j < t; j++) v[o * t + j] = f ? f(l[i * t + j]) : l[i * t + j]; }); g.setAttribute(nome, new T.BufferAttribute(v, t, norma)); };
-    a('position', this.p, 3, Float32Array, v => v * escala); a('normal', this.n, 3, Float32Array); a('color', this.c, 3, Float32Array); a('mat', this.m, 3, Float32Array); a('fx', this.f, 4, Float32Array); a('hx', this.h, 1, Float32Array, v => v * escala);
+    a('position', this.p, 3, Float32Array, v => v * escala); a('normal', this.n, 3, Float32Array); a('color', this.c, 3, Float32Array); a('mat', this.m, 3, Float32Array); a('fx', this.f, 4, Float32Array); a('hx', this.h, 1, Float32Array, v => v * escala); if (this.anima) a('mexe', this.x, 4, Float32Array);
     g.setIndex(vivos); g.computeBoundingSphere(); return g;
   }
   // atalhos

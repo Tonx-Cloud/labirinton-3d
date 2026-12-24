@@ -266,6 +266,9 @@ export function criaCena(canvas, emPe = false) {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = ((N - 1 - y) * N + x) * 4, d = (y * N + x) * 4, al = b[a + 3] / 255 || 1; for (let k = 0; k < 3; k++) im.data[d + k] = tons((b[a + k] / 255) ** 2.2 / al * brilho); im.data[d + 3] = b[a + 3]; }
     g.putImageData(im, 0, 0); return cv;
   }
+  // chão da cor do mundo, da horda 101 em diante; sem mundo, volta à laje de sempre
+  const lajes = corPiso.map(c => c.clone()); let chaoDe = null;
+  function mundo(cor) { if ((cor || null) === chaoDe) return; chaoDe = cor || null; corPiso.forEach((c, i) => { c.copy(lajes[i]); if (cor) c.lerp(c0.set(cor), .5); }); const k = chave; if (!k) return; chave = ''; caminho(k.split(';').map(v => v.split(',').map(Number))); uCam.uNovo.value = 1; }
   const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); gravaCoordenadas(); renderer.shadowMap.needsUpdate = true; };
-  return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, vista, zoom, move, gira, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; } };
+  return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, vista, zoom, move, gira, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; }, mundo };
 }
