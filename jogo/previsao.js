@@ -1,7 +1,7 @@
 // Botão ✱ no card da horda: o que vem, o poder do tabuleiro e a chance, medida simulando a própria horda.
 const el = (tag, html = '', id = '') => { const e = document.createElement(tag); if (id) e.id = id; e.innerHTML = html; return e; };
 const curto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : Math.round(n).toLocaleString('pt-BR');
-document.head.append(el('style', `
+const estilo = el('style', `
 #b-info{position:absolute;z-index:4;border-radius:14px;border:2px solid #4b6079;background:#22344a;color:#ffd43b;font:900 30px system-ui,sans-serif;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .pe #b-info{right:3px;top:114px;width:44px;height:56px}.pe #hordas{right:51px!important}
 .vertical #b-info{right:8px;top:154px;width:66px;height:72px;font-size:42px}.vertical #hordas{width:990px!important;grid-template-columns:516px 466px!important}
@@ -10,7 +10,7 @@ document.head.append(el('style', `
 #info{position:fixed;inset:4% 3%;z-index:60;overflow:auto;background:#111a26f7;border:2px solid #ffd43b;border-radius:18px;padding:16px;color:#eef4fb;font:600 clamp(17px,2.6vmin,32px)/1.35 system-ui,sans-serif;box-shadow:0 10px 50px #000}
 #info h2{margin:0 0 8px;font-size:1.35em;color:#ffd43b}#info h3{margin:14px 0 4px;font-size:1em;color:#9fc4ff;text-transform:uppercase}
 #info ul{margin:0;padding-left:1.1em}#info li{margin:4px 0}#info .chance{font-size:2.6em;font-weight:900;line-height:1.1}
-#info button{position:sticky;top:0;float:right;font-size:1.3em;width:2em;height:2em;border-radius:12px;border:0;background:#c92a2a;color:#fff}`));
+#info button{position:sticky;top:0;float:right;font-size:1.3em;width:2em;height:2em;border-radius:12px;border:0;background:#c92a2a;color:#fff}`);
 const botao = el('button', '✱', 'b-info'); botao.title = 'detalhes da horda';
 let vez = 0, sim = null;
 const fecha = () => { vez++; sim?.terminate(); sim = null; document.getElementById('info')?.remove(); };
@@ -41,4 +41,5 @@ async function abre() {
   sim.postMessage({ n: 0, q: 'preve', d: partida });
 }
 botao.onclick = abre;
-const hordas = document.getElementById('hordas'); hordas.parentNode.insertBefore(botao, hordas);
+// sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
+import('./ligacao.js').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
