@@ -30,11 +30,11 @@ export function criaCena(canvas, emPe = false) {
   // ---------- arena ----------
   const rnd = semente(77), estatico = new Obra();
   const aberto = (c, r) => (c === 0 && r === 6) || (c === COLS - 1 && r === 7), muro = (c, r) => (c === 0 || r === 0 || c === COLS - 1 || r === ROWS - 1) && !aberto(c, r);
-  const TIJOLO = ['#8a6450', '#7b5847', '#96705a', '#6e4f41', '#84604f'];
+  const TIJOLO = ['#a87a5e', '#573529']; // claro e escuro por casa, para contar colunas e linhas de relance
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (muro(c, r)) {
     const x = c - 10.5, z = r - 6.5; estatico.caixa(.98, .44, .98, mat('#4b3a33', .95), { pos: [x, .22, z] }, .02);
     for (let k = 0; k < 2; k++) for (const [bx, bz, w] of (r + c + k) % 2 ? [[-.25, -.25, .47], [.25, -.25, .47], [0, .25, .97]] : [[0, -.25, .97], [-.25, .25, .47], [.25, .25, .47]])
-      estatico.caixa(w + .03, .235, .5, mat(TIJOLO[Math.floor(rnd() * 5)], .82, 0), { pos: [x + bx, .12 + k * .25 + rnd() * .03, z + bz], rot: [0, (rnd() - .5) * .03, 0], ao: .4 }, .035);
+      estatico.caixa(w + .03, .235, .5, mat(TIJOLO[(r + c) % 2], .82, 0), { pos: [x + bx, .12 + k * .25 + rnd() * .03, z + bz], rot: [0, (rnd() - .5) * .03, 0], ao: .4 }, .035);
   }
   // torres de canto e tochas
   const tochas = [];
