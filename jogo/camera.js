@@ -2,14 +2,15 @@
 const PERTO = 2.7, raiz = document.documentElement;
 const estilo = document.createElement('style');
 estilo.textContent = `
-#b-cam{position:absolute;z-index:9;left:6px;top:178px;width:66px;height:66px;border-radius:16px;border:3px solid #4b6079;background:#22344acc;font-size:32px;padding:0;cursor:pointer}
-.deitado #b-cam{left:196px;top:6px}.deitado.recolhido #b-cam{left:42px}
-.cam #b-cam{border-color:#ffd43b;background:#1f8a3ccc}.cam .placa{display:none!important}`;
+#b-cam{position:absolute;z-index:9;left:6px;bottom:122px;width:92px;height:84px;border-radius:18px;border:4px solid #ffd43b;background:#1971c2;color:#fff;font:800 17px system-ui,sans-serif;padding:0;cursor:pointer;box-shadow:0 6px 18px #000c}
+#b-cam span{display:block;font-size:36px;line-height:1.15}
+.deitado #b-cam{left:196px;bottom:6px}.deitado.recolhido #b-cam{left:42px}
+.cam #b-cam{background:#1f8a3c}.cam .placa{display:none!important}`;
 document.head.append(estilo);
-const b = document.createElement('button'); b.id = 'b-cam'; b.textContent = '🎥'; b.title = 'câmera no bicho da frente'; document.body.append(b);
+const b = document.createElement('button'); b.id = 'b-cam'; b.innerHTML = '<span>🔍</span>zoom'; b.title = 'câmera no bicho da frente'; document.body.append(b);
 let on = false, antes = 0;
 const meio = () => { const r = LAB.C.regiao; return [r.x + r.w / 2, r.y + r.h / 2]; };
-b.onclick = () => { on = !on; raiz.classList.toggle('cam', on); if (!on) LAB.C.zoom(1, ...meio()); };
+b.onclick = () => { on = !on; raiz.classList.toggle('cam', on); b.lastChild.textContent = on ? 'sair' : 'zoom'; if (!on) LAB.C.zoom(1, ...meio()); };
 (function segue(agora) {
   requestAnimationFrame(segue); const k = 1 - Math.exp(-Math.min(.1, (agora - antes) / 1000) * 3.5); antes = agora;
   const C = LAB.C; if (!on || !C.regiao) return;

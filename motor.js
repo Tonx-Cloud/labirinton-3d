@@ -823,13 +823,14 @@ async function investe(max) {
     if (!manda({ type: 'upgrade', id: x.t.id }).ok) return; await espera(120);
   }
 }
+let pensa = 0; const PENSA_MS = 3200; // quanto o robô fica pensando antes de agir; a barrinha da tela usa este número
 async function robo() {
   let passo = 0;
   for (;;) {
     await espera(300); if (!ativa || G.humano || G.speed <= 0) continue;
     try {
       if (G.over) { await espera(5000); if (!G.humano) manda({ type: G.coracoes ? 'revive' : 'reset' }); }
-      else if (G.phase !== 'running') { await gasta(J, G.estrutura ? PLANO_ESTRUTURA : PLANO); await investe(60); await espera(2500); manda({ type: 'start_wave' }); }
+      else if (G.phase !== 'running') { pensa = PENSA_MS; await espera(PENSA_MS); pensa = 0; if (!ativa || G.humano || G.speed <= 0 || G.phase === 'running') continue; await gasta(J, G.estrutura ? PLANO_ESTRUTURA : PLANO); await investe(60); await espera(700); manda({ type: 'start_wave' }); }
       else { if (++passo % 6 === 0) { reforco(); await investe(2); } const e = state(), id = socorro({ total: e.path_steps * CS, vidas: e.lives, boosters: e.boosters, zumbis: e.zombies.filter(z => !z.voa).map(z => ({ resto: z.resto_px, chefe: z.kind === 'chefe' })) }); if (id) manda({ type: 'boost', id }); }
     } catch (e) { if (e !== PARA) throw e; }
   }
@@ -864,7 +865,7 @@ function desfaz() {
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
 const RESPONDE = {
   inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
-  ativa: v => { ativa = v; return true; }, estado: () => state(), act: a => acao(a), foto, preve: d => preve(d),
+  ativa: v => { ativa = v; return true; }, estado: () => ({ ...state(), pensa }), act: a => acao(a), foto, preve: d => preve(d),
   pode: a => { const e = canPlace(a.type, a.col, a.row); return { ok: !e, error: e }; },
 };
 onmessage = ({ data: { n, q, d } }) => { let r; try { r = RESPONDE[q](d); } catch (e) { r = { ok: false, error: String(e) }; } postMessage({ n, r }); };

@@ -7,7 +7,7 @@ import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFanta
 import { som, somEvolucao, ligarSom } from './som.js';
 import { motor, act, inicio, guarda } from './ligacao.js';
 import { materialUnico } from './kit.js';
-import { pose } from './pensador.js';
+import { POSES } from './pensador.js';
 import { criaEstatua } from './estatua.js';
 import { criaPainel } from './painel.js';
 
@@ -351,9 +351,11 @@ function olhaPerto(dt) {
 const PENSA = 900;
 let roboChave = '', roboDesde = 0, roboOn = null;
 function mostraRobo() {
-  const ms = performance.now(), k = S.towers.length + '|' + S.money + '|' + S.path_steps; if (k !== roboChave || S.phase !== 'idle' || S.over || S.humano || mae || S.speed === 0) { roboChave = k; roboDesde = ms; }
-  const on = ms - roboDesde > PENSA, q = el('robo'), r = C.regiao; if (on !== roboOn) { roboOn = on; q.classList.toggle('on', on); if (on) { const d = pose(ms, true); q.innerHTML = '<div>' + d + '</div><b>pensando</b>'; } } if (on && r) { const d = pose(ms); if (d) q.firstChild.innerHTML = d; q.style.left = r.x + r.w / 2 + 'px'; q.style.top = r.y + r.h / 2 + 'px'; }
+  const on = !!(S.pensa && !S.humano && !S.over && S.phase === 'idle' && S.speed > 0), q = el('robo'), r = C.regiao;
+  if (on !== roboOn) { roboOn = on; q.classList.toggle('on', on); if (on) q.innerHTML = '<div>' + POSES[Math.floor(Math.random() * POSES.length)] + '</div><b>pensando</b><i class="tempo"><u style="animation-duration:' + S.pensa + 'ms"></u></i>'; }
+  if (on && r) { q.style.left = r.x + r.w / 2 + 'px'; q.style.top = r.y + r.h / 2 + 'px'; }
 }
+
 // ---------- painéis ----------
 const foto = (tipo, lvl = 0, N = 128) => { const m = modeloTorre(tipo, lvl); m.cabeca.computeBoundingBox(); const alt = m.altura + m.cabeca.boundingBox.max.y; return C.retrato([[m.base, new T.Matrix4().makeRotationY(-.5)], [m.cabeca, new T.Matrix4().makeRotationY(tipo === 'mage' ? -.95 : .15).setPosition(0, m.altura, 0)]], N, { alto: alt * .4, dist: 2.7 + alt * 1.15, elev: 36 }); };
 const copia = c => { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); return n; };
