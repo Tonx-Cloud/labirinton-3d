@@ -53,7 +53,7 @@ for (const [t, cor, x, z] of [['ENTRA', '#1f8a3c', -1, -1], ['SAÍDA', '#cc2424'
 // ---------- memória entre um estado e outro ----------
 const torres = new Map(), bichos = new Map(); let tiros = [], fusoes = [], pulos = [], ultimoPoll = 0, lidoEm = 0, passo = .1, seenLog = 0, seenEv = 0, kills = 0, fria = 0, quente = 0;
 const casaXZ = (c, r) => [c - 10.5, r - 6.5];
-function novoJogo() { torres.clear(); bichos.clear(); tiros = []; fusoes = []; seenLog = seenEv = 0; sel = troca = mae = null; estilhas = []; cuspes = []; pragas = []; el('log').textContent = ''; painel.limpa(); primeiro = true; }
+function novoJogo() { torres.clear(); bichos.clear(); tiros = []; fusoes = []; seenLog = seenEv = 0; sel = troca = mae = raio = null; estilhas = []; cuspes = []; pragas = []; el('log').textContent = ''; painel.limpa(); primeiro = true; }
 
 function lendo() {
   const t = agora(), agoraMs = performance.now(); lidoEm = t; if (ultimoPoll) passo += (Math.min(.4, (agoraMs - ultimoPoll) / 1000) - passo) * .2; ultimoPoll = agoraMs;
@@ -186,7 +186,7 @@ function desenhaTorres(t, dt, turbo) {
     if (d.lvl >= 5 && chance(1.6, dt)) fx.part.uma(o.x + (Math.random() - .5) * .6, .4, o.z + (Math.random() - .5) * .6, 0, .7, 0, BORDA[d.lvl], { vida: .9, grav: 0, tam: .08 });
     const nc = painel.naCarta; if (nc && nc.id === id && !sel) { const k = Math.min(1, (performance.now() - nc.desde) / 500); fx.topo.poe(o.x, .3, o.z, .74 + (1 - k) * 1.5 + .04 * Math.sin(t * 6), '#ffffff', 1, 0, .1); fx.topo.poe(o.x, .3, o.z, .86 + (1 - k) * 1.5, COR[d.type], .9, 0, .1); }
     if (id === troca) { fx.topo.poe(o.x, .3, o.z, d.range / 40, '#ffffff', 1, 3); fx.topo.poe(o.x, .3, o.z, .74 + .05 * Math.sin(t * 7), '#51ff7a', 1, 0, .12); }
-    if (id === sel) { fx.topo.poe(o.x, .3, o.z, d.range / 40, d.type === 'support' ? '#38d9a9' : '#ffffff', .9, 3); fx.topo.poe(o.x, .3, o.z, .72 + .04 * Math.sin(t * 6), '#ffd43b', 1, 0, .09); }
+    if (id === (raio ?? sel)) { fx.topo.poe(o.x, .3, o.z, d.range / 40, d.type === 'support' ? '#38d9a9' : '#ffffff', .9, 3); fx.topo.poe(o.x, .3, o.z, .72 + .04 * Math.sin(t * 6), '#ffd43b', 1, 0, .09); }
   }
   // fusão: as absorvidas voam em espiral para a escolhida e somem no clarão
   fusoes = fusoes.filter(f => t - f.t0 < 1.5);
@@ -396,20 +396,24 @@ const usa = i => { const x = S && S.boosters[i]; if (x) joga({ type: 'boost', id
 const cv = el('c'), casaDe = e => { const r = cv.getBoundingClientRect(), [w, h] = C.dims; return C.casa((e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * h, 0); };
 const mira = async e => { const h = casaDe(e); if (!h) { hov = null; return; } if (!hov || h.c !== hov.c || h.r !== hov.r) { hov = h; const q = await motor('pode', { type: pick, col: h.c, row: h.r }); h.ok = q.ok; el('dica').textContent = q.ok ? 'pode colocar aqui' : bicho('não dá: ' + q.error); } };
 const naTela = e => { const r = cv.getBoundingClientRect(), [w, h] = C.dims; return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * h]; };
+// segurar numa torre mostra só o raio dela, até soltar, mexer o dedo ou entrar o segundo dedo
+let raio = null, espera = 0; const SEGURA = 350, largaRaio = () => { clearTimeout(espera); raio = null; };
+function segura(e) { const h = casaDe(e), d = h && S && S.towers.find(d => d.col === h.c && d.row === h.r), g = gesto; if (d) espera = setTimeout(() => { if (gesto === g && !g.andou && !g.fora) { g.segurou = true; raio = d.id; hov = null; } }, SEGURA); }
+cv.oncontextmenu = e => e.preventDefault();
 // um dedo: toque coloca ou escolhe; com a tela aproximada, arrastar move o mapa. Dois dedos aproximam e nunca colocam torre
 const dedos = new Map(); let gesto = null; const meio = () => { const [a, b] = [...dedos.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])) }; };
 cv.onpointerdown = e => {
   if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, naTela(e));
-  if (dedos.size === 1) { gesto = { x: e.clientX, y: e.clientY, andou: false, pinca: null, fora: false }; if (e.pointerType !== 'mouse') mira(e); } else if (dedos.size === 2 && gesto) { gesto.pinca = meio(); gesto.fora = true; hov = null; }
+  if (dedos.size === 1) { gesto = { x: e.clientX, y: e.clientY, andou: false, pinca: null, fora: false }; if (e.pointerType !== 'mouse') mira(e); segura(e); } else if (dedos.size === 2 && gesto) { largaRaio(); gesto.pinca = meio(); gesto.fora = true; hov = null; }
 };
 cv.onpointermove = e => {
   if (!dedos.has(e.pointerId)) { if (e.pointerType === 'mouse') mira(e); return; } const [ax, ay] = dedos.get(e.pointerId), p = naTela(e); dedos.set(e.pointerId, p); if (!gesto) return;
   if (gesto.pinca) { if (dedos.size < 2) return; const m = meio(), a = gesto.pinca; C.move(m.x - a.x, m.y - a.y); C.zoom(C.vista.z * m.d / a.d, m.x, m.y); gesto.pinca = m; aoVer(); return; }
-  if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 9) gesto.andou = true;
-  if (C.vista.z > 1 && !gesto.fora) { if (!gesto.andou) return; hov = null; C.move(p[0] - ax, p[1] - ay); aoVer(); } else if (!gesto.fora) mira(e);
+  if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 9 && !gesto.andou) { gesto.andou = true; largaRaio(); }
+  if (C.vista.z > 1 && !gesto.fora) { if (!gesto.andou) return; hov = null; C.move(p[0] - ax, p[1] - ay); aoVer(); } else if (!gesto.fora && !gesto.segurou) mira(e);
 };
-cv.onpointerup = e => { if (!dedos.delete(e.pointerId) || !gesto) return; const g = gesto; if (dedos.size) return; gesto = null; if (!g.fora && !(g.andou && C.vista.z > 1)) clica(e); if (e.pointerType !== 'mouse') hov = null; };
-cv.onpointercancel = e => { dedos.delete(e.pointerId); if (!dedos.size) gesto = null; hov = null; }; cv.onpointerleave = () => { hov = null; };
+cv.onpointerup = e => { if (!dedos.delete(e.pointerId) || !gesto) return; const g = gesto; if (dedos.size) return; gesto = null; largaRaio(); if (!g.segurou && !g.fora && !(g.andou && C.vista.z > 1)) clica(e); if (e.pointerType !== 'mouse') hov = null; };
+cv.onpointercancel = e => { largaRaio(); dedos.delete(e.pointerId); if (!dedos.size) gesto = null; hov = null; }; cv.onpointerleave = () => { hov = null; };
 cv.addEventListener('wheel', e => { e.preventDefault(); C.zoom(C.vista.z * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * .0018), ...naTela(e)); hov = null; aoVer(); }, { passive: false });
 function clica(e) {
   if (!S) return;

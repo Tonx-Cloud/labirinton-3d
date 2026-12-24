@@ -1,12 +1,23 @@
 // Sons gerados na hora pelo navegador, sem nenhum arquivo de áudio.
 import{evolucao}from'./timbres.js';
 import{guarda}from'./ligacao.js';
-let AC=null,mestre=null,ruidoBuf=null,somLigado=false,ultimo={};
+let AC=null,mestre=null,ruidoBuf=null,somLigado=false,ultimo={},abafa=1;
+const nivel=id=>document.getElementById(id).value/100;
 export function ligarSom(liga){
  if(!AC){AC=new AudioContext();mestre=AC.createGain();mestre.connect(AC.destination);ruidoBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=ruidoBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- somLigado=liga;if(liga)AC.resume();mestre.gain.value=liga?document.getElementById('vol').value/100:0;
+ somLigado=liga;if(liga)AC.resume();aplicaVolumes();
  const b=document.getElementById('b-som');b.textContent=liga?'🔊 Som':'🔇 Som';b.className=liga?'on':'';
 }
+// música de fundo: ponha o arquivo em musica/ e o nome dele aqui; vazio, o controle fica escondido
+const MUSICA='';let musica=null,ganhoMusica=null;
+function aplicaVolumes(){
+ if(!AC)return;mestre.gain.value=somLigado?nivel('vol')*abafa:0;if(!MUSICA)return;
+ // passa pelo mesmo AudioContext porque o iPhone ignora o volume de um áudio comum
+ if(!musica){musica=new Audio(new URL('../musica/'+MUSICA,import.meta.url));musica.loop=true;ganhoMusica=AC.createGain();AC.createMediaElementSource(musica).connect(ganhoMusica).connect(AC.destination)}
+ ganhoMusica.gain.value=nivel('vol-musica')*abafa;if(somLigado&&nivel('vol-musica')>0&&!document.hidden)musica.play().catch(()=>{});else musica.pause();
+}
+document.addEventListener('visibilitychange',aplicaVolumes);
+function controle(id,muda,solta=()=>{}){const q=document.getElementById(id),n=q.nextElementSibling,mostra=()=>{n.textContent=q.value+'%';q.style.setProperty('--v',q.value+'%')};q.value=guarda.le(id)??q.value;mostra();q.oninput=()=>{mostra();guarda.poe(id,q.value);muda()};q.onchange=()=>{q.blur();solta()}}
 function nota(f1,f2,dur,tipo='sine',vol=.3,quando=0){const t=AC.currentTime+quando,o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(mestre);o.start(t);o.stop(t+dur)}
 function chiado(dur,corte,vol=.3,quando=0,tipo='lowpass'){const t=AC.currentTime+quando,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=ruidoBuf;f.type=tipo;f.frequency.value=corte;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(mestre);s.start(t,Math.random()*.5);s.stop(t+dur)}
 const SONS={
@@ -45,5 +56,8 @@ export function somEvolucao(familia,grau){if(!somLigado)return;const agora=perfo
 // intervalo mínimo por som, senão em 4x vira uma barulheira só
 export function som(nome){if(!somLigado||!SONS[nome])return;const agora=performance.now(),min={arrow:110,gun:110,ice:300,cannon:220,sniper:220,push:250,mage:700,morte:90,constroi:90,evolui:250,funde:400}[nome]||150;if(agora-(ultimo[nome]||0)<min)return;ultimo[nome]=agora;SONS[nome]()}
 document.getElementById('b-som').onclick=()=>{ligarSom(!somLigado);guarda.poe('som',somLigado?'1':'0');if(somLigado){SONS.evolui()}};
-document.getElementById('vol').oninput=()=>{if(somLigado)ligarSom(true)};
+// mexer no volume com o som desligado liga o som; ao soltar, um efeito de amostra
+const acorda=()=>{if(somLigado)aplicaVolumes();else{ligarSom(true);guarda.poe('som','1')}};
+controle('vol',acorda,()=>som('evolui'));
+if(MUSICA){document.getElementById('l-musica').hidden=false;controle('vol-musica',acorda)}
 

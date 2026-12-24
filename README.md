@@ -13,7 +13,8 @@ Tower defense em 3D em que **as torres formam o labirinto**. O mapa começa vazi
 - A cada horda, vencida ou perdida, todas ganham experiência. No último estágio (selo MAX) ela vira maestria.
 - Falta experiência para evoluir? O botão vira "Treinar": cada ponto que falta custa $20.
 - O muro traz letras (A a T) e números (1 a 12), para falar de uma casa pelo nome, como C5.
-- O alcance das torres só aparece ao tocar nelas ou com um inimigo por perto.
+- Toque rápido numa torre abre as opções dela. **Segurar** mostra só o alcance, até soltar.
+- No menu ☰ há o volume dos efeitos.
 - O Atirador tem um oitavo estágio, a Lua de Plasma: o tiro deixa no chão uma bola que queima quem passa. O canhão espalha estilhaços.
 - A torre Suporte não atira: deixa as vizinhas mais rápidas, com mais alcance e rendendo mais dinheiro.
 - O **Mago** (a partir da horda 10) suga a vida do inimigo e o deixa fraco contra todas as torres. A cada 15 almas ele rouba um coração, até 2 por horda, e do 4º estágio em diante amaldiçoa: o inimigo comum da frente volta mordendo os amigos.
