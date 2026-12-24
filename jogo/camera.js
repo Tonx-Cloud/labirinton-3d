@@ -5,7 +5,8 @@ estilo.textContent = `
 #b-cam{position:absolute;z-index:9;left:6px;bottom:122px;width:92px;height:84px;border-radius:18px;border:4px solid #ffd43b;background:#1971c2;color:#fff;font:800 17px system-ui,sans-serif;padding:0;cursor:pointer;box-shadow:0 6px 18px #000c}
 #b-cam span{display:block;font-size:36px;line-height:1.15}
 .deitado #b-cam{left:196px;bottom:6px}.deitado.recolhido #b-cam{left:42px}
-.cam #b-cam{background:#1f8a3c}.cam .placa{display:none!important}`;
+.cam #b-cam{background:#1f8a3c}.cam .placa{display:none!important}
+.cam #chefe span{white-space:normal;overflow:visible}.cam:is(.pe,.vertical) #corre{bottom:214px}`;
 document.head.append(estilo);
 const b = document.createElement('button'); b.id = 'b-cam'; b.innerHTML = '<span>🔍</span>zoom'; b.title = 'câmera no bicho da frente'; document.body.append(b);
 let on = false, antes = 0;

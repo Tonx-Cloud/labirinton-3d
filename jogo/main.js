@@ -45,8 +45,19 @@ const soltos = [casca, escudo, bala, dardo, caco, brisa, ventania, geada, losang
 
 // ---------- textos que voam ----------
 function texto(t, x, y, z, cor, classe = '', dur = 1.5) { if (t.endsWith('PAREDE!') && [...el('textos').children].some(n => n.textContent === t)) return; // vários pulando juntos: um aviso basta
-  const d = document.createElement('div'); d.className = 'voa ' + classe; d.textContent = t; d.style.color = cor; d.style.setProperty('--d', dur + 's'); const [px, py] = C.projeta(x, y, z), w = largura(); el('textos').appendChild(d); const m = d.offsetWidth / 2 + 14; d.style.left = Math.max(m, Math.min(w - m, px)) + 'px'; d.style.top = Math.max(movel ? (V ? 190 : 40) : V ? 270 : fixo() ? 146 : 36, py) + 'px'; setTimeout(() => d.remove(), dur * 1000); while (el('textos').children.length > 18) el('textos').children[2].remove(); }
+  const d = document.createElement('div'); d.className = 'voa ' + classe; d.textContent = t; d.style.color = cor; d.style.setProperty('--d', dur + 's'); const [px, py] = C.projeta(x, y, z), w = largura(); el('textos').appendChild(d); const m = d.offsetWidth / 2 + 14; d.style.left = Math.max(m, Math.min(w - m, px)) + 'px'; d.style.top = Math.max(movel ? (V ? 190 : 40) : V ? 270 : fixo() ? 146 : 36, py) + 'px'; if (comZoom()) cabeNaTela(d, px, py); setTimeout(() => d.remove(), dur * 1000); while (el('textos').children.length > 18) el('textos').children[2].remove(); }
 const largura = () => !V && !movel && fixo() ? 1288 : C.dims[0];
+// com o zoom ligado o ponto do aviso pode estar fora da tela: o texto é puxado para dentro, encolhe se for largo demais e não cai em cima de outro
+const comZoom = () => raiz.classList.contains('cam') || C.vista.z > 1.01;
+function cabeNaTela(d, px, py) {
+  const r = C.regiao; if (!r) return; const anuncio = d.classList.contains('epico'); if (anuncio) d.style.animationName = 'sobe'; // a entrada do anúncio começa em 2,2x e cortaria as pontas
+  const cabe = (r.w - 24) / 1.12; if (d.offsetWidth > cabe) d.style.fontSize = parseFloat(getComputedStyle(d).fontSize) * cabe / d.offsetWidth + 'px';
+  const l = d.offsetWidth, h = d.offsetHeight, cima = r.y + h / 2 + 36, baixo = r.y + r.h * .74; // 36 = o quanto ele sobe; embaixo fica o botão do zoom
+  // o crescimento da entrada (1,12x) puxa o texto para a esquerda: por isso a folga é maior desse lado
+  const x = anuncio ? r.x + r.w / 2 + l * .06 : Math.max(r.x + l * .62 + 8, Math.min(r.x + r.w - l * .5 - 8, px)); let y = anuncio ? r.y + r.h * .28 : Math.max(cima, Math.min(baixo, py));
+  for (let i = 0; i < 8; i++) { const o = [...el('textos').children].find(o => o !== d && Math.abs(parseFloat(o.style.top) - y) < (o.offsetHeight + h) / 2 && Math.abs(parseFloat(o.style.left) - x) < (o.offsetWidth + l) / 2); if (!o) break; y = parseFloat(o.style.top) + (o.offsetHeight + h) / 2 + 2; if (y > baixo) y = cima; }
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+}
 
 // ---------- memória entre um estado e outro ----------
 const torres = new Map(), bichos = new Map(); let tiros = [], fusoes = [], pulos = [], ultimoPoll = 0, lidoEm = 0, passo = .1, seenLog = 0, seenEv = 0, kills = 0, fria = 0, quente = 0;
@@ -387,7 +398,7 @@ const cobertura = (c, r, alc) => S.path.reduce((n, [x, y]) => n + (Math.hypot(x 
 function pintaTroca() {
   const m = troca != null && S.towers.find(d => d.id === troca); if (!m) troca = null; const q = el('trocas'), k = m ? [m.id, RUMO, largura(), C.dims, C.vista.z, C.vista.x, C.vista.y, S.path.length, S.towers.map(d => d.id * 1e4 + d.col * 100 + d.row)].join() : ''; if (k === kTroca) return; kTroca = k; q.textContent = ''; q.classList.toggle('on', !!m); if (!m) return;
   const notas = S.towers.map(d => ({ d, n: cobertura(d.col, d.row, m.range) })), aqui = cobertura(m.col, m.row, m.range), corte = (notas.filter(x => x.d !== m).sort((a, b) => b.n - a.n)[4] || { n: 0 }).n;
-  for (const { d, n } of notas) { const e = document.createElement('b'), [px, py] = C.projeta(...((p => [p[0], .75, p[1]])(casaXZ(d.col, d.row)))), g = C.regiao; if (C.vista.z > 1 && g && (px < g.x || px > g.x + g.w || py < g.y || py > g.y + g.h)) continue; e.textContent = n; e.className = d === m ? 'eu' : n >= corte && n > aqui ? 'boa' : ''; e.style.left = px + 'px'; e.style.top = py + 'px'; q.append(e); }
+  for (const { d, n } of notas) { const e = document.createElement('b'), [px, py] = C.projeta(...((p => [p[0], .75, p[1]])(casaXZ(d.col, d.row)))), g = C.regiao; if (C.vista.z > 1 && g && (px < g.x || px > g.x + g.w || py < g.y || py > g.y + g.h)) continue; e.textContent = n; e.className = d === m ? 'eu' : n >= corte && n > aqui ? 'boa' : ''; e.style.left = (C.vista.z > 1 ? Math.max(18, Math.min(C.dims[0] - 18, px)) : px) + 'px'; e.style.top = py + 'px'; q.append(e); }
   const f = document.createElement('p'); f.innerHTML = `Toque em outra torre ou numa casa vazia: muda <b>${ESTAGIOS[m.type][m.lvl]}</b><small>número = casas do caminho ao alcance · dourado: melhores</small>`; q.append(f);
 }
 const usa = i => { const x = S && S.boosters[i]; if (x) joga({ type: 'boost', id: x.id }); };
@@ -471,7 +482,7 @@ let donoBarra = null;
 function poeChefe() {
   const b = el('chefe'); if (!donoBarra || !b.classList.contains('on')) return;
   const [px, py] = C.projeta(...donoBarra), r = C.regiao || { x: 0, y: 0, w: C.dims[0], h: C.dims[1] }, w = b.offsetWidth, h = b.offsetHeight;
-  b.style.left = Math.max(r.x + w / 2, Math.min(r.x + r.w - w / 2, px)) + 'px'; b.style.top = Math.max(r.y + h, py) + 'px'; // nunca sai do mapa
+  b.style.left = Math.max(r.x + w / 2, Math.min(r.x + r.w - w / 2, px)) + 'px'; b.style.top = Math.max(r.y + h, Math.min(r.y + r.h * (comZoom() ? .8 : 1), py)) + 'px'; // nunca sai do mapa
 }
 let live = guarda.le('live') !== '0'; el('b-live').onclick = () => { live = !live; guarda.poe('live', live ? '1' : '0'); arruma(); painel.refaz(); };
 addEventListener('resize', () => { if (movel && innerHeight > innerWidth !== V) vira(!V); else escala(); }); addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(); if (k === 'escape') { sel = troca = null; menu(false); el('pergunta').classList.remove('on'); painel.solta(); } else if ('1234'.includes(k)) usa(+k - 1); else if (!V && k === 'l') el('b-live').click(); else if (k === 'g') el('b-q').click(); else if (k === '0') el('b-tudo').click(); else if (k === 'm') el('b-menu').click();
