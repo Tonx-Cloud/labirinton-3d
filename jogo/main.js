@@ -370,7 +370,7 @@ function hud() {
   el('s-path').textContent = 'caminho: ' + S.path_steps + ' passos' + (S.phase === 'running' ? ' · faltam ' + (S.queue_restante + S.zombies.length) + ' micróbios' : '');
   el('b-start').disabled = S.phase === 'running' || !!S.over; el('b-auto').className = S.auto ? 'on' : '';
   el('corre').hidden = !S.acelerado; painel.pinta(pick, usa); pintaTroca(); mostraRobo();
-  const ch = S.zombies.find(z => z.kind === 'chefe'); el('chefe').classList.toggle('on', !!ch && !S.over); if (ch) { el('chefe').firstChild.textContent = `👑 ${ch.nome}  ·  ${num(ch.hp)}`; el('chefe').querySelector('i').style.width = 100 * ch.hp / ch.maxhp + '%'; }
+  const ch = S.zombies.find(z => z.kind === 'chefe'); el('chefe').classList.toggle('on', !!ch && !S.over); if (ch) { el('chefe').firstChild.textContent = `👑 ${ch.nome}  ·  ${num(ch.hp)}`; el('chefe').querySelector('i').style.width = 100 * ch.hp / ch.maxhp + '%'; poeChefe(); }
   for (const l of S.log) if (l.n > seenLog) {
     seenLog = l.n; const m = l.msg, d = document.createElement('div'); d.className = m.startsWith('BLOQUEADO') ? 'erro' : l.who; d.textContent = bicho(`[${l.t}s] ${l.who}: ${m}`); el('log').appendChild(d); if (el('log').children.length > 120) el('log').firstChild.remove(); el('log').scrollTop = 1e9; if (primeiro) continue; painel.acao(m);
     som(m.startsWith('BLOQUEADO') ? 'bloqueado' : m.startsWith('colocou') ? 'constroi' : m.startsWith('especializou') ? 'evolui' : m.startsWith('vendeu') ? 'vende' : m.startsWith('trocou') ? 'troca' : m.startsWith('chamou') ? 'horda' : m.includes(' vencida') ? 'venceu' : m.startsWith('Fim de jogo') ? 'fim' : '');
@@ -401,18 +401,19 @@ let raio = null, espera = 0; const SEGURA = 350, largaRaio = () => { clearTimeou
 function segura(e) { const h = casaDe(e), d = h && S && S.towers.find(d => d.col === h.c && d.row === h.r), g = gesto; if (d) espera = setTimeout(() => { if (gesto === g && !g.andou && !g.fora) { g.segurou = true; raio = d.id; hov = null; } }, SEGURA); }
 cv.oncontextmenu = e => e.preventDefault();
 // um dedo: toque coloca ou escolhe; com a tela aproximada, arrastar move o mapa. Dois dedos aproximam e nunca colocam torre
-const dedos = new Map(); let gesto = null; const meio = () => { const [a, b] = [...dedos.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])) }; };
+const dedos = new Map(); let gesto = null; const meio = () => { const [a, b] = [...dedos.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), g: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
+const mexido = () => Math.abs(C.vista.z - 1) > .03 || C.vista.giro !== 0;
 cv.onpointerdown = e => {
   if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, naTela(e));
   if (dedos.size === 1) { gesto = { x: e.clientX, y: e.clientY, andou: false, pinca: null, fora: false }; if (e.pointerType !== 'mouse') mira(e); segura(e); } else if (dedos.size === 2 && gesto) { largaRaio(); gesto.pinca = meio(); gesto.fora = true; hov = null; }
 };
 cv.onpointermove = e => {
   if (!dedos.has(e.pointerId)) { if (e.pointerType === 'mouse') mira(e); return; } const [ax, ay] = dedos.get(e.pointerId), p = naTela(e); dedos.set(e.pointerId, p); if (!gesto) return;
-  if (gesto.pinca) { if (dedos.size < 2) return; const m = meio(), a = gesto.pinca; C.move(m.x - a.x, m.y - a.y); C.zoom(C.vista.z * m.d / a.d, m.x, m.y); gesto.pinca = m; aoVer(); return; }
+  if (gesto.pinca) { if (dedos.size < 2) return; const m = meio(), a = gesto.pinca; C.move(m.x - a.x, m.y - a.y); C.zoom(C.vista.z * m.d / a.d, m.x, m.y); const dg = Math.atan2(Math.sin(m.g - a.g), Math.cos(m.g - a.g)); gesto.torcido = (gesto.torcido || 0) + dg; if (gesto.girando) C.gira(dg); else if (Math.abs(gesto.torcido) > .14) gesto.girando = true; gesto.pinca = m; aoVer(); return; } // só gira depois de torcer uns 8 graus: aproximar não entorta o mapa
   if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 9 && !gesto.andou) { gesto.andou = true; largaRaio(); }
-  if (C.vista.z > 1 && !gesto.fora) { if (!gesto.andou) return; hov = null; C.move(p[0] - ax, p[1] - ay); aoVer(); } else if (!gesto.fora && !gesto.segurou) mira(e);
+  if (mexido() && !gesto.fora) { if (!gesto.andou) return; hov = null; C.move(p[0] - ax, p[1] - ay); aoVer(); } else if (!gesto.fora && !gesto.segurou) mira(e);
 };
-cv.onpointerup = e => { if (!dedos.delete(e.pointerId) || !gesto) return; const g = gesto; if (dedos.size) return; gesto = null; largaRaio(); if (!g.segurou && !g.fora && !(g.andou && C.vista.z > 1)) clica(e); if (e.pointerType !== 'mouse') hov = null; };
+cv.onpointerup = e => { if (!dedos.delete(e.pointerId) || !gesto) return; const g = gesto; if (dedos.size) return; gesto = null; largaRaio(); if (g.pinca) { C.assenta(); aoVer(); } if (!g.segurou && !g.fora && !(g.andou && mexido())) clica(e); if (e.pointerType !== 'mouse') hov = null; };
 cv.onpointercancel = e => { largaRaio(); dedos.delete(e.pointerId); if (!dedos.size) gesto = null; hov = null; }; cv.onpointerleave = () => { hov = null; };
 cv.addEventListener('wheel', e => { e.preventDefault(); C.zoom(C.vista.z * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * .0018), ...naTela(e)); hov = null; aoVer(); }, { passive: false });
 function clica(e) {
@@ -435,9 +436,9 @@ function pergunta(titulo, frase, opcoes) {
   const q = el('pergunta'), cx = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'); cx.className = 'cx'; h.textContent = titulo; p.textContent = frase; cx.append(h, p);
   for (const [nome, classe, f] of [...opcoes, ['Cancelar', '', null]]) { const b = document.createElement('button'); b.textContent = nome; b.className = classe; b.onclick = () => { q.classList.remove('on'); if (f) f(); }; cx.append(b); } q.replaceChildren(cx); q.classList.add('on');
 }
-const recomeca = async () => { await act({ type: 'reset' }); C.zoom(1); aoVer(); menu(false); };
+const recomeca = async () => { await act({ type: 'reset' }); C.reinicia(); aoVer(); menu(false); };
 const salva = async () => { const r = await joga({ type: 'guardar' }); if (r.ok) aviso('Partida salva na horda ' + r.horda, true); return r.ok; };
-const volta = async () => { const r = await joga({ type: 'voltar' }); if (r.ok) { C.zoom(1); aoVer(); menu(false); aviso('Voltou para a horda ' + r.horda, true); } };
+const volta = async () => { const r = await joga({ type: 'voltar' }); if (r.ok) { C.reinicia(); aoVer(); menu(false); aviso('Voltou para a horda ' + r.horda, true); } };
 el('b-guarda').onclick = () => { if (S.salvo && S.salvo.horda > S.wave) pergunta('Trocar a partida salva?', `A salva está na horda ${S.salvo.horda} e a de agora está na horda ${S.wave}. Só cabe uma.`, [['Salvar a de agora', 'perigo', salva]]); else salva(); };
 el('b-volta').onclick = () => pergunta('Voltar para a partida salva?', `Horda ${S.salvo.horda}, ${S.salvo.torres} torres. A partida de agora (horda ${S.wave}) será perdida.`, [['Voltar para a salva', 'ok', volta]]);
 function novo() {
@@ -448,7 +449,7 @@ function novo() {
 el('b-novo').onclick = novo;
 el('b-mao').onclick = () => { menu(false); sel = troca = null; painel.solta(); act({ type: 'mao', on: !S.humano }); };
 // vira sem recarregar: a partida continua de onde está
-function vira(v) { V = v; RUMO = V ? PI / 2 : 0; sel = troca = null; hov = null; C.vira(V); C.zoom(1); arruma(); painel.refaz(); }
+function vira(v) { V = v; RUMO = V ? PI / 2 : 0; sel = troca = null; hov = null; C.vira(V); C.reinicia(); arruma(); painel.refaz(); }
 function arruma() { const c = raiz.classList; c.toggle('movel', movel); c.toggle('pe', movel && V); c.toggle('deitado', movel && !V); c.toggle('vertical', !movel && V); c.toggle('live', !movel && !V && live); el('b-virar').textContent = V ? '🖥 Deitar a tela' : '📱 Tela em pé'; el('b-live').className = live ? 'on' : ''; escala(); scrollTo(0, 0); }
 // no celular quem manda é a posição do aparelho: o botão pede tela cheia e gira, onde o navegador deixa (Android)
 el('b-virar').onclick = async () => { menu(false); if (!movel) return vira(!V); const alvo = V ? 'landscape' : 'portrait'; try { if (!document.fullscreenElement) await raiz.requestFullscreen(); await screen.orientation.lock(alvo); } catch (e) { aviso('Vire o celular: a tela acompanha'); } };
@@ -460,11 +461,24 @@ function escala() {
 }
 // tudo que está preso a um ponto do mapa acompanha a lente
 function aoVer() {
-  const z1 = C.vista.z; fx.part.u.uEsc.value = z1 * C.renderer.domElement.height / (2 * Math.tan(8.5 * PI / 180)); el('b-tudo').classList.toggle('on', z1 > 1);
-  for (const [d, x, z] of placas) { const [px, py] = C.projeta(x * (V ? 10.5 : 10.35), .75, z * (V ? 1.75 : 1.62)); d.style.left = (z1 > 1 ? px : Math.max(44, px)) + 'px'; d.style.top = py + 'px'; const r = C.regiao; d.style.display = z1 > 1 && r && (px < r.x + 20 || px > r.x + r.w - 20 || py < r.y || py > r.y + r.h) ? 'none' : ''; } // não passa por cima dos painéis
+  const z1 = C.vista.z; poeChefe(); fx.part.u.uEsc.value = z1 * C.renderer.domElement.height / (2 * Math.tan(8.5 * PI / 180)); el('b-tudo').classList.toggle('on', mexido());
+  for (const [d, x, z] of placas) { const [px, py] = C.projeta(x * (V ? 10.5 : 10.35), .75, z * (V ? 1.75 : 1.62)); d.style.left = (z1 > 1 ? px : Math.max(44, px)) + 'px'; d.style.top = py + 'px'; const r = C.regiao; d.style.display = mexido() && r && (px < r.x + 20 || px > r.x + r.w - 20 || py < r.y || py > r.y + r.h) ? 'none' : ''; } // não passa por cima dos painéis
   if (S) pintaTroca();
 }
-el('b-tudo').onclick = () => { C.zoom(1); aoVer(); };
+el('b-tudo').onclick = () => { el('chefe').desvio = null; C.reinicia(); aoVer(); };
+// barra do chefe no celular: fica em cima do mapa e acompanha; dá para arrastar com o dedo
+function poeChefe() {
+  const b = el('chefe'), r = C.regiao; if (!movel || !r) { b.style.left = b.style.top = ''; return; }
+  if (!b.classList.contains('on')) return;
+  const q = [[-11, -7], [11, -7], [-11, 7], [11, 7]].map(([x, z]) => C.projeta(x, .55, z)), xs = q.map(p => p[0]), topo = Math.min(...q.map(p => p[1])), w = b.offsetWidth, h = b.offsetHeight, [dx, dy] = b.desvio || [0, 0];
+  const acima = topo - h - 4 >= r.y; // sem folga acima do mapa, vai para o canto para não tampar o portão
+  const x = acima ? (Math.min(...xs) + Math.max(...xs)) / 2 : r.x + w / 2 + 6, y = acima ? topo - h - 4 : r.y + 4;
+  b.style.left = Math.max(r.x + w / 2, Math.min(r.x + r.w - w / 2, x + dx)) + 'px'; b.style.top = Math.max(r.y, Math.min(r.y + r.h - h, y + dy)) + 'px';
+}
+{ const b = el('chefe'); let de = null;
+  b.onpointerdown = e => { de = [e.clientX, e.clientY]; try { b.setPointerCapture(e.pointerId); } catch (x) {} };
+  b.onpointermove = e => { if (!de) return; const k = C.dims[0] / cv.getBoundingClientRect().width, [dx, dy] = b.desvio || [0, 0]; b.desvio = [dx + (e.clientX - de[0]) * k, dy + (e.clientY - de[1]) * k]; de = [e.clientX, e.clientY]; poeChefe(); };
+  b.onpointerup = b.onpointercancel = () => { de = null; }; }
 let live = guarda.le('live') !== '0'; el('b-live').onclick = () => { live = !live; guarda.poe('live', live ? '1' : '0'); arruma(); painel.refaz(); };
 addEventListener('resize', () => { if (movel && innerHeight > innerWidth !== V) vira(!V); else escala(); }); addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(); if (k === 'escape') { sel = troca = null; menu(false); el('pergunta').classList.remove('on'); painel.solta(); } else if ('1234'.includes(k)) usa(+k - 1); else if (!V && k === 'l') el('b-live').click(); else if (k === 'g') el('b-q').click(); else if (k === '0') el('b-tudo').click(); else if (k === 'm') el('b-menu').click();
   // atalhos de quem joga: Q W E R T Y A escolhem a torre, U evolui, F funde, V vende, espaço chama a horda

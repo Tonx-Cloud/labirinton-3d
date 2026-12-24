@@ -51,13 +51,13 @@ export function criaCena(canvas, emPe = false) {
   const mE = new T.InstancedMesh(estatico.fim().setAttribute('inst', vazio), unico, 1); mE.setMatrixAt(0, new T.Matrix4()); mE.castShadow = mE.receiveShadow = true; mE.frustumCulled = false; cena.add(mE);
 
   // ---------- coordenadas gravadas no alto do muro: colunas A a T, linhas 1 a 12 ----------
-  const letras = document.createElement('canvas'); letras.width = 768; letras.height = 384; { const g = letras.getContext('2d'); g.font = '900 62px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 11; g.strokeStyle = '#2b1a12'; g.fillStyle = '#ffe2ad'; for (let i = 0; i < 32; i++) { const s = i < 20 ? String.fromCharCode(65 + i) : i - 19 + '', x = i % 8 * 96 + 48, y = (i >> 3) * 96 + 51; g.strokeText(s, x, y); g.fillText(s, x, y); } }
+  const letras = document.createElement('canvas'); letras.width = 768; letras.height = 384; { const g = letras.getContext('2d'); g.font = '800 68px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 32; i++) { const s = i < 20 ? String.fromCharCode(65 + i) : i - 19 + '', x = i % 8 * 96 + 48, y = (i >> 3) * 96 + 47; g.fillStyle = '#00000055'; g.fillText(s, x + 2, y + 11); g.fillStyle = '#3a2117'; for (let k = 7; k > 0; k--) g.fillText(s, x, y + k); g.fillStyle = '#f7e2bc'; g.fillText(s, x, y); } } // letra em relevo: sombra, lateral escura e face clara
   const txLetras = new T.CanvasTexture(letras); txLetras.colorSpace = T.SRGBColorSpace; txLetras.anisotropy = 4;
   const placas = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ map: txLetras, transparent: true, depthWrite: false, opacity: .78 })); placas.renderOrder = 1; placas.frustumCulled = false; cena.add(placas);
   const gravaCoordenadas = () => { // sempre de pé para quem olha, nas duas posições da tela
-    const lado = emPe ? .43 : .33; placas.material.opacity = emPe ? 1 : .78; const p = [], u = [], idx = [], poe = (i, x, z) => { const n = p.length / 3; for (const [d, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [dx, dz] = emPe ? [b, -d] : [d, b]; p.push(x + dx * lado, .56, z + dz * lado); u.push((i % 8 + (d + 1) / 2) / 8, 1 - ((i >> 3) + (b + 1) / 2) / 4); } idx.push(n, n + 2, n + 1, n, n + 3, n + 2); };
-    for (let c = 1; c < COLS - 1; c++) for (const s of [-1, 1]) poe(c - 1, c - 10.5 - (emPe && c === 20 ? .24 : 0), s * 6.72);
-    for (let r = 1; r < ROWS - 1; r++) { if (!aberto(0, r)) poe(19 + r, -10.72, r - 6.5 - (!emPe && r === 12 ? .24 : 0)); if (!aberto(COLS - 1, r)) poe(19 + r, 10.72, r - 6.5 - (!emPe && r === 12 ? .24 : 0)); }
+    const lado = emPe ? .43 : .33; placas.material.opacity = 1; const p = [], u = [], idx = [], poe = (i, x, z) => { const n = p.length / 3; for (const [d, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [dx, dz] = emPe ? [b, -d] : [d, b]; p.push(x + dx * lado, .56, z + dz * lado); u.push((i % 8 + (d + 1) / 2) / 8, 1 - ((i >> 3) + (b + 1) / 2) / 4); } idx.push(n, n + 2, n + 1, n, n + 3, n + 2); };
+    for (let c = 1; c < COLS - 1; c++) for (const s of [-1, 1]) poe(c - 1, c - 10.5, s * 6.5);
+    for (let r = 1; r < ROWS - 1; r++) { if (!aberto(0, r)) poe(19 + r, -10.5, r - 6.5); if (!aberto(COLS - 1, r)) poe(19 + r, 10.5, r - 6.5); }
     const g = placas.geometry; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(idx);
   }; gravaCoordenadas();
 
@@ -146,16 +146,22 @@ export function criaCena(canvas, emPe = false) {
       let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9; for (const c of cantos) { v3.copy(c).project(cam); const x = (v3.x + 1) / 2 * L, y = (1 - v3.y) / 2 * A; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       if (x1 - x0 > r.w || y1 - y0 > r.h) lo = d; else hi = d; cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
     }
-    ox = cx - (r.x + r.w / 2); oy = cy - (r.y + r.h / 2); aplica(); camBase.copy(cam.position); cam.updateMatrixWorld();
+    ox = cx - (r.x + r.w / 2); oy = cy - (r.y + r.h / 2); aplica(); camReta.copy(cam.position); poeGiro();
   }
   // lente: aproxima a imagem já enquadrada. x, y = canto do recorte, sempre dentro do tabuleiro
-  const vista = { z: 1, x: 0, y: 0 }; let ox = 0, oy = 0;
+  const vista = { z: 1, x: 0, y: 0, giro: 0 }, camReta = new T.Vector3(), EIXO = new T.Vector3(0, 1, 0); let ox = 0, oy = 0;
+  // gira a câmera em volta do tabuleiro; toque e placas continuam certos porque saem da mesma câmera
+  function poeGiro() { camBase.copy(camReta).applyAxisAngle(EIXO, vista.giro); cam.position.copy(camBase); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); }
+  const gira = d => { vista.giro += d; poeGiro(); };
+  // ao soltar os dedos, encaixa no zoom normal e no ângulo reto que estiver pertinho
+  function assenta() { if (Math.abs(vista.z - 1) < .06) { vista.z = 1; vista.x = vista.y = 0; aplica(); } const q = Math.round(vista.giro / (PI / 2)) * PI / 2; if (Math.abs(vista.giro - q) < .12) { vista.giro = q % (2 * PI); poeGiro(); } }
+  const reinicia = () => { vista.z = 1; vista.x = vista.y = vista.giro = 0; aplica(); poeGiro(); };
   function aplica() {
-    const r = regiao, q = 1 / vista.z, lim = (v, a, t) => Math.max(a - a * q, Math.min(a + t - (a + t) * q, v));
+    const r = regiao, q = 1 / vista.z, lim = (v, a, t) => { const p = a - a * q, s = a + t - (a + t) * q; return Math.max(Math.min(p, s), Math.min(Math.max(p, s), v)); }; // afastado (q > 1) os limites se invertem
     vista.x = lim(vista.x, r.x, r.w); vista.y = lim(vista.y, r.y, r.h); cam.setViewOffset(L, A, ox + vista.x, oy + vista.y, L * q, A * q);
   }
   // o ponto (x, y) da página continua embaixo do dedo
-  function zoom(z, x = 0, y = 0) { z = Math.max(1, Math.min(4.5, z)); if (z < 1.03) z = 1; const d = 1 / vista.z - 1 / z; vista.x += x * d; vista.y += y * d; vista.z = z; aplica(); }
+  function zoom(z, x = 0, y = 0) { z = Math.max(.55, Math.min(4.5, z)); const d = 1 / vista.z - 1 / z; vista.x += x * d; vista.y += y * d; vista.z = z; aplica(); }
   const move = (dx, dy) => { vista.x -= dx / vista.z; vista.y -= dy / vista.z; aplica(); };
   let tremor = 0, quadro = 0, quadroF = 0;
   const treme = f => { tremor = Math.max(tremor, f); };
@@ -195,5 +201,5 @@ export function criaCena(canvas, emPe = false) {
     g.putImageData(im, 0, 0); return cv;
   }
   const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); gravaCoordenadas(); renderer.shadowMap.needsUpdate = true; };
-  return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, vista, zoom, move, qualidade, render, projeta, casa, treme, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; } };
+  return { vira, renderer, cena, cam, unico, caminho, anda, tamanho, enquadra, vista, zoom, move, gira, assenta, reinicia, qualidade, render, projeta, casa, treme, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; } };
 }
