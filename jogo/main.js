@@ -508,9 +508,10 @@ el('b-opina').onclick = () => {
   const aparelho = !matchMedia('(pointer:coarse)').matches ? 'Computador' : Math.min(screen.width, screen.height) >= 600 ? 'Tablet' : 'Celular';
   window.open(`https://docs.google.com/forms/d/e/1FAIpQLSdKNfwdMYj0LBuV5LBgd9zvtDnSnzHerQeLT1bDBYmtJexEVw/viewform?usp=pp_url&entry.1218592180=${aparelho}&entry.1868432197=${S?.wave ?? ''}`, '_blank', 'noopener');
 };
-// com a horda rodando não há como desfazer, e fundir abre espaços no labirinto: aí pergunta antes
-const tudo = () => joga({ type: 'tudo' }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(`Fundiu ${r.fundidas} e evoluiu ${r.evoluidas}. Caminho: ${r.antes} → ${r.depois} passos.${r.guardado ? ` Guardei $${num(r.guardado)} para refazer.` : ''}`, true); } });
-el('b-evo').onclick = () => S && S.phase === 'running' ? pergunta('Fundir e evoluir tudo?', 'Com a horda rodando não dá para desfazer. Fundir abre espaços no labirinto.', [['⬆ Fundir e evoluir', 'ok', tudo]]) : tudo();
+// evoluir não muda o desenho do mapa; fundir abre espaços, e com a horda rodando não há como desfazer: aí pergunta antes
+const todas = type => joga({ type }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(type === 'tudo' ? `Evoluiu ${r.evoluidas} por $${num(r.gasto)}.` : `Fundiu ${r.fundidas}. Caminho: ${r.antes} → ${r.depois} passos.${S.phase === 'running' ? '' : ' Não era isso? Toque em ↩.'}`, true); } });
+el('b-evo').onclick = () => todas('tudo');
+el('b-fundir').onclick = () => S && S.phase === 'running' ? pergunta('Fundir tudo?', 'Com a horda rodando não dá para desfazer. Fundir abre espaços no labirinto.', [['⧉ Fundir', 'ok', () => todas('fundirTodas')]]) : todas('fundirTodas');
 el('b-desf').onclick = () => joga({ type: 'desfazer' }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso('desfeito'); } });
 el('b-mao').onclick = () => { menu(false); sel = troca = null; painel.solta(); act({ type: 'mao', on: !S.humano }); };
 // vira sem recarregar: a partida continua de onde está
