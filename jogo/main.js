@@ -465,7 +465,7 @@ function escala() {
 // tudo que está preso a um ponto do mapa acompanha a lente
 function aoVer() {
   const z1 = C.vista.z; poeChefe(); fx.part.u.uEsc.value = z1 * C.renderer.domElement.height / (2 * Math.tan(8.5 * PI / 180)); el('b-tudo').classList.toggle('on', mexido());
-  for (const [d, x, z] of placas) { const [px, py] = C.projeta(x * (V ? 10.5 : 10.35), .75, z * (V ? 1.75 : 1.62)); d.style.left = (z1 > 1 ? px : Math.max(44, px)) + 'px'; d.style.top = py + 'px'; const r = C.regiao; d.style.display = mexido() && r && (px < r.x + 20 || px > r.x + r.w - 20 || py < r.y || py > r.y + r.h) ? 'none' : ''; } // não passa por cima dos painéis
+  for (const [d, x, z] of placas) { const [px, py] = C.projeta(x * (V ? 10.5 : 10.35), .75, z * (V ? 2.3 : 2.2)); d.style.left = (z1 > 1 ? px : Math.max(44, px)) + 'px'; d.style.top = py + 'px'; const r = C.regiao; d.style.display = mexido() && r && (px < r.x + 20 || px > r.x + r.w - 20 || py < r.y || py > r.y + r.h) ? 'none' : ''; } // não passa por cima dos painéis
   if (S) pintaTroca();
 }
 el('b-tudo').onclick = () => { C.reinicia(); aoVer(); };
