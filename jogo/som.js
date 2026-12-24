@@ -61,3 +61,5 @@ const acorda=()=>{if(somLigado)aplicaVolumes();else{ligarSom(true);guarda.poe('s
 controle('vol',acorda,()=>som('evolui'));
 if(MUSICAS.length){document.getElementById('l-musica').hidden=false;controle('vol-musica',acorda)}
 
+
+addEventListener('pointerdown',()=>{if(somLigado&&AC&&(AC.state!=='running'||(musica&&musica.paused))){AC.resume();aplicaVolumes()}},true);
