@@ -503,6 +503,11 @@ function novo() {
   pergunta('Começar um jogo novo?', `A partida de agora (horda ${S.wave}, ${S.towers.length} torres) será apagada.` + (S.salvo ? ` Já existe uma partida salva na horda ${S.salvo.horda}: salvar por cima troca as duas.` : ''), [['💾 Salvar esta e começar', 'ok', async () => { if (await salva()) recomeca(); }], ['Apagar e começar do zero', 'perigo', recomeca]]);
 }
 el('b-novo').onclick = novo;
+// o link já leva o aparelho e a horda preenchidos; a pessoa só conta o que achou
+el('b-opina').onclick = () => {
+  const aparelho = !matchMedia('(pointer:coarse)').matches ? 'Computador' : Math.min(screen.width, screen.height) >= 600 ? 'Tablet' : 'Celular';
+  window.open(`https://docs.google.com/forms/d/e/1FAIpQLSdKNfwdMYj0LBuV5LBgd9zvtDnSnzHerQeLT1bDBYmtJexEVw/viewform?usp=pp_url&entry.1218592180=${aparelho}&entry.1868432197=${S?.wave ?? ''}`, '_blank', 'noopener');
+};
 // com a horda rodando não há como desfazer, e fundir abre espaços no labirinto: aí pergunta antes
 const tudo = () => joga({ type: 'tudo' }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(`Fundiu ${r.fundidas} e evoluiu ${r.evoluidas}. Caminho: ${r.antes} → ${r.depois} passos.${r.guardado ? ` Guardei $${num(r.guardado)} para refazer.` : ''}`, true); } });
 el('b-evo').onclick = () => S && S.phase === 'running' ? pergunta('Fundir e evoluir tudo?', 'Com a horda rodando não dá para desfazer. Fundir abre espaços no labirinto.', [['⬆ Fundir e evoluir', 'ok', tudo]]) : tudo();
