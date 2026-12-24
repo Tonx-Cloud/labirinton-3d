@@ -367,7 +367,7 @@ const VELS = [1, 2, 4, 10]; let faseAnt = '';
 function hud() {
   if (caixinha() && S.phase === 'running' && faseAnt === 'idle') sel = null; faseAnt = S.phase;
   raiz.classList.toggle('jogando', !!S.humano); el('b-mao').className = S.humano ? '' : 'on'; el('quem').textContent = S.humano ? 'você joga' : S.estrutura ? 'Claude jogando · seu labirinto' : 'Claude jogando';
-  const iv = Math.max(0, VELS.indexOf(S.speed)); el('vel-ico').textContent = S.speed === 0 ? '⏸' : '▶'.repeat(iv + 1); el('vel-txt').textContent = S.speed === 0 ? 'pausado' : 'speed ' + S.speed + 'x'; el('b-vel').className = S.speed > 1 ? 'on' : '';
+  el('vel-ico').textContent = S.speed === 0 ? '⏸' : '▶▶'; el('vel-txt').textContent = S.speed === 0 ? 'pausado' : S.speed + 'x'; el('b-vel').className = S.speed > 1 ? 'on' : '';
   el('s-money').textContent = '$' + num(S.money); poe('s-lives', `<i>♥<sup>${S.lives}</sup></i>`); poe('s-cor', `<i class="${S.coracoes ? '' : 'gasto'}">✚<sup>${S.coracoes}</sup></i>`); poe('s-passos', `👣 ${S.path_steps}<small>passos</small>`); el('s-wave').textContent = 'Horda ' + S.wave; el('s-rec').textContent = '🏆 ' + S.recorde;
   el('s-path').textContent = 'caminho: ' + S.path_steps + ' passos' + (S.phase === 'running' ? ' · faltam ' + (S.queue_restante + S.zombies.length) + ' micróbios' : '');
   el('b-start').disabled = S.phase === 'running' || !!S.over; el('b-auto').className = S.auto ? 'on' : '';
