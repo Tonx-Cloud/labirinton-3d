@@ -835,6 +835,13 @@ async function robo() {
   }
 }
 
+// joga a horda inteira numa cópia da partida, sem comprar nada nem usar booster
+function preve(partida) {
+  reset(); carregar(partida); G.humano = true; G.auto = false;
+  const vidas = G.lives, n = G.wave; if (G.phase === 'idle') { const r = act({ who: 'voce', type: 'start_wave' }); if (!r.ok) return r; }
+  for (let i = 0; i < 60000 && G.wave === n && !G.over; i++) tick();
+  return { venceu: !G.over && G.wave > n, perdeu: vidas - Math.max(0, G.lives), vidas };
+}
 // ---------- desfazer: os 10 últimos movimentos de quem joga, até a próxima horda ----------
 const passos = [], MUDA = ['place', 'sell', 'merge', 'upgrade', 'spec', 'mae', 'troca'];
 function acao(a) {
@@ -857,7 +864,7 @@ function desfaz() {
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
 const RESPONDE = {
   inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
-  ativa: v => { ativa = v; return true; }, estado: () => state(), act: a => acao(a), foto,
+  ativa: v => { ativa = v; return true; }, estado: () => state(), act: a => acao(a), foto, preve: d => preve(d),
   pode: a => { const e = canPlace(a.type, a.col, a.row); return { ok: !e, error: e }; },
 };
 onmessage = ({ data: { n, q, d } }) => { let r; try { r = RESPONDE[q](d); } catch (e) { r = { ok: false, error: String(e) }; } postMessage({ n, r }); };
