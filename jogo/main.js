@@ -504,7 +504,7 @@ function novo() {
 }
 el('b-novo').onclick = novo;
 // com a horda rodando não há como desfazer, e fundir abre espaços no labirinto: aí pergunta antes
-const tudo = () => joga({ type: 'tudo' }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(`Fundiu ${r.fundidas} e evoluiu ${r.evoluidas}. Caminho: ${r.antes} → ${r.depois} passos.`, true); } });
+const tudo = () => joga({ type: 'tudo' }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(`Fundiu ${r.fundidas} e evoluiu ${r.evoluidas}. Caminho: ${r.antes} → ${r.depois} passos.${r.guardado ? ` Guardei $${num(r.guardado)} para refazer.` : ''}`, true); } });
 el('b-evo').onclick = () => S && S.phase === 'running' ? pergunta('Fundir e evoluir tudo?', 'Com a horda rodando não dá para desfazer. Fundir abre espaços no labirinto.', [['⬆ Fundir e evoluir', 'ok', tudo]]) : tudo();
 el('b-desf').onclick = () => joga({ type: 'desfazer' }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso('desfeito'); } });
 el('b-mao').onclick = () => { menu(false); sel = troca = null; painel.solta(); act({ type: 'mao', on: !S.humano }); };

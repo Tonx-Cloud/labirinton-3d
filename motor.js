@@ -186,6 +186,8 @@ function fundeEEvolui(who) {
   const forca = t => t.rate ? t.dmg / t.rate * (t.alvos || 1) : 0, ordem = () => [...G.towers].sort((a, b) => forca(b) - forca(a) || b.dano - a.dano);
   const antes = pathCells().length - 1; let fundidas = 0, evoluidas = 0, gasto = 0;
   for (const t of ordem()) if (G.towers.includes(t)) fundidas += funde(t);
+  // cada torre fundida deixa uma casa vazia: o preço da mais barata para cada uma fica guardado, para refazer o caminho
+  const guardado = Math.min(G.money, fundidas * Math.min(...Object.values(TOWERS).map(d => d.cost))); G.money -= guardado;
   for (const t of ordem()) {
     let subiu = 0;
     for (let u; (u = TOWERS[t.type].up[t.lvl]) && t.xp >= u.xp && G.money >= u.cost;) { G.money -= u.cost; G.porTipo[t.type].gasto += u.cost; t.lvl++; t.spent += u.cost; gasto += u.cost; subiu++; calcula(t); missoesDeEstagio(t); }
@@ -193,10 +195,11 @@ function fundeEEvolui(who) {
     while (t.cam) { const r = mudaCaminho(t, null, who); if (!r.ok) break; gasto += r.custo; subiu++; }
     if (subiu) evoluidas++;
   }
+  G.money += guardado;
   if (!fundidas && !evoluidas) return { ok: false, error: 'nada para fundir nem evoluir agora (falta XP, dinheiro ou vizinha igual)' };
   const depois = pathCells().length - 1;
   say(who, `fundiu ${fundidas} e evoluiu ${evoluidas} torres por $${gasto} · caminho: ${antes} -> ${depois} passos`);
-  return { ok: true, fundidas, evoluidas, gasto, antes, depois, money: G.money };
+  return { ok: true, fundidas, evoluidas, gasto, guardado, antes, depois, money: G.money };
 }
 function reset() {
   const recorde = G ? G.recorde : 0, recordeAntigo = G ? G.recordeAntigo : 0;
