@@ -495,8 +495,9 @@ inicio.then(({ horda, torres }) => {
   const nova = !torres && horda === 1, b = el('comeca'), abre = () => { el('abertura').remove(); jogando = true; motor('ativa', true); ligarSom(true); guarda.poe('som', '1'); };
   b.textContent = nova ? '▶ Jogar' : '▶ Continuar na horda ' + horda; b.disabled = false; b.onclick = abre; if (!nova) { el('zera').hidden = false; el('zera').onclick = () => pergunta('Começar um jogo novo?', `A partida da horda ${horda}, com ${torres} torres, será apagada. Para guardar, continue o jogo e use o menu ☰.`, [['Apagar e começar do zero', 'perigo', async () => { await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
 });
-window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
+window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
 import('./previsao.js'); // botão de detalhes da horda
 
 import('./recolher.js'); // celular deitado: recolher os painéis
+import('./camera.js'); // câmera no bicho da frente
