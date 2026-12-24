@@ -94,6 +94,7 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
 
   // ---------- placar das hordas: a atual com o poder de cada bicho, as duas seguintes resumidas ----------
   function hordas() {
+    if (window.CARD && window.CARD(pega())) { kHordas = ''; return; }
     const S = pega(), lista = [S.proxima, ...(S.seguintes || [])], k = JSON.stringify([lista.map(p => [p.horda, p.vida_cada, p.vida_chefe]), S.phase]); if (k === kHordas) return; kHordas = k; const q = el('hordas'); q.textContent = '';
     lista.forEach((p, i) => {
       const h = no('div', '', 'hz ' + (i ? 'dep' : 'ja')), vem = p.bichos.filter(b => b.qtd).reverse(), ic = no('span', '', 'ic'); h.style.setProperty('--l', LOTES[p.lote - 1][2]); h.title = p.lote_nome + '\n' + vem.map(b => b.nome + ': ' + b.poder).join('\n');

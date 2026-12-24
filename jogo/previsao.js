@@ -20,6 +20,8 @@ async function abre() {
   const q = el('div', `<button aria-label="fechar">✕</button><h2>${p.chefao ? '👑 ' : ''}Horda ${p.horda}: ${p.lote_nome}</h2>
     <h3>Bichos</h3><ul>${p.bichos.filter(b => b.qtd).map(b => `<li><b>${b.qtd}× ${b.nome}</b>: ${b.poder}</li>`).join('')}</ul>
     <h3>Vida somada dos bichos</h3><div><b>${curto(p.vida_total)}</b> · ${p.micro} bichos, ${curto(p.vida_cada)} cada${p.vida_chefe ? ` · chefão ${curto(p.vida_chefe)}` : ''}</div>
+    ${p.antidotos.length ? `<h3>Antídoto</h3><div>${p.antidotos.map(id => ANTIDOTOS[id].nome).join(', ')}</div>` : ''}
+    <h3>Tática deles</h3><div>${p.tatica}</div>${p.sub ? '<div>⭐ Tem subchefe: quem o derruba dá XP às torres vizinhas.</div>' : ''}${p.voador ? '<div>🕊 Tem voador: derrube antes da saída e ganhe um booster.</div>' : ''}
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;

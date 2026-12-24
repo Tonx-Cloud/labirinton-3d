@@ -1,0 +1,90 @@
+// Card da horda no celular em pé. Parado: o caminho até o chefe (as cinco hordas do lote).
+// Com a horda andando: uma linha do tempo, da entrada à saída, com cada bicho no ponto em que está. Toque: detalhes.
+const raiz = document.documentElement, el = id => document.getElementById(id);
+const cria = (classe, html = '', tag = 'div') => { const n = document.createElement(tag); n.className = classe; n.innerHTML = html; return n; };
+const estilo = document.createElement('style');
+estilo.textContent = `
+.cardh.pe #hordas{left:3px;right:3px!important;top:114px;height:56px;cursor:pointer}
+.cardh .faixa{height:56px;display:flex;align-items:center;gap:8px;padding:0 58px 0 8px;background:var(--vidro);border:1px solid var(--linha);border-top-color:#66809e;border-radius:12px;font:800 26px 'Segoe UI',system-ui,sans-serif;color:#f4f8fc;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cardh .faixa canvas{flex:none}.cardh .faixa b{font-weight:800}
+.cardh.pe #b-info{right:8px;top:119px;width:46px;height:46px;border-radius:50%;background:#2b3c51;border:1px solid #50667f;color:#f4f8fc;font-size:28px}
+.cardh .trilho{position:relative;flex:1;display:flex;align-items:center;justify-content:space-between}.cardh .trilho::before{content:'';position:absolute;left:10px;right:10px;top:50%;height:4px;margin-top:-2px;background:#50667f;border-radius:2px}
+.cardh .no{position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:#05080d;border:2px solid #50667f;font-size:20px}
+.cardh .no.foi{width:32px;height:32px;font-size:17px;color:#9fb0c3}.cardh .no.agora{width:auto;height:46px;padding:0 16px 0 4px;gap:4px;border:3px solid #f4f8fc;font-size:26px}
+.cardh .no canvas{width:58px;height:58px;margin:-8px -4px -6px}.cardh .no.agora canvas+canvas{margin-left:-14px}
+.cardh .no.rei{border-color:var(--ouro)}.cardh .no.rei:not(.agora){width:50px;height:50px;border-width:3px}.cardh .no.rei:not(.agora) canvas{width:54px;height:54px}
+.cardh .porta{flex:none;min-width:18px;height:40px;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:14px 14px 4px 4px;font-size:19px;color:#fff;background:#cc2424}.cardh .porta.entra{background:#2f9e44}.cardh canvas.linha{flex:1;min-width:0;height:54px}
+#cardh-mais{position:absolute;z-index:20;left:6px;right:6px;top:176px;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0b131df2;border:3px solid #66809e;border-radius:18px;font:600 21px/1.3 'Segoe UI',system-ui,sans-serif;color:#f4f8fc;box-shadow:0 12px 40px #000c}
+#cardh-mais.rei{border-color:var(--ouro)}#cardh-mais canvas{flex:none;width:88px;height:88px}#cardh-mais b{font-size:25px}#cardh-mais .vida{height:12px;margin:5px 0;border-radius:9px;background:#ffffff26;overflow:hidden}#cardh-mais .vida i{display:block;height:100%;background:#e03131}`;
+document.head.append(estilo);
+const vem = p => p.bichos.filter(b => b.qtd && b.i !== 2).reverse(); // o chefão é desenhado à parte
+const chefeDe = p => p.bichos.find(b => b.i === 2)?.nome || globalThis.LOTES?.[p.lote - 1]?.[4]?.[0] || 'Chefão';
+const caras = {}, cara = (lote, bi) => caras[lote * 3 + bi] || (caras[lote * 3 + bi] = window.LAB.fotoB(lote, bi));
+let chave = '', postos = [], aberto = null; // aberto: o bicho ou a horda que o toque abriu
+
+function caminhoAteOChefe(p) {
+  const ini = Math.floor((p.horda - 1) / 5) * 5 + 1, t = cria('trilho');
+  for (let h = ini; h < ini + 5; h++) {
+    const chefe = h === ini + 4, agora = h === p.horda, n = cria('no' + (agora ? ' agora' : h < p.horda ? ' foi' : '') + (chefe ? ' rei' : ''), '', 'span'); n.dataset.h = h;
+    if (agora) { if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2)); else for (const b of vem(p)) n.append(window.LAB.fotoB(p.lote - 1, b.i)); n.append(cria('', chefe ? chefeDe(p) : p.micro, 'b')); }
+    else if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2)); else n.textContent = h < p.horda ? '✓' : h;
+    t.append(n);
+  }
+  return t;
+}
+
+function linhaDoTempo(S, c) {
+  const w = c.clientWidth, h = c.clientHeight; if (!w) return; if (c.width !== w * 2) { c.width = w * 2; c.height = h * 2; }
+  const g = c.getContext('2d'), total = Math.max(1, S.path_steps * 40), meio = h / 2; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#50667f'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(4, meio); g.lineTo(w - 4, meio); g.stroke();
+  const andou = z => Math.max(0, Math.min(1, 1 - z.resto_px / total));
+  postos = [];
+  // quem está mais perto da saída fica por cima; o chefe, acima de todos
+  for (const z of [...S.zombies].sort((a, b) => (a.kind === 'chefe') - (b.kind === 'chefe') || andou(a) - andou(b))) {
+    const chefe = z.kind === 'chefe', d = chefe ? 54 : z.sub ? 46 : 38, x = d / 2 + andou(z) * (w - d), y = meio + (chefe || z.sub ? 0 : (z.id % 3 - 1) * 7); postos.push({ id: z.id, x, d });
+    if (chefe) { g.beginPath(); g.arc(x, y, d / 2 - 1, 0, 7); g.fillStyle = '#05080d'; g.fill(); g.strokeStyle = '#ffd43b'; g.lineWidth = 3; g.stroke(); }
+    g.drawImage(cara(z.lote, z.bi), x - d / 2, y - d / 2, d, d);
+  }
+}
+
+// o detalhe do que foi tocado: um bicho (acompanha a vida dele) ou uma das hordas do caminho
+function mostraMais(S) {
+  let q = el('cardh-mais'); if (!aberto) { q?.remove(); return; }
+  const p = S.proxima, z = aberto.id && S.zombies.find(v => v.id === aberto.id); if (aberto.id && !z) { aberto = null; q?.remove(); return; }
+  if (!q) { q = cria(''); q.id = 'cardh-mais'; q.onclick = () => { aberto = null; q.remove(); }; document.body.append(q); }
+  let lote, bi, html, chave;
+  if (z) {
+    const b = z.lote === p.lote - 1 ? p.bichos.find(v => v.i === z.bi) : null, pct = Math.round(100 * z.hp / z.maxhp); lote = z.lote; bi = z.bi;
+    html = `<b>${z.nome}</b><div class="vida"><i style="width:${pct}%"></i></div>vida ${pct}% · faltam ${Math.ceil(z.resto_px / 40)} passos${b ? '<br>' + b.curto : ''}`; chave = 'z' + z.id;
+  } else {
+    const h = aberto.h, ficha = [p, ...(S.seguintes || [])].find(v => v.horda === h), chefe = h % 5 === 0; lote = p.lote - 1; bi = chefe ? 2 : 0; chave = 'h' + h;
+    html = h < p.horda ? `<b>Horda ${h}</b><br>já passou` : ficha ? `<b>Horda ${h}</b>: ${chefe ? chefeDe(ficha) : ficha.micro + ' bichos'}<br>${ficha.tatica}${ficha.antidotos.length ? ' · use ' + ficha.antidotos.map(a => ANTIDOTOS[a].nome).join(', ') : ''}` : `<b>Horda ${h}</b>: ${chefeDe(p)}<br>é o chefão do lote`;
+  }
+  q.classList.toggle('rei', !!z && z.kind === 'chefe' || !z && aberto.h % 5 === 0);
+  if (q.dataset.k !== chave) { q.dataset.k = chave; q.replaceChildren(window.LAB.fotoB(lote, bi), cria('')); q.lastChild.style.flex = '1'; q.html = ''; }
+  if (q.html !== html) q.lastChild.innerHTML = q.html = html;
+}
+
+function toque(e) {
+  const c = e.target.closest('canvas.linha'), n = e.target.closest('.no');
+  let novo = null;
+  if (c) { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.clientWidth, perto = postos.filter(v => Math.abs(v.x - x) < v.d / 2 + 14).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (perto) novo = { id: perto.id }; }
+  else if (n && !n.classList.contains('agora')) novo = { h: +n.dataset.h };
+  if (!novo) { aberto = null; el('cardh-mais')?.remove(); el('b-info')?.click(); return; }
+  aberto = aberto && aberto.id === novo.id && aberto.h === novo.h ? null : novo; mostraMais(window.LAB.S);
+}
+
+window.CARD = S => {
+  const deve = raiz.classList.contains('movel') && raiz.classList.contains('pe'); raiz.classList.toggle('cardh', deve); if (!deve) { if (chave) { chave = ''; aberto = null; el('cardh-mais')?.remove(); el('hordas').onclick = null; } return false; }
+  const q = el('hordas'), p = S.proxima, roda = S.phase === 'running', k = (roda ? 'r' : 'p' + p.micro) + p.horda;
+  if (k !== chave || !q.firstChild?.classList.contains('faixa')) {
+    chave = k; const f = cria('faixa');
+    aberto = null; if (roda) f.append(cria('porta entra', '', 'span'), cria('linha', '', 'canvas'), cria('porta', '', 'span'));
+    else f.append(caminhoAteOChefe(p));
+    q.replaceChildren(f); q.onclick = toque;
+    for (const n of f.querySelectorAll('.rei.agora')) for (let t = 26; t > 18 && f.scrollWidth > f.clientWidth; t--) n.style.fontSize = t - 1 + 'px';
+  }
+  if (roda) { q.querySelector('.porta.entra').textContent = S.queue_restante || ''; linhaDoTempo(S, q.querySelector('canvas.linha')); } // na porta verde, quantos ainda vão entrar
+  mostraMais(S);
+  return true;
+};

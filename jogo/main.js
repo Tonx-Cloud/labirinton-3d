@@ -503,3 +503,4 @@ import('./previsao.js'); // botão de detalhes da horda
 
 import('./recolher.js'); // celular deitado: recolher os painéis
 import('./camera.js'); // câmera no bicho da frente
+import('./cardhorda.js'); // card da horda no celular em pé
