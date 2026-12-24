@@ -4,7 +4,7 @@ const FAMILIAS = ['arrow', 'gun', 'ice', 'cannon', 'sniper', 'push', 'support'],
 const no = (tag, html = '', classe = '') => { const n = document.createElement(tag); n.innerHTML = html; n.className = classe; return n; };
 
 const fim = tipo => ESTAGIOS[tipo].length;
-export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, modeloBicho, num, curto, emPe, caixinha, fixo, podeMexer, joga, aviso, pega, sel, seleciona, trocar, escolhe }) {
+export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, modeloBicho, num, curto, emPe, caixinha, fixo, podeMexer, joga, aviso, pega, sel, seleciona, trocar, escolhe }) {
   let ficha = null, naCarta = null, kCarta = '', kHordas = '', kBoost = '', aberta = '', fecha = 0;
   const cor = (tipo, lvl) => BORDA[lvl] || COR[tipo], nivelMax = tipo => Math.max(0, ...pega().towers.filter(t => t.type === tipo).map(t => t.lvl));
   // números da torre num estágio, sem fusão: é a mesma soma que a simulação faz
@@ -24,6 +24,23 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, modeloBicho, 
     if (b.empurra > a.empurra) f.push(`empurra ${casas(b.empurra)}`); if (b.fura && !a.fura) f.push('fura casca e escudo'); if (b.aoe > a.aoe) f.push('explosão maior'); if (b.slow < a.slow) f.push(`lentidão ${Math.round((1 - b.slow) * 100)}%`); if (b.quente && !a.quente) f.push('age na febre'); if (b.plasma) f.push('deixa bola de plasma que queima quem passa'); if (b.cristal > a.cristal) f.push(`cristal ${cristal(b.cristal)}`); return f.join(', ');
   }
 
+  // ---------- o essencial da torre: poder de agora e o que ela vira ----------
+  const porSeg = (dmg, n, d) => dmg / n.rate * (n.alvos || 1) * (1 + (d && d.apoio ? d.apoio.vel : 0));
+  function poder(tipo, lvl, d) {
+    const st = tabela(tipo, lvl), n = d || st, mae = !!(d && d.mae), prox = !mae && lvl < fim(tipo) - 1 ? tabela(tipo, lvl + 1) : null, agora = porSeg(n.dmg, n, d); let mais = '';
+    if (tipo === 'support') { if (prox) mais = `rapidez ${pct(prox.vel)}`; } else if (tipo === 'push' && !mae) { if (prox) mais = `empurra ${casas(prox.empurra)}`; }
+    // o que ela já ganhou por fusão continua valendo depois de evoluir
+    else if (prox) { const g = porSeg(prox.dmg + (d ? (d.dmg - st.dmg) * prox.rate / st.rate : 0), prox, d) - agora; mais = Math.round(g) > 0 ? `+${num(g)} de dano (+${Math.round(100 * g / Math.max(1, agora))}%)` : ganhos(tipo, lvl + 1).split(', ')[0]; }
+    const [rotulo, valor] = tipo === 'support' ? ['APOIO ÀS VIZINHAS', 'rapidez ' + pct(n.vel)] : tipo === 'push' && !mae ? ['EMPURRÃO', casas(n.empurra)] : ['DANO POR SEGUNDO', num(agora)];
+    return { rotulo, valor, vira: prox ? '▲ vira ' + ESTAGIOS[tipo][lvl + 1] : '★ NO MÁXIMO ★', mais };
+  }
+  // a caixa é refeita a cada abate: o atraso pelo relógio faz o balanço seguir de onde estava
+  const boia = meia => `style="animation-delay:-${Math.round(performance.now() + meia) % 3600}ms"`;
+  const palco = (tipo, lvl, d) => `<div class="palco">${d ? `<div class="casa" ${boia(0)}><small>CASA</small>${casa(d)}</div>` : ''}<div class="nivel${d && d.mae || lvl >= fim(tipo) - 1 ? ' max' : ''}" ${boia(1800)}><small>NÍVEL</small>${d && d.mae ? 'MÃE' : lvl + 1}</div></div>`;
+  const resumo = '<div class="rot"></div><div class="dps"></div><div class="vira"></div><div class="mais"></div>';
+  const poeResumo = (q, tipo, lvl, d) => { const p = poder(tipo, lvl, d); for (const [k, v] of [['rot', p.rotulo], ['dps', p.valor], ['vira', p.vira], ['mais', p.mais]]) { const n = q.querySelector('.' + k); if (n.textContent !== v) n.textContent = v; } q.querySelector('.vira').classList.toggle('max', !p.mais); };
+  const poeEstatua = (q, tipo, lvl, d) => { const onde = q.querySelector('.palco'); if (!estatua.poe(onde, tipo, lvl, d && d.mae, d ? d.id : null)) onde.append(fotoT(tipo, lvl, 320)); };
+
   // ---------- carta ----------
   // a carta acompanha a torre em que se mexe; o que a pessoa clica fica até Esc, ✕ ou um minuto sem mouse
   const VERBO = { colocou: 'colocando', evoluiu: 'evoluindo', especializou: 'equipando', fundiu: 'fundindo', trocou: 'mudando', criou: 'coroando' }; let pendente = null, cartaz = null, clique = '', cliqueEm = 0, mouseEm = 0, acaoEm = -1e9, vitrineEm = 0;
@@ -40,7 +57,7 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, modeloBicho, 
     if (!vitrineEm) vitrineEm = agora; const [tipo, lvl] = VITRINE[Math.floor((agora - vitrineEm) / 3500) % VITRINE.length]; return { tipo, lvl, titulo: 'conheça as torres', vitrine: 1 };
   }
   const motivoFusao = t => t.type === 'support' ? 'suporte não funde' : t.mae ? 'torre mãe não funde' : t.vizinhas_iguais ? '' : t.fundidas >= 24 ? 'já no limite de 24' : t.vizinhas_total ? 'passaria de 24' : 'nenhuma igual encostada';
-  const casa = t => String.fromCharCode(64 + t.col) + t.row + ' · '; // coordenada gravada no muro
+  const casa = t => String.fromCharCode(64 + t.col) + t.row; // coordenada gravada no muro
   // sem experiência, o botão de evoluir vira treino pago: $20 por ponto que falta, só até o próximo estágio
   const treino = (t, up) => up && !t.mae && t.xp < up.xp ? Math.ceil(up.xp - t.xp) * 20 : 0, sobe = id => { const t = pega().towers.find(t => t.id === id); if (t) joga({ type: treino(t, TOWERS[t.type].up[t.lvl]) ? 'treina' : 'upgrade', id }); };
   const motivoSobe = (t, up) => !up ? 'estágio máximo' : t.xp < up.xp ? 'falta XP' : pega().money < up.cost ? 'falta dinheiro' : '';
@@ -48,14 +65,14 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, modeloBicho, 
     const S = pega(), e = escolhida(), { d, tipo, lvl } = e; vitrine = !!e.vitrine; if (caixinha()) return caixa(e); const mexe = !!e.clicada && podeMexer(); naCarta = e.anel ? { id: d.id, desde: cartaz.desde } : null; const q = el('carta'), up = TOWERS[tipo].up[lvl], n = d || tabela(tipo, lvl), k = [d && d.id, d && d.col, d && d.row, tipo, lvl, e.titulo, d && d.spec, d && d.fundidas, mexe, d && [d.mae, d.maestria, d.apoio && d.apoio.vel, prontaMae(d)]].join();
     if (k !== kCarta) {
       kCarta = k; kHordas = ''; el('lado').classList.toggle('escolheu', mexe); q.style.setProperty('--f', COR[tipo]); q.style.setProperty('--b', cor(tipo, lvl)); const a = d && d.spec && ANTIDOTOS[d.spec], fx = [...efeitos(n, d)]; if (n.quente == null && tabela(tipo, lvl).quente) fx.push('age até em quem tem febre');
-      q.innerHTML = `<div class="miolo"><div class="nome">${d ? casa(d) : ''}${d && d.mae ? '👑 Torre mãe' : ESTAGIOS[tipo][lvl]}<i>${TOWERS[tipo].letra}</i></div><div class="estrelas">${ESTAGIOS[tipo].map((_, i) => i <= lvl ? '<b>★</b>' : '★').join('')}</div><div class="arte"></div><div class="tipo">${TOWERS[tipo].nome} ${lvl + 1}/${fim(tipo)} · ${e.titulo}</div>
-       <div class="at">${atributos(n, d, tipo).map(x => `<div><b></b>${x[0]}</div>`).join('')}</div>
-       <div class="fx">${a ? `<b style="color:${a.cor}">Antídoto ${a.nome}</b> contra ${a.alvo}` : fx.length ? fx.join(' · ') : 'tiro simples, um alvo por vez'}</div>${up || d ? '<div class="xp"><i></i><span></span></div>' : ''}
+      const mae = d && d.mae, tiros = d && tipo !== 'support' ? `alcance ${NOTA(d.range / 40)} casas · ${NOTA((1 + (d.apoio ? d.apoio.vel : 0)) / d.rate)} tiros/s` : fx[0] || '';
+      q.innerHTML = `<div class="miolo">${palco(tipo, lvl, d)}<div class="tipo">${TOWERS[tipo].nome} · ${e.titulo}</div><div class="nome">${mae ? 'Torre Mãe' : ESTAGIOS[tipo][lvl]}</div>${resumo}
+       ${mexe ? `<div class="fx">${a ? `<b style="color:${a.cor}">Antídoto ${a.nome}</b> contra ${a.alvo}` : tiros}</div>` : ''}${d ? '<div class="xp"><i></i><span></span></div>' : ''}
        ${mexe ? `<div class="row"><button id="up">⬆ Evoluir</button><button id="fu"></button><button id="vd">Vender</button><button id="fx">✕</button></div><div class="row"><button id="tr">⇄ Trocar de lugar</button>${prontaMae(d) ? '<button id="mae"></button>' : ''}</div><div class="pq"></div>${lvl >= ANTIDOTO_NIVEL && !a && tipo !== 'support' ? `<div class="row">${Object.entries(ANTIDOTOS).filter(([, x]) => x.torre === tipo).map(([id, x]) => `<button data-s="${id}" title="${x.faz}" style="border:2px solid ${x.cor}">${x.nome} $${ANTIDOTO_CUSTO}</button>`).join('')}</div>` : ''}` : ''}</div>`;
-      q.querySelector('.arte').append(fotoT(tipo, lvl, 320));
+      poeEstatua(q, tipo, lvl, d);
       q.onclick = () => { cliqueEm = performance.now(); }; if (mexe) { const id = d.id; el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { joga({ type: 'sell', id }); seleciona(null); }; el('fx').onclick = () => seleciona(null); q.querySelectorAll('[data-s]').forEach(b => b.onclick = () => joga({ type: 'spec', id, spec: b.dataset.s })); }
     }
-    const v = atributos(n, d, tipo).map(x => x[1]); q.querySelectorAll('.at b').forEach((b, i) => { if (b.textContent !== v[i]) b.textContent = v[i]; });
+    poeResumo(q, tipo, lvl, d); if (mexe) el('vd').textContent = 'Vender $' + num(d.venda);
     const x = q.querySelector('.xp'); if (x) { const tem = d ? d.xp : 0, pronta = !!(d && up && tem >= up.xp); x.classList.toggle('pronta', pronta); x.firstChild.style.width = (!up ? 100 : Math.min(100, 100 * tem / up.xp)) + '%'; x.lastChild.textContent = !up ? (d ? maestria(d) : 'ESTÁGIO MÁXIMO') : pronta ? `pronta para evoluir: $${num(up.cost)}` : d ? `XP ${num(tem)} de ${num(up.xp)} · sobe por $${num(up.cost)}` : `próximo: ${num(up.xp)} XP e $${num(up.cost)}`; }
     if (mexe) { const a = motivoSobe(d, up), b = motivoFusao(d), pq = [a && 'Evoluir: ' + a + (treino(d, up) ? ', o treino completa' : ''), b && 'Fundir: ' + b, faltaMae(d)].filter(Boolean).join(' · '); const tr = treino(d, up); el('up').disabled = tr ? S.money < tr : !!a; const u2 = tr ? '🎓 Treinar $' + num(tr) : '⬆ Evoluir'; if (el('up').textContent !== u2) el('up').textContent = u2; el('fu').disabled = !!b; el('fu').textContent = 'Fundir ' + d.vizinhas_iguais; if (el('mae')) { el('mae').textContent = textoMae(d); el('mae').className = armou(d.id) ? 'arma' : ''; } const q2 = q.querySelector('.pq'); if (q2.textContent !== pq) q2.textContent = pq; }
   }
@@ -64,14 +81,14 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, modeloBicho, 
   function caixa(e) {
     const S = pega(), q = el('sel'), t = e.clicada && S.humano ? e.d : null; naCarta = e.anel ? { id: e.d.id, desde: cartaz.desde } : null; if (!t) { if (kCaixa) { kCaixa = ''; q.textContent = ''; q.className = ''; } return; }
     const up = TOWERS[t.type].up[t.lvl], a = motivoSobe(t, up), b = motivoFusao(t), tr = treino(t, up), k = JSON.stringify([t.id, t.col, t.row, S.money >= tr, t.lvl, t.kills, t.dano, t.xp, t.fundidas, t.vizinhas_iguais, t.spec, a, b, t.maestria, t.mae_falta, t.mae_leva, armou(t.id), t.apoio, t.cobre, t.ganhou]); if (k === kCaixa) return; kCaixa = k; const n = (r, v) => `<div><small>${r}</small>${v}</div>`;
-    q.className = 'on' + (t.col < 11 ? ' baixo' : ''); q.style.setProperty('--b', cor(t.type, t.lvl));
-    q.innerHTML = `<header><span class="ft"></span><div><h3>${casa(t)}${t.mae ? '👑 Torre mãe' : ESTAGIOS[t.type][t.lvl]}</h3><span>${TOWERS[t.type].nome} · estágio ${t.lvl + 1} de ${fim(t.type)}</span><i>${'★'.repeat(t.lvl + 1)}<u>${'★'.repeat(Math.max(0, fim(t.type) - 1 - t.lvl))}</u></i></div><button id="fx" title="fechar">✕</button></header>
-     <div class="nums">${t.type === 'support' ? atributos(t, t, 'support').map(x => n(x[0].toUpperCase(), x[1])).join('') : `${t.empurra && !t.mae ? n('EMPURRA', casas(t.empurra)) : n('FORÇA', num(t.dmg))}${n('DANO / SEG', num(t.dmg / t.rate * (t.alvos || 1) * (1 + (t.apoio ? t.apoio.vel : 0))))}${n('ALCANCE', NOTA(t.range / 40) + ' casas')}${n('XP', num(t.xp) + (up ? ' / ' + num(up.xp) : ''))}${n('ABATES', num(t.kills))}${n('DANO TOTAL', num(t.dano))}`}</div>
-     <div class="xpb"><i style="width:${up ? Math.min(100, 100 * t.xp / up.xp) : 100}%"></i></div><p>${up ? 'Próximo, ' + ESTAGIOS[t.type][t.lvl + 1] + ': ' + ganhos(t.type, t.lvl + 1) : 'Estágio máximo. ' + maestria(t)}${t.fundidas ? ' · já absorveu ' + t.fundidas : ''}${t.cristal ? ` · cristal: ${cristal(t.cristal)} da vida por segundo, soma com as outras de gelo` : ''}${t.apoio ? ` · apoiada: rapidez ${pct(t.apoio.vel)}, alcance ${pct(t.apoio.alc)}, dinheiro ${pct(t.apoio.ouro)}` : ''}</p>
+    q.className = 'on' + (t.col < 11 ? ' baixo' : ''); q.style.setProperty('--b', cor(t.type, t.lvl)); q.style.setProperty('--f', COR[t.type]);
+    q.innerHTML = `<button id="fx" title="fechar">✕</button>${palco(t.type, t.lvl, t)}<div class="nome">${t.mae ? 'Torre Mãe' : ESTAGIOS[t.type][t.lvl]}</div>${resumo}
+     <div class="nums">${t.type === 'support' ? n('APOIA', t.cobre + ' torres') + n('RENDEU', '$' + num(t.ganhou)) : n('ALCANCE', NOTA(t.range / 40) + ' casas') + n('ABATES', num(t.kills))}${n('XP', num(t.xp) + (up ? ' / ' + num(up.xp) : ''))}</div>
+     <div class="xpb"><i style="width:${up ? Math.min(100, 100 * t.xp / up.xp) : 100}%"></i></div>${t.fundidas || !up || t.apoio ? `<p>${[!up && maestria(t), t.fundidas && `já absorveu ${t.fundidas}`, t.apoio && `apoiada: rapidez ${pct(t.apoio.vel)}`].filter(Boolean).join(' · ')}</p>` : ''}
      <div class="bts"><button id="up" ${(tr ? S.money < tr : a) ? 'disabled' : ''}>${tr ? `🎓 Treinar $${num(tr)}<small>completa o XP para evoluir</small>` : `⬆ Evoluir${up ? ' $' + num(up.cost) : ''}${a ? `<small>${a}</small>` : ''}`}</button><button id="fu" ${b ? 'disabled' : ''}>Fundir ${t.vizinhas_iguais}<small>${b || 'cabem nesta torre'}</small></button><button id="vd">Vender +$${num(t.venda)}</button></div>
      <div class="bts um"><button id="tr">⇄ Trocar de lugar</button>${prontaMae(t) ? `<button id="mae" class="${armou(t.id) ? 'arma' : ''}">${textoMae(t)}</button>` : ''}</div>${faltaMae(t) ? `<p class="falta">${faltaMae(t)}</p>` : ''}
      <div class="bts">${Object.entries(ANTIDOTOS).filter(([, x]) => x.torre === t.type).map(([id, x]) => `<button data-s="${id}" style="border:4px solid ${x.cor}" ${t.lvl < ANTIDOTO_NIVEL || t.spec === id ? 'disabled' : ''}>${t.spec === id ? '✔ ' : ''}${x.nome}${t.spec === id ? '' : ' $' + ANTIDOTO_CUSTO}<small>${t.lvl < ANTIDOTO_NIVEL ? 'só a partir do estágio ' + (ANTIDOTO_NIVEL + 1) : x.faz}</small></button>`).join('')}</div>`;
-    q.querySelector('.ft').append(fotoT(t.type, t.lvl, 320)); const id = t.id; el('fx').onclick = () => seleciona(null); el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { joga({ type: 'sell', id }); seleciona(null); }; q.querySelectorAll('[data-s]').forEach(x => x.onclick = () => joga({ type: 'spec', id, spec: x.dataset.s }));
+    poeEstatua(q, t.type, t.lvl, t); poeResumo(q, t.type, t.lvl, t); const id = t.id; el('fx').onclick = () => seleciona(null); el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { joga({ type: 'sell', id }); seleciona(null); }; q.querySelectorAll('[data-s]').forEach(x => x.onclick = () => joga({ type: 'spec', id, spec: x.dataset.s }));
   }
 
   // ---------- placar das hordas: a atual com o poder de cada bicho, as duas seguintes resumidas ----------

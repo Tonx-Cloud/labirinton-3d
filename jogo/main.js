@@ -8,6 +8,7 @@ import { som, somEvolucao, ligarSom } from './som.js';
 import { motor, act, inicio, guarda } from './ligacao.js';
 import { materialUnico } from './kit.js';
 import { pose } from './pensador.js';
+import { criaEstatua } from './estatua.js';
 import { criaPainel } from './painel.js';
 
 const el = id => document.getElementById(id);
@@ -30,7 +31,8 @@ let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
 // os inimigos são pintados de novo por cima dos efeitos (sem gastar outra lista), com contorno: nada pode escondê-los
 const lotesT = {}, lotesB = {}, matB = materialUnico({ bicho: true, rim: .55 }), fantasma = matFantasma(), matFrente = Object.assign(materialUnico({ bicho: true, rim: .45 }), { transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), bordaB = [matContorno('#fff4d0', .085, 0), matContorno('#05070b', .04, -.07)];
 const espelho = (l, m, ordem) => { const e = new T.InstancedMesh(l.g, m, 1); e.instanceMatrix = l.m.instanceMatrix; e.frustumCulled = false; e.renderOrder = ordem; cena.add(e); return e; };
-const loteTorre = (tipo, lvl, mae) => { const k = tipo + lvl + (mae ? 'mae' : ''); if (!lotesT[k]) { const m = modeloTorre(tipo, lvl), n = mae ? 4 : 260, v = mae ? dourada : g => g; lotesT[k] = { ...m, b: new Lote(v(m.base), C.unico, n), c: new Lote(v(m.cabeca), C.unico, n) }; cena.add(lotesT[k].b.m, lotesT[k].c.m); } return lotesT[k]; };
+const assenta = geo => { const p = geo.attributes.position, c = geo.attributes.color; for (let i = 0; i < p.count; i++) { const k = .42 + .58 * Math.min(1, Math.max(0, p.getY(i) / .32)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } return geo; }; // a base escurece perto do chão: volume sem custo por quadro
+const loteTorre = (tipo, lvl, mae) => { const k = tipo + lvl + (mae ? 'mae' : ''); if (!lotesT[k]) { const m = modeloTorre(tipo, lvl), n = mae ? 4 : 260, v = mae ? dourada : g => g; lotesT[k] = { ...m, b: new Lote(assenta(v(m.base).clone()), C.unico, n), c: new Lote(v(m.cabeca), C.unico, n) }; cena.add(lotesT[k].b.m, lotesT[k].c.m); } return lotesT[k]; };
 const loteBicho = (lote, bi, necro) => { const k = necro ? 'necro' + necro : lote * 3 + bi; if (!lotesB[k]) { const m = necro ? modeloNecro(necro === 2) : modeloBicho(lote, bi); lotesB[k] = { ...m, l: new Lote(m.geo, matB, 200), f: new Lote(m.geo, fantasma, 200, false) }; lotesB[k].f.m.renderOrder = 4; cena.add(lotesB[k].l.m, lotesB[k].f.m); const l = lotesB[k].l; lotesB[k].copias = [espelho(l, bordaB[0], 10), espelho(l, bordaB[1], 11), espelho(l, matFrente, 12)]; } return lotesB[k]; };
 const casca = new Lote(modeloCasca(), C.unico, 200), escudo = new Lote(new T.SphereGeometry(1, 24, 16), matEscudo(), 200, false); escudo.m.renderOrder = 5;
 const bala = new Lote(new Obra().bola(1, mat('#2b3038', .3, .8), {}, 12).fim(), C.unico, 60), dardo = new Lote(new Obra().barra([-.24, 0, 0], [.1, 0, 0], .02, mat('#ffe8c2', .5, 0, .3), {}, 5).cone(.06, .15, M.aco, { pos: [.16, 0, 0], rot: [0, 0, -PI / 2] }, 5).caixa(.1, .012, .11, M.pena, { pos: [-.21, 0, 0] }, .002).caixa(.1, .11, .012, M.pena, { pos: [-.21, 0, 0] }, .002).fim(), C.unico, 140), caco = new Lote(new Obra().cristal(.075, .34, gelo('#cfeaff', 1.1), { pos: [-.17, 0, 0], rot: [0, 0, -PI / 2] }, 5).fim(), C.unico, 80);
@@ -166,7 +168,7 @@ function desenhaTorres(t, dt, turbo) {
       for (let i = 0; i < 12; i++) { const a = o.raios + i * PI / 6, r = i % 2 ? 1.25 : 1.7; fx.risco.poe(o.x + Math.cos(a) * .55, .1, o.z + Math.sin(a) * .55, o.x + Math.cos(a) * r, .1, o.z + Math.sin(a) * r, '#ffd43b', .2, luta ? .75 : .42, 1.3); }
       for (let i = 0; i < 8; i++) { const a = o.orbita + i * PI / 4, q = .15 + .03 * Math.sin(t * 5 + i * 2); joia.poe(monta(o.x + Math.cos(a) * 1.02, l.altura + .28 + .08 * Math.sin(t * 2 + i), o.z + Math.sin(a) * 1.02, 0, -a, 0, q, q * 1.5, q), i); }
       if (luta) for (let i = 0; i < 2; i++) { const p = (t / .9 + i * .5) % 1; fx.chao.poe(o.x, .07, o.z, .85 + p * 1.9, '#ffd43b', .7 * (1 - p), 0, .14); }
-      coroa.poe(monta(o.x, l.altura + Math.min(1.25, l.topo * 1.3) + .2 + .05 * Math.sin(t * 2.4) + (mae ? 5 * Math.max(0, 1 - (t - mae.t0 - SUGA) / 1.1) ** 2 : 0), o.z, 0, t * .8, 0, 1.8)); fx.chao.poe(o.x, .05, o.z, 2.1, '#ffb800', luta ? .75 : .5, 1, 1.3);
+      coroa.poe(monta(o.x, l.altura + Math.min(1.25, l.topo * 1.3) + .2 + .05 * Math.sin(t * 2.4) + (mae ? 5 * Math.max(0, 1 - (t - mae.t0 - SUGA) / 1.1) ** 2 : 0), o.z, 0, t * .8, 0, 1.45)); fx.chao.poe(o.x, .05, o.z, 2.1, '#ffb800', luta ? .75 : .5, 1, 1.3);
       if (chance(10, dt)) fx.part.uma(o.x + (Math.random() - .5) * 1.2, .3, o.z + (Math.random() - .5) * 1.2, 0, 1.2, 0, '#ffd43b', { vida: 1.1, grav: 0, tam: .11 });
     }
     if (d.lvl >= 4) fx.chao.poe(o.x, .035, o.z, .72, BORDA[d.lvl], .1, 1, 1.4, .8);
@@ -308,7 +310,7 @@ function desenha(dt) {
   if (hov && podeMexer() && !S.over && hov.c > 0 && hov.c < 21 && hov.r > 0 && hov.r < 13 && !ocup.has(hov.r * 22 + hov.c)) { const [x, z] = casaXZ(hov.c, hov.r), c = hov.ok == null ? '#ffffff' : hov.ok ? '#51ff7a' : '#ff5a5a'; fx.chao.poe(x, .05, z, .5, c, 1, 2); fx.topo.poe(x, .2, z, S.tower_defs[pick].range / 40, c, .7, 3); if (hov.ok) poeTorre({ type: pick, lvl: 0 }, x, .04, z, .5, 1, 0, .12 + .08 * Math.sin(t * 6), 0, 0); }
   fx.chao.vive(t); fx.topo.vive(t); fx.coluna.anda(t);
   for (const l of Object.values(lotesT)) { l.b.envia(); l.c.envia(); } for (const l of Object.values(lotesB)) { l.l.envia(); l.f.envia(); for (const e of l.copias) { e.count = l.l.m.count; e.visible = l.l.m.visible; } } for (const l of soltos) l.envia(); for (const k of ['part', 'risco', 'chao', 'topo', 'barra', 'selo']) fx[k].envia();
-  C.render(dt, olhaPerto(dt));
+  C.render(dt, olhaPerto(dt)); if (!raiz.classList.contains('deperto')) estatua.anda(dt, performance.now());
 }
 // se a máquina não acompanha (menos de 24 quadros por 6 segundos), desce um degrau de qualidade sozinha
 function medeFps() { if (par.has('medir')) { const i = C.renderer.info.render; el('fps').style.display = 'block'; el('fps').textContent = `${fps.toFixed(0)} fps · ${i.calls} desenhos · ${(i.triangles / 1000).toFixed(0)} mil triângulos`; } if (document.hidden || par.has('q') || !document.hasFocus() && fps < 5) { lentos = 0; return; } lentos = fps < 24 ? lentos + 1 : 0; if (lentos >= 6) { lentos = 0; const o = Object.keys(QUALIDADES), i = o.indexOf(qual); if (i < o.length - 1) mudaQ(o[i + 1]); } }
@@ -338,7 +340,8 @@ const copia = c => { const n = document.createElement('canvas'); n.width = c.wid
 const fotosT = {}, fotoT = (t, l, N = 192) => copia(fotosT[t + l + N] || (fotosT[t + l + N] = foto(t, l, N)));
 const geoCasca = modeloCasca(); const fotoB = (lote, bi) => copia(fotosB[lote * 3 + bi] || (fotosB[lote * 3 + bi] = tiraB(lote, bi))), fotosB = {}, tiraB = (lote, bi) => { const m = modeloBicho(lote, bi), k = .46 / m.r; return C.retrato([[m.geo, new T.Matrix4().makeRotationY(.15).scale(new T.Vector3(k, k, k))], ...(m.marcas.has('casca') ? [[geoCasca, new T.Matrix4().makeScale(.47, .47, .47)]] : [])], 144, { alto: .08, dist: 4, elev: 32 }); };
 let fimKey = '';
-const painel = criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, modeloBicho, num, curto: num, emPe: () => V, caixinha, fixo, podeMexer, joga, aviso, pega: () => S, sel: () => sel, seleciona: id => { sel = id; }, trocar: id => { troca = id; sel = null; }, escolhe: k => { pick = k; } });
+const estatua = criaEstatua({ leve: C.Q.nome === 'Baixa' || C.Q.nome === 'Leve' });
+const painel = criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, modeloBicho, num, curto: num, emPe: () => V, caixinha, fixo, podeMexer, joga, aviso, pega: () => S, sel: () => sel, seleciona: id => { sel = id; }, trocar: id => { troca = id; sel = null; }, escolhe: k => { pick = k; } });
 const poe = (id, h) => { const q = el(id); if (q.dado !== h) q.innerHTML = q.dado = h; };
 const VELS = [1, 2, 4, 10]; let faseAnt = '';
 function hud() {

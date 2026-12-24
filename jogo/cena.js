@@ -19,9 +19,9 @@ export function criaCena(canvas, emPe = false) {
   const cena = new T.Scene(), cam = new T.PerspectiveCamera(17, 16 / 9, 15, 110);
   const unico = materialUnico();
 
-  const sol = new T.DirectionalLight('#fff0d8', 3.1); sol.position.set(emPe ? 9 : -9, 20, 9); sol.target.position.set(0, 0, 0); cena.add(sol, sol.target);
+  const sol = new T.DirectionalLight('#fff0d8', 3.6); sol.position.set(emPe ? 9 : -9, 20, 9); sol.target.position.set(0, 0, 0); cena.add(sol, sol.target);
   Object.assign(sol.shadow.camera, { left: -13, right: 13, top: 10.5, bottom: -10.5, near: 5, far: 42 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .03; sol.shadow.radius = 2.5;
-  cena.add(new T.HemisphereLight('#b9d2ff', '#4a3a34', 1.15));
+  const contra = new T.DirectionalLight('#9fc4ff', 2.4); contra.position.set(emPe ? -9 : 9, 7, emPe ? -7 : -10); cena.add(contra, new T.HemisphereLight('#b9d2ff', '#4a3a34', .86)); // luz fria por trás: recorta a silhueta das torres
 
   // nem todo celular desenha em textura de ponto flutuante: usa a melhor que esta placa aceitar. A primeira gasta metade da memória da segunda
   const gl = renderer.getContext(), aceita = (f, fmt, tipo) => { const t = gl.createTexture(), b = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, f, 4, 4, 0, fmt, tipo, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, null); gl.deleteFramebuffer(b); gl.deleteTexture(t); return ok; };
