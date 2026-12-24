@@ -464,7 +464,7 @@ function executa(a) {
     case 'say': G.pensando = chamaClaude(a.msg).slice(0, 400); say(who, G.pensando); return { ok: true };
     case 'start_wave': {
       if (G.phase === 'running') return { ok: false, error: 'horda já em andamento' };
-      G.phase = 'running'; G.avanco = 0; G.vidasMago = 0; G.queue = buildQueue(G.wave); G.folga = folgaDe(G.queue); if (G.wave % 5 === 3 && G.wave >= 8) G.queue.splice(Math.floor(G.queue.length * .35), 0, voador(G.wave)); G.cuspidas = []; G.plasmas = []; if (G.wave % 3 === 0 && G.wave % 5 !== 0) G.queue.splice(Math.floor(G.queue.length * .6), 0, subchefe(G.wave)); espalha(G.queue); G.spawnT = 0; say(who, `chamou a horda ${G.wave} · lote ${LOTES[loteDe(G.wave)][0]} (${G.queue.length} inimigos)`); return { ok: true, wave: G.wave, zumbis: G.queue.length };
+      G.phase = 'running'; G.avanco = 0; G.vidasMago = 0; G.queue = buildQueue(G.wave); G.folga = folgaDe(G.queue); if (G.wave % 5 === 3 && G.wave >= 8) G.queue.splice(Math.floor(G.queue.length * .35), 0, voador(G.wave)); G.cuspidas = []; G.plasmas = []; if (G.wave % 3 === 0 && G.wave % 5 !== 0) G.queue.splice(Math.floor(G.queue.length * .6), 0, subchefe(G.wave)); espalha(G.queue); G.spawnT = .7; say(who, `chamou a horda ${G.wave} · lote ${LOTES[loteDe(G.wave)][0]} (${G.queue.length} inimigos)`); return { ok: true, wave: G.wave, zumbis: G.queue.length };
     }
     case 'speed': { const v = Number(a.value); if (!(v >= 0 && v <= 20)) return { ok: false, error: 'valor 0..20 (0 = pausa)' }; G.speed = v; say(who, 'velocidade ' + v + 'x'); return { ok: true }; }
     case 'auto': G.auto = !!a.on; say(who, 'auto-hordas ' + (G.auto ? 'ligado' : 'desligado')); return { ok: true };

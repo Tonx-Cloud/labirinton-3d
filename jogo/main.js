@@ -44,11 +44,9 @@ const losango = new Lote(modeloLosango(), C.unico, 900, false), coroa = new Lote
 const soltos = [casca, escudo, bala, dardo, caco, brisa, ventania, geada, losango, coroa, joia, asa, cachecol, argola]; for (const l of soltos) cena.add(l.m); for (const l of [brisa, ventania]) l.m.renderOrder = 5;
 
 // ---------- textos que voam ----------
-const placas = [];
 function texto(t, x, y, z, cor, classe = '', dur = 1.5) { if (t.endsWith('PAREDE!') && [...el('textos').children].some(n => n.textContent === t)) return; // vários pulando juntos: um aviso basta
   const d = document.createElement('div'); d.className = 'voa ' + classe; d.textContent = t; d.style.color = cor; d.style.setProperty('--d', dur + 's'); const [px, py] = C.projeta(x, y, z), w = largura(); el('textos').appendChild(d); const m = d.offsetWidth / 2 + 14; d.style.left = Math.max(m, Math.min(w - m, px)) + 'px'; d.style.top = Math.max(movel ? (V ? 190 : 40) : V ? 270 : fixo() ? 146 : 36, py) + 'px'; setTimeout(() => d.remove(), dur * 1000); while (el('textos').children.length > 18) el('textos').children[2].remove(); }
 const largura = () => !V && !movel && fixo() ? 1288 : C.dims[0];
-for (const [t, cor, x, z] of [['ENTRA', '#1f8a3c', -1, -1], ['SAÍDA', '#cc2424', 1, 1]]) { const d = document.createElement('div'); d.className = 'placa'; d.textContent = t; d.style.background = cor; el('textos').appendChild(d); placas.push([d, x, z]); }
 
 // ---------- memória entre um estado e outro ----------
 const torres = new Map(), bichos = new Map(); let tiros = [], fusoes = [], pulos = [], ultimoPoll = 0, lidoEm = 0, passo = .1, seenLog = 0, seenEv = 0, kills = 0, fria = 0, quente = 0;
@@ -58,7 +56,7 @@ function novoJogo() { torres.clear(); bichos.clear(); tiros = []; fusoes = []; s
 function lendo() {
   const t = agora(), agoraMs = performance.now(); lidoEm = t; if (ultimoPoll) passo += (Math.min(.4, (agoraMs - ultimoPoll) / 1000) - passo) * .2; ultimoPoll = agoraMs;
   if (S.log.length && S.log[S.log.length - 1].n < seenLog) novoJogo();
-  C.caminho(S.path); nevoeiro(agoraMs);
+  C.caminho(S.path); C.porta(S.phase === 'running', S.speed, primeiro); nevoeiro(agoraMs);
   // torres: nasceu, evoluiu, saiu
   const vivas = new Set(), fundidas = new Set(S.events.filter(e => e.seq > seenEv && e.type === 'merge').flatMap(e => e.de.map(v => v.x + ',' + v.y)));
   for (const d of S.towers) {
@@ -467,7 +465,6 @@ function escala() {
 // tudo que está preso a um ponto do mapa acompanha a lente
 function aoVer() {
   const z1 = C.vista.z; poeChefe(); fx.part.u.uEsc.value = z1 * C.renderer.domElement.height / (2 * Math.tan(8.5 * PI / 180)); el('b-tudo').classList.toggle('on', mexido());
-  for (const [d, x, z] of placas) { const [px, py] = C.projeta(x * (V ? 10.5 : 10.35), .75, z * (V ? 2.3 : 2.2)); d.style.left = (z1 > 1 ? px : Math.max(44, px)) + 'px'; d.style.top = py + 'px'; const r = C.regiao; d.style.display = mexido() && r && (px < r.x + 20 || px > r.x + r.w - 20 || py < r.y || py > r.y + r.h) ? 'none' : ''; } // não passa por cima dos painéis
   if (S) pintaTroca();
 }
 el('b-tudo').onclick = () => { C.reinicia(); aoVer(); };
