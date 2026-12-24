@@ -68,7 +68,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('guia')) { e.stopPropagation(); aberto ? fechaFicha() : fecha(); } }, true);
   // meta batida: aviso curto, um de cada vez
   const avisos = [];
-  function avisa() { if (some || !avisos.length) return; const q = document.createElement('div'); q.id = 'g-aviso'; q.innerHTML = avisos.shift(); document.body.append(q); if (L.som) L.som(); some = setTimeout(() => { q.remove(); some = 0; avisa(); }, 2600); }
+  function avisa() { if (some || !avisos.length) return; if (document.querySelector('#sel.on, #menu.on, #pergunta.on')) { some = setTimeout(() => { some = 0; avisa(); }, 700); return; } const q = document.createElement('div'); q.id = 'g-aviso'; q.innerHTML = avisos.shift(); document.body.append(q); if (L.som) L.som(); some = setTimeout(() => { q.remove(); some = 0; avisa(); }, 2600); }
   window.TELAGUIA = {
     liga(o) { L = o; }, abre, fecha, botao: '<button class="g-abre" data-guia="1">Guia dos inimigos</button>',
     passo(S) {

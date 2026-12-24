@@ -49,7 +49,7 @@ button{background:#2b3c51;color:var(--txt);border:1px solid #50667f;border-radiu
 #pergunta .cx{width:640px;text-align:center}#pergunta p{font-size:24px;line-height:1.35;margin:12px 0 16px}#pergunta button{display:block;width:100%;min-height:66px;margin-top:10px;font-size:25px;border-radius:16px}.ok{background:#2f9e44}.perigo{background:#c92a2a}
 .vertical #menu .cx{width:980px}.vertical #menu .grade>*{min-height:112px;font-size:35px}.vertical :is(#menu,#pergunta) h3{font-size:50px}.vertical #m-x{width:92px;height:92px;font-size:40px}.vertical #menu label{font-size:34px}.vertical #volumes input{--g:62px}.vertical #voz{font-size:30px}.vertical #pergunta .cx{width:940px}.vertical #pergunta p{font-size:36px}.vertical #pergunta button{min-height:104px;font-size:38px}
 #b-tudo{display:none;position:absolute;right:14px;bottom:14px;z-index:8;font-size:22px;padding:11px 20px;background:#1864abf2;color:#fff!important;border:2px solid #fff}#b-tudo.on{display:block}.live #b-tudo{right:auto;left:1112px;bottom:92px}.vertical #b-tudo{bottom:182px;font-size:34px;padding:18px 30px}
-#aviso.bom{background:#2f9e44f2}#b-menu{font-size:18px}#b-desf,#b-mao{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}#b-desf small,#b-mao small{font-size:12px;font-weight:800}#b-mao.on{background:#1971c2;box-shadow:0 0 0 2px #74c0fc}.live:not(.jogando) #b-desf,.vertical:not(.jogando) #b-desf{display:none!important}
+#aviso.bom{background:#2f9e44f2}#b-menu{font-size:18px}#b-evo,#b-desf,#b-mao{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}#b-evo small,#b-desf small,#b-mao small{font-size:12px;font-weight:800}#b-mao.on{background:#1971c2;box-shadow:0 0 0 2px #74c0fc}.live:not(.jogando) #b-desf,.vertical:not(.jogando) #b-desf,.live:not(.jogando) #b-evo,.vertical:not(.jogando) #b-evo{display:none!important}
 #aviso{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;background:#a12d2df2;color:#fff;border-radius:99px;padding:8px 20px;font-size:21px;font-weight:800;width:max-content;max-width:94%;text-align:center}#aviso.on{display:block}#sel{display:none}
 #log{height:160px;overflow:auto;font-size:14px}#log div{padding:3px 0;border-bottom:1px solid #273341}.claude{color:#ffd166}.ton{color:#7ee0a0}.sistema{color:#9ab}.auto{color:#c9a0ff}.erro{color:#ff8787}.narrador{color:#74c0fc}
 #textos{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}.voa{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:22px;white-space:nowrap;-webkit-text-stroke:5px #05070b;paint-order:stroke fill;animation:sobe var(--d,1.5s) ease-out forwards}.voa.gde{font-size:30px}.voa.epico{font-size:56px;letter-spacing:2px;-webkit-text-stroke-width:9px;animation-name:epico}
@@ -147,11 +147,30 @@ html.movel{overflow:hidden;background:#05070b;overscroll-behavior:none}canvas#c{
 #robo .tempo u{display:block;height:100%;background:var(--ouro);transform-origin:left;animation:enche-tempo linear both}
 @keyframes enche-tempo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #robo .pensador .rolo,#robo .pensador .ideia{animation-duration:3s}
+/* boosters: bolinhas soltas na lateral esquerda, para o dedo achar */
+html.movel.movel #boosters,html.movel.movel #boosters.muitos{position:fixed;z-index:6;display:flex;flex-direction:column;gap:6px;width:auto;--bola:60px}
+html.movel.movel.pe #boosters,html.movel.movel.pe #boosters.muitos{left:4px;top:176px}
+html.movel.movel #boosters .bst,html.movel.movel #boosters.muitos .bst{width:auto;min-width:0;flex-direction:column;gap:0}
+html.movel.movel #boosters .bst button,html.movel.movel #boosters.muitos .bst button{width:var(--bola);height:var(--bola);border-radius:50%;background:#0b131de6;box-shadow:0 0 0 2px #05080d,0 4px 10px #000b}
+html.movel.movel #boosters .bst em,html.movel.movel #boosters.muitos .bst em{font-size:calc(var(--bola) * .5)}
+html.movel.movel #boosters .bst kbd,html.movel.movel #boosters.muitos .bst kbd{min-width:24px;height:23px;font-size:16px;line-height:22px;right:-3px;bottom:-3px}
+html.movel.movel #boosters .bst:not(.tem):not(.ativo) button{opacity:.62}
+html.movel.movel.deitado #boosters,html.movel.movel.deitado #boosters.muitos{gap:4px;left:194px;top:5px;--bola:58px}
+html.movel.movel.deitado.recolhido #boosters,html.movel.movel.deitado.recolhido #boosters.muitos{left:44px}
+/* quadro de cima: com folga em cima e embaixo, a barra da horda não come os botões (a letra varia de aparelho para aparelho) */
+html.movel.movel.pe #topo{padding:3px 6px;row-gap:6px;align-content:center}
+html.movel.movel.pe #topo .stats span{line-height:30px;padding:0 8px}
+html.movel.movel.pe #botoes{grid-column:1/-1}
+html.movel.movel.pe #botoes button{height:54px}
+/* painel da torre: cabe inteiro, sem cortar a última linha */
+html.movel.movel #sel .palco{height:170px}
+html.movel.movel.pe #sel.on{max-height:calc(100% - 242px)}
+html.movel.movel.pe #sel.on:not(.baixo){top:126px}
 </style></head><body>
 <div class="card" id="topo"><div class="marca"><span id="marca">Labirin<b>TON</b></span><small id="quem"></small></div>
   <div class="stats"><span id="s-money">$0</span><span id="s-wave">Horda 1</span><span id="s-lives" class="ic" title="vidas"></span><span id="s-cor" class="ic" title="vezes que ainda dá para ressuscitar"></span><span id="s-passos" title="passos da entrada até a saída"></span><span id="s-rec" title="recorde de hordas vencidas"></span></div>
   <div id="boosters"></div>
-  <div class="row" id="botoes"><button id="b-start" title="chamar a horda (espaço)">▶<i> Horda</i></button><button id="b-vel" title="velocidade: clique para mudar"><span id="vel-ico">▶▶</span><small id="vel-txt">1x</small></button><button id="b-desf" title="desfazer o último movimento"><span><svg viewBox="0 0 30 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 3 9l8 7M3 9h16c5 0 8 3 8 7s-3 6-7 6h-6"/></svg></span><small>undo</small></button><button id="b-mao" title="o Claude joga no automático"><span>🤖</span><small>auto</small></button><button id="b-menu" title="menu (tecla M)">☰<i> Menu</i></button></div>
+  <div class="row" id="botoes"><button id="b-start" title="chamar a horda (espaço)">▶<i> Horda</i></button><button id="b-vel" title="velocidade: clique para mudar"><span id="vel-ico">▶▶</span><small id="vel-txt">1x</small></button><button id="b-evo" title="fundir e evoluir tudo"><span>⬆</span><small>tudo</small></button><button id="b-desf" title="desfazer o último movimento"><span><svg viewBox="0 0 30 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 3 9l8 7M3 9h16c5 0 8 3 8 7s-3 6-7 6h-6"/></svg></span><small>undo</small></button><button id="b-mao" title="o Claude joga no automático"><span>🤖</span><small>auto</small></button><button id="b-menu" title="menu (tecla M)">☰<i> Menu</i></button></div>
   <div class="row so-normal"><small id="s-path" style="color:var(--fraco)"></small></div></div>
 <div id="esq">
  <div id="mapa"><canvas id="c"></canvas><div id="textos"></div><div id="chefe"><span></span><div><i></i></div></div><div id="trocas"></div><button id="b-tudo" title="mostrar o mapa inteiro (tecla 0)">⤢ Ver tudo</button><div id="robo"></div><div id="corre" hidden>⏩ Acelerando o finalzinho</div><div id="fim"></div><div id="aviso"></div><div id="fps"></div></div>

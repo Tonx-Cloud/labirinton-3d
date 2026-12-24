@@ -12,6 +12,13 @@ const b = document.createElement('button'); b.id = 'b-cam'; b.innerHTML = '<span
 let on = false, antes = 0;
 const meio = () => { const r = LAB.C.regiao; return [r.x + r.w / 2, r.y + r.h / 2]; };
 b.onclick = () => { on = !on; raiz.classList.toggle('cam', on); b.lastChild.textContent = on ? 'sair' : 'zoom'; if (!on) LAB.C.zoom(1, ...meio()); };
+// quem mexe com os dedos quer escolher a vista: a perseguição solta e o zoom fica como a pessoa deixar
+const cv = document.getElementById('c'), dedos = new Map();
+const larga = () => { if (!on) return; on = false; raiz.classList.remove('cam'); b.lastChild.textContent = 'zoom'; };
+cv.addEventListener('pointerdown', e => { dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size > 1) larga(); });
+cv.addEventListener('pointermove', e => { const a = dedos.get(e.pointerId); if (a && Math.hypot(e.clientX - a[0], e.clientY - a[1]) > 9) larga(); });
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => dedos.delete(e.pointerId));
+cv.addEventListener('wheel', larga, { passive: true });
 (function segue(agora) {
   requestAnimationFrame(segue); const k = 1 - Math.exp(-Math.min(.1, (agora - antes) / 1000) * 3.5); antes = agora;
   const C = LAB.C; if (!on || !C.regiao) return;

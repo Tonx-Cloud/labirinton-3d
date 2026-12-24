@@ -181,6 +181,23 @@ function funde(t) {
   }
   G.towers = G.towers.filter(v => !alvo.includes(v)); calcula(t); recompute(); ev({ type: 'merge', id: t.id, tipo: t.type, x: t.x, y: t.y, de }); return alvo.length;
 }
+// um toque funde todas as vizinhas iguais e evolui tudo o que der, sempre da torre mais forte para a mais fraca
+function fundeEEvolui(who) {
+  const forca = t => t.rate ? t.dmg / t.rate * (t.alvos || 1) : 0, ordem = () => [...G.towers].sort((a, b) => forca(b) - forca(a) || b.dano - a.dano);
+  const antes = pathCells().length - 1; let fundidas = 0, evoluidas = 0, gasto = 0;
+  for (const t of ordem()) if (G.towers.includes(t)) fundidas += funde(t);
+  for (const t of ordem()) {
+    let subiu = 0;
+    for (let u; (u = TOWERS[t.type].up[t.lvl]) && t.xp >= u.xp && G.money >= u.cost;) { G.money -= u.cost; G.porTipo[t.type].gasto += u.cost; t.lvl++; t.spent += u.cost; gasto += u.cost; subiu++; calcula(t); missoesDeEstagio(t); }
+    // quem já escolheu um caminho também sobe de grau
+    while (t.cam) { const r = mudaCaminho(t, null, who); if (!r.ok) break; gasto += r.custo; subiu++; }
+    if (subiu) evoluidas++;
+  }
+  if (!fundidas && !evoluidas) return { ok: false, error: 'nada para fundir nem evoluir agora (falta XP, dinheiro ou vizinha igual)' };
+  const depois = pathCells().length - 1;
+  say(who, `fundiu ${fundidas} e evoluiu ${evoluidas} torres por $${gasto} · caminho: ${antes} -> ${depois} passos`);
+  return { ok: true, fundidas, evoluidas, gasto, antes, depois, money: G.money };
+}
 function reset() {
   const recorde = G ? G.recorde : 0, recordeAntigo = G ? G.recordeAntigo : 0;
   G = { escala: ESCALA, congela: 0, nivel: G ? G.nivel || 'normal' : 'normal', oferenda: 0, guia: {}, vazou: 0, almas: 0, vidasMago: 0, coracoes: 3, boost: semCargas(), tick: 0, time: 0, phase: 'idle', wave: 1, money: 140, lives: 20, speed: G ? G.speed || 1 : 1, humano: G ? G.humano : true, estrutura: null, auto: false, nextId: 1, seq: 0, towers: [], zombies: [], queue: [], spawnT: 0, events: [], log: [], stats: { kills: 0, leaked: 0 }, over: null, pensando: '', narracao: '', narraN: 0, audio: null, dicas: [], pressao: 1, avanco: 0, ultimoAvanco: null, recorde, recordeAntigo, porTipo: Object.fromEntries(Object.keys(TOWERS).map(k => [k, { dano: 0, abates: 0, gasto: 0 }])), occ: Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => muro(c, r) ? -2 : 0)) };
@@ -667,12 +684,12 @@ function nasce(dados, pos) {
 }
 // ---------- desfazer: os 10 últimos movimentos de quem joga, até a próxima horda ----------
 // parado, a partida volta inteira como estava; com a horda andando, só dá para tirar a torre que acabou de colocar
-const passos = [], MUDA = ['place', 'sell', 'merge', 'upgrade', 'treina', 'spec', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas'];
+const passos = [], MUDA = ['place', 'sell', 'merge', 'upgrade', 'treina', 'spec', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas', 'tudo'];
 function act(a) {
   if (a.type === 'desfazer') return desfaz(a);
   const deQuemJoga = (a.who || 'claude') !== 'claude' && MUDA.includes(a.type), antes = deQuemJoga ? { tipo: a.type, onda: G.wave, foto: G.phase === 'idle' ? foto() : null, dinheiro: G.money } : null;
   const res = executa(a);
-  if (res.ok && ['place', 'upgrade', 'treina', 'spec', 'sell', 'merge', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas', 'oferenda', 'nivel', 'reset', 'advance', 'mao'].includes(a.type) && G.phase === 'idle') salvar();
+  if (res.ok && ['place', 'upgrade', 'treina', 'spec', 'sell', 'merge', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas', 'tudo', 'oferenda', 'nivel', 'reset', 'advance', 'mao'].includes(a.type) && G.phase === 'idle') salvar();
   if (res.ok) {
     if (antes) { antes.id = res.id; antes.custo = antes.dinheiro - G.money; passos.push(antes); if (passos.length > 10) passos.shift(); }
     else if (MUDA.includes(a.type) || ['start_wave', 'reset', 'voltar', 'revive', 'mao'].includes(a.type)) passos.length = 0; // o robô mexeu ou a partida virou outra
@@ -699,7 +716,7 @@ function executa(a) {
     if (a.type === 'place' && !a.reforco && !G.estrutura.some(([c, r]) => c === a.col && r === a.row)) return { ok: false, error: 'fora da estrutura do jogador' };
   }
   // com a pessoa jogando, nada do robô mexe na partida
-  if (G.humano && who === 'claude' && ['place', 'upgrade', 'spec', 'sell', 'merge', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas', 'oferenda', 'nivel', 'start_wave', 'boost', 'revive', 'reset', 'speed', 'say', 'auto'].includes(a.type)) return { ok: false, error: 'humano' };
+  if (G.humano && who === 'claude' && ['place', 'upgrade', 'spec', 'sell', 'merge', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas', 'tudo', 'oferenda', 'nivel', 'start_wave', 'boost', 'revive', 'reset', 'speed', 'say', 'auto'].includes(a.type)) return { ok: false, error: 'humano' };
   if (G.over && !['reset', 'voltar', 'revive', 'say', 'narra', 'roteiro', 'voz', 'dica', 'speed'].includes(a.type)) return { ok: false, error: 'jogo terminou: ' + G.over };
   switch (a.type) {
     case 'place': {
@@ -727,6 +744,7 @@ function executa(a) {
       G.money -= u.cost; G.porTipo[t.type].gasto += u.cost; t.lvl++; t.spent += u.cost; calcula(t); missoesDeEstagio(t);
       say(who, `evoluiu ${TOWERS[t.type].nome} #${t.id} para ${ESTAGIOS[t.type][t.lvl]} (estágio ${t.lvl + 1}) por $${u.cost}${a.note ? ' · ' + a.note : ''}`, t.c, t.r); return { ok: true, lvl: t.lvl, money: G.money };
     }
+    case 'tudo': return fundeEEvolui(who);
     case 'spec': {
       const t = G.towers.find(t => t.id === a.id); if (!t) return { ok: false, error: 'torre não existe' };
       const d = ANTIDOTOS[a.spec]; if (!d || d.torre !== t.type) return { ok: false, error: 'antídoto que não serve nesta torre' };

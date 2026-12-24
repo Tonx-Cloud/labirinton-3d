@@ -4,7 +4,7 @@ export const guarda = { le(k) { try { return localStorage.getItem('labirinton-' 
 w.onmessage = ({ data }) => { if (data.salva) { guarda.poe('partida', data.salva); return; } if (data.ponto) { guarda.poe('guardada', data.ponto); return; } const f = espera.get(data.n); espera.delete(data.n); if (f) f(data.r); };
 w.onerror = e => { document.getElementById('falha').textContent = 'O jogo não conseguiu começar neste navegador. Atualize o navegador e tente de novo. (' + (e.message || 'worker') + ')'; };
 export const motor = (q, d) => new Promise(r => { espera.set(++n, r); w.postMessage({ n, q, d }); });
-export const act = a => motor('act', { who: 'voce', ...a });
+export const act = a => motor('act', { who: 'voce', ...a }).then(r => { if (a.type === 'start_wave' && r.ok) motor('foto').then(f => guarda.poe('partida', f)); return r; });
 // a partida de antes da escala nova é convertida ao abrir; a original fica guardada para poder voltar
 const velha = guarda.le('partida'); if (velha && !velha.includes('"escala":') && !guarda.le('antes-escala')) guarda.poe('antes-escala', velha);
 export const inicio = motor('inicio', { partida: guarda.le('partida'), guardada: guarda.le('guardada') });
