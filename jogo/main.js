@@ -125,7 +125,7 @@ const monta = (x, y, z, rx, ry, rz, sx, sy = sx, sz = sx) => m4.compose(v3.set(x
 const suave = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 const chance = (porSegundo, dt) => Math.random() < porSegundo * dt * fx.part.taxa;
 
-const ALTA = 1.25, ARMA = 1.5, ARMA_Y = 1.7; // a arma é o destaque; a base só sustenta
+const ALTA = 1.25, ARMA = 1.12, ARMA_Y = 1.7; // a arma é o destaque, mas cabe na casa
 function poeTorre(d, x, y, z, giro, esc, fase, clarao, apagada, pronta, recuo = 0, torce = 0, cab = esc) {
   const l = loteTorre(d.type, d.lvl, d.mae); l.b.poe(monta(x, y, z, 0, torce + RUMO, 0, esc, esc * ALTA, esc), fase, clarao, apagada, pronta);
   l.c.poe(monta(x - Math.cos(giro) * recuo, y + l.altura * esc * ALTA, z + Math.sin(giro) * recuo, 0, giro + torce, recuo * 1.2, cab * ARMA, cab * ARMA_Y, cab * ARMA), fase, clarao, apagada, 0); return l;
