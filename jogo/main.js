@@ -77,7 +77,7 @@ function lendo() {
   for (const e of novos) {
     seenEv = e.seq; const x = e.x != null ? X(e.x) : 0, z = e.y != null ? Z(e.y) : 0;
     if (primeiro) continue;
-    if (e.type === 'shot') { const o = torres.get(e.tower); if (!o) continue; if (e.kind === 'mage') { const q = tiros.find(s => s.o === o && s.alvo === e.alvo); if (q) { q.t0 = Math.max(q.t0, t - .1); continue; } } tiros.push({ o, alvo: e.alvo, mae: e.mae, kind: e.kind, lvl: o.d.lvl, x: X(e.x2), z: Z(e.y2), aoe: e.aoe / 40, h: e.voa ? VOO : .4, voa: e.voa, t0: t + Math.min(passo, (e.t - t0ev) / Math.max(1, S.speed)) }); atirou = e.kind; som(e.kind); }
+    if (e.type === 'shot') { const o = torres.get(e.tower); if (!o) continue; if (e.kind === 'mage') { const q = tiros.find(s => s.o === o && s.alvo === e.alvo); if (q) { q.t0 = Math.max(q.t0, t - .1); continue; } } tiros.push({ o, alvo: e.alvo, mae: e.mae, kind: e.kind, lvl: o.d.lvl, x: X(e.x2), z: Z(e.y2), aoe: e.aoe / 40, h: e.voa ? VOO : bichos.get(e.alvo)?.d.kind === 'chefe' ? 1.45 : .4, voa: e.voa, t0: t + Math.min(passo, (e.t - t0ev) / Math.max(1, S.speed)) }); atirou = e.kind; som(e.kind); }
     else if (e.type === 'estilhaco') estilhas.push({ x, z, ate: e.ate.map(([a, b]) => [X(a), Z(b)]), t0: t + .2 });
     else if (e.type === 'coracao') { som('coracao'); C.tela.vida.value = .45; texto('+1 ♥ ROUBADO', x, 1.4, z, '#ff8fab', 'gde', 2.2); fx.part.estouro(x, .5, z, 26, ['#ff4d6d', '#ffd0dc'], { vel: 1.8, sobe: 1.8, grav: .6, vida: 1.2, tam: .16 }); fx.chao.onda(x, z, .2, 1.4, '#ff4d6d', .8); }
     else if (e.type === 'maldicao') { som('maldicao'); pragas.push({ x: X(e.x1), z: Z(e.y1), x2: x, z2: z, t0: t }); }
@@ -209,8 +209,8 @@ function desenhaBichos(t, dt, gelado) {
   for (const b of bichos.values()) {
     const d = b.d, k = Math.min(1.15, (t - b.t0) / Math.max(.05, passo * 1.12)), px = b.x, pz = b.z; b.x = b.ax + (b.bx - b.ax) * k; b.z = b.az + (b.bz - b.az) * k;
     const vx = b.x - px, vz = b.z - pz, v = Math.hypot(vx, vz), soprado = d.soprado || b.soprado > t; if (v > .001 && !soprado) { const q = 1 - Math.exp(-dt * 7); b.dx += (vx / v - b.dx) * q; b.dz += (vz / v - b.dz) * q; }
-    const necro = d.necro ? (d.louco ? 2 : 1) : 0, l = b.l = loteBicho(d.lote, d.bi, necro), chefe = d.kind === 'chefe', m = l.marcas, nasce = Math.min(1, (t - b.nasceu) / .25), esc = (chefe ? .92 : d.sub ? .74 : 1.12) * (d.filho ? .66 : 1) * (d.passo === 'veloz' ? .84 : d.passo === 'pesado' ? 1.24 : 1) * nasce, cong = gelado > .3;
-    const anda = cong ? 0 : Math.abs(Math.sin(t * (m.has('mola') ? 5 : 7) + b.fase)), quica = m.has('mola') ? anda * .24 : anda * .045, y = l.chao * esc + .03 + quica + (d.voa ? VOO + .1 * Math.sin(t * 3 + b.fase) : necro ? .25 + .1 * Math.sin(t * 2.4) : soprado ? .12 : altura(b.x, b.z)), rumo = V ? -b.dz : b.dx, amassa = cong ? 1 : 1 + .05 * Math.sin(t * 14 + b.fase);
+    const necro = d.necro ? (d.louco ? 2 : 1) : 0, l = b.l = loteBicho(d.lote, d.bi, necro), chefe = d.kind === 'chefe', m = l.marcas, nasce = Math.min(1, (t - b.nasceu) / .25), esc = (chefe ? 1.2 : d.sub ? .74 : 1.12) * (d.filho ? .66 : 1) * (d.passo === 'veloz' ? .84 : d.passo === 'pesado' ? 1.24 : 1) * nasce, cong = gelado > .3;
+    const anda = cong ? 0 : Math.abs(Math.sin(t * (m.has('mola') ? 5 : 7) + b.fase)), quica = m.has('mola') ? anda * .24 : anda * .045, y = l.chao * esc + .03 + quica + (d.voa ? VOO + .1 * Math.sin(t * 3 + b.fase) : necro ? .25 + .1 * Math.sin(t * 2.4) : soprado ? .12 : chefe ? 1.05 + .16 * Math.sin(t * 2.4) : altura(b.x, b.z)), rumo = V ? -b.dz : b.dx, amassa = cong ? 1 : 1 + .05 * Math.sin(t * 14 + b.fase);
     b.lento += ((d.lento ? 1 : 0) - b.lento) * Math.min(1, dt * 8); b.clarao *= Math.exp(-dt * 12);
     monta(b.x, y, b.z, 0, RUMO + rumo * .6 + (soprado ? t * 13 : 0) + (cong ? 0 : .07 * Math.sin(t * 5 + b.fase)), rumo * -.1 + (soprado ? .35 : 0), esc * (2 - amassa), esc * amassa, esc * (2 - amassa));
     if (d.invis) l.f.poe(m4, b.fase); else l.l.poe(m4, b.fase, b.clarao, 0, b.lento * .95);
@@ -460,7 +460,7 @@ let qual = 'alta'; function mudaQ(q) { qual = q; fx.part.taxa = C.qualidade(q).p
 el('b-q').onclick = () => { const o = Object.keys(QUALIDADES); mudaQ(o[(o.indexOf(qual) + 1) % o.length]); };
 function escala() {
   const b = document.body, f = fixo(), [W, H] = movel ? (V ? [540, Math.round(540 * innerHeight / innerWidth)] : [Math.round(540 * innerWidth / innerHeight), 540]) : V ? [1080, 1920] : [1600, 900]; let k = 1; b.style.width = movel ? W + 'px' : ''; b.style.height = movel ? H + 'px' : ''; if (f) { k = Math.min(innerWidth / W, innerHeight / H); b.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; } else b.style.transform = '';
-  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 172, w: W - 6, h: H - 172 - 108 } : { x: 190, y: 4, w: W - 190 - 208, h: H - 8 }) : V ? { x: 6, y: 232, w: 1068, h: 1516 } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
+  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 172, w: W - 6, h: H - 172 - 108 } : (document.documentElement.classList.contains('recolhido') ? { x: 40, y: 4, w: W - 80, h: H - 8 } : { x: 190, y: 4, w: W - 190 - 208, h: H - 8 })) : V ? { x: 6, y: 232, w: 1068, h: 1516 } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
 }
 // tudo que está preso a um ponto do mapa acompanha a lente
 function aoVer() {
@@ -498,3 +498,5 @@ inicio.then(({ horda, torres }) => {
 window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
 import('./previsao.js'); // botão de detalhes da horda
+
+import('./recolher.js'); // celular deitado: recolher os painéis
