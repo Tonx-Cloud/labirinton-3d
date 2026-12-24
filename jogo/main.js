@@ -1,18 +1,18 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=d27641e00b';
-import { criaCena, QUALIDADES, X, Z } from './cena.js?v=d27641e00b';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, dourada, COR, BORDA } from './torres3d.js?v=d27641e00b';
-import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=d27641e00b';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, forca } from './efeitos.js?v=d27641e00b';
-import { som, somEvolucao, ligarSom } from './som.js?v=d27641e00b';
-import { motor, act, inicio, guarda } from './ligacao.js?v=d27641e00b';
-import { materialUnico } from './kit.js?v=d27641e00b';
-import { POSES } from './pensador.js?v=d27641e00b';
-import { criaEstatua } from './estatua.js?v=d27641e00b';
-import { criaPainel } from './painel.js?v=d27641e00b';
-import { criaParidade } from './paridade.js?v=d27641e00b';
-import './falas.js?v=d27641e00b';
-import { volumeFala, abaixa } from './som.js?v=d27641e00b';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=cd3e939715';
+import { criaCena, QUALIDADES, X, Z } from './cena.js?v=cd3e939715';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, dourada, COR, BORDA } from './torres3d.js?v=cd3e939715';
+import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=cd3e939715';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, forca } from './efeitos.js?v=cd3e939715';
+import { som, somEvolucao, ligarSom } from './som.js?v=cd3e939715';
+import { motor, act, inicio, guarda } from './ligacao.js?v=cd3e939715';
+import { materialUnico } from './kit.js?v=cd3e939715';
+import { POSES } from './pensador.js?v=cd3e939715';
+import { criaEstatua } from './estatua.js?v=cd3e939715';
+import { criaPainel } from './painel.js?v=cd3e939715';
+import { criaParidade } from './paridade.js?v=cd3e939715';
+import './falas.js?v=cd3e939715';
+import { volumeFala, abaixa } from './som.js?v=cd3e939715';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -53,7 +53,8 @@ const losango = new Lote(modeloLosango(), C.unico, 900, false), coroa = new Lote
 const soltos = [casca, escudo, bala, dardo, caco, brisa, ventania, geada, losango, coroa, joia, asa, cachecol, argola]; for (const l of soltos) cena.add(l.m); for (const l of [brisa, ventania]) l.m.renderOrder = 5;
 
 // ---------- textos que voam ----------
-function texto(t, x, y, z, cor, classe = '', dur = 1.5) { if (t.endsWith('PAREDE!') && [...el('textos').children].some(n => n.textContent === t)) return; // vários pulando juntos: um aviso basta
+// o Ton quer ver os bichos e as torres: nada de texto por cima do tabuleiro, só a resposta a um toque que não deu
+function texto(t, x, y, z, cor, classe = '', dur = 1.5) { if (t !== 'BLOQUEADO') return; if (t.endsWith('PAREDE!') && [...el('textos').children].some(n => n.textContent === t)) return; // vários pulando juntos: um aviso basta
   const d = document.createElement('div'); d.className = 'voa ' + classe; d.textContent = t; d.style.color = cor; d.style.setProperty('--d', dur + 's'); const [px, py] = C.projeta(x, y, z), w = largura(); el('textos').appendChild(d); const m = d.offsetWidth / 2 + 14; d.style.left = Math.max(m, Math.min(w - m, px)) + 'px'; d.style.top = Math.max(movel ? (V ? 190 : 40) : V ? 270 : fixo() ? 146 : 36, py) + 'px'; if (comZoom() || m * 2 > w) cabeNaTela(d, px, py); // sem zoom, só o que não cabe na largura (celular em pé)
   setTimeout(() => d.remove(), dur * 1000); while (el('textos').children.length > 18) el('textos').children[2].remove(); }
 const largura = () => !V && !movel && fixo() ? 1288 : C.dims[0];
@@ -424,7 +425,7 @@ function hud() {
   el('vel-ico').textContent = S.speed === 0 ? '⏸' : '▶▶'; el('vel-txt').textContent = S.speed === 0 ? 'pausado' : S.speed + 'x'; el('b-vel').className = S.speed > 1 ? 'on' : '';
   el('s-money').textContent = '$' + num(S.money); poe('s-lives', `<i>♥<sup>${String(S.lives).replace('.', ',')}</sup></i>`); poe('s-cor', `<i class="${S.coracoes ? '' : 'gasto'}">✚<sup>${S.coracoes}</sup></i>`); poe('s-passos', `👣 ${S.path_steps}<small>passos</small>`); el('s-wave').textContent = 'Horda ' + S.wave; el('s-rec').textContent = '🏆 ' + S.recorde;
   el('s-path').textContent = 'caminho: ' + S.path_steps + ' passos' + (S.phase === 'running' ? ' · faltam ' + (S.queue_restante + S.zombies.length) + ' micróbios' : '');
-  el('b-start').disabled = S.phase === 'running' || !!S.over; el('b-auto').className = S.auto ? 'on' : '';
+  const bs = el('b-start'); bs.disabled = !!S.over; bs.classList.toggle('correndo', S.phase === 'running' && !S.auto); bs.classList.toggle('seguido', !!S.auto); if (bs.firstChild.textContent !== (S.auto ? '🔁' : '▶')) bs.firstChild.textContent = S.auto ? '🔁' : '▶'; el('b-auto').className = S.auto ? 'on' : '';
   el('corre').hidden = !S.acelerado; painel.pinta(pick, usa); pintaTroca(); mostraRobo();
   const ch = S.zombies.find(z => z.kind === 'chefe') || S.zombies.find(z => z.sub); el('chefe').classList.toggle('on', !!ch && !S.over); if (ch) { el('chefe').firstChild.textContent = `${ch.kind === 'chefe' ? '👑' : '⭐'} ${ch.nome}  ·  ${num(ch.hp)}`; el('chefe').querySelector('i').style.width = 100 * ch.hp / ch.maxhp + '%'; poeChefe(); }
   for (const l of S.log) if (l.n > seenLog) {
@@ -484,7 +485,7 @@ function clica(e) {
   const h = casaDe(e); if (!h) return; const hit = S.towers.find(t => t.col === h.c && t.row === h.r); if (hit) { painel.solta(); sel = hit.id; return; }
   const aberta = caixinha() && sel != null; sel = null; painel.solta(); if (aberta || !podeMexer()) return; joga({ type: 'place', tower: pick, col: h.c, row: h.r });
 }
-el('b-vel').onclick = () => act({ type: 'speed', value: VELS[(VELS.indexOf(S.speed) + 1) % VELS.length] }); el('b-start').onclick = () => joga({ type: 'start_wave' }); el('b-auto').onclick = () => act({ type: 'auto', on: !S.auto });
+el('b-vel').onclick = () => act({ type: 'speed', value: VELS[(VELS.indexOf(S.speed) + 1) % VELS.length] }); el('b-start').onclick = () => play(); el('b-auto').onclick = () => act({ type: 'auto', on: !S.auto });
 // ---------- menu: o que se usa pouco; aberto, o jogo espera ----------
 function menu(abre) { motor('ativa', jogando && !abre && !document.hidden); el('menu').classList.toggle('on', abre); }
 el('b-menu').onclick = () => menu(!el('menu').classList.contains('on')); el('m-x').onclick = () => menu(false); el('menu').onclick = e => { if (e.target === el('menu')) menu(false); };
@@ -512,6 +513,14 @@ el('b-opina').onclick = () => {
 const todas = type => joga({ type }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(type === 'tudo' ? `Evoluiu ${r.evoluidas} por $${num(r.gasto)}.` : `Fundiu ${r.fundidas}. Caminho: ${r.antes} → ${r.depois} passos.${S.phase === 'running' ? '' : ' Não era isso? Toque em ↩.'}`, true); } });
 el('b-evo').onclick = () => todas('tudo');
 el('b-fundir').onclick = () => S && S.phase === 'running' ? pergunta('Fundir tudo?', 'Com a horda rodando não dá para desfazer. Fundir abre espaços no labirinto.', [['⧉ Fundir', 'ok', () => todas('fundirTodas')]]) : todas('fundirTodas');
+// um toque solta a horda; dois seguidos ligam o play contínuo; com ele ligado, um toque desliga
+let toquePlay = 0;
+function play() {
+  const agora = Date.now(), duplo = agora - toquePlay < 600; toquePlay = agora;
+  if (S.auto) { toquePlay = 0; act({ type: 'auto', on: false }); return void aviso('Play contínuo desligado.'); }
+  if (duplo) { toquePlay = 0; act({ type: 'auto', on: true }); return void aviso('Play contínuo: uma horda atrás da outra. Toque no play para parar.', true); }
+  if (S.phase !== 'running') joga({ type: 'start_wave' });
+}
 el('b-desf').onclick = () => joga({ type: 'desfazer' }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso('desfeito'); } });
 el('b-mao').onclick = () => { menu(false); sel = troca = null; painel.solta(); act({ type: 'mao', on: !S.humano }); };
 // vira sem recarregar: a partida continua de onde está
@@ -559,8 +568,8 @@ inicio.then(({ horda, torres }) => {
 });
 window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=d27641e00b'); // botão de detalhes da horda
+import('./previsao.js?v=cd3e939715'); // botão de detalhes da horda
 
-import('./recolher.js?v=d27641e00b'); // celular deitado: recolher os painéis
-import('./camera.js?v=d27641e00b'); // câmera no bicho da frente
-import('./cardhorda.js?v=d27641e00b'); // card da horda no celular em pé
+import('./recolher.js?v=cd3e939715'); // celular deitado: recolher os painéis
+import('./camera.js?v=cd3e939715'); // câmera no bicho da frente
+import('./cardhorda.js?v=cd3e939715'); // card da horda no celular em pé

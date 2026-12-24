@@ -1,15 +1,15 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=d27641e00b';
-import './lotes.js?v=d27641e00b';
-import './antidotos.js?v=d27641e00b';
-import './carac.js?v=d27641e00b';
-import './caminhos.js?v=d27641e00b';
-import './guia.js?v=d27641e00b';
-import { reorganiza } from './magia.js?v=d27641e00b';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=d27641e00b';
-import { caminho as rota } from './improvisa.js?v=d27641e00b';
+import './torres.js?v=cd3e939715';
+import './lotes.js?v=cd3e939715';
+import './antidotos.js?v=cd3e939715';
+import './carac.js?v=cd3e939715';
+import './caminhos.js?v=cd3e939715';
+import './guia.js?v=cd3e939715';
+import { reorganiza } from './magia.js?v=cd3e939715';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=cd3e939715';
+import { caminho as rota } from './improvisa.js?v=cd3e939715';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -1349,7 +1349,7 @@ function preve(partida) {
 }
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
 const RESPONDE = {
-  inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); G.humano = true; ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
+  inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); G.humano = true; G.auto = false; ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
   ativa: v => { ativa = v; return true; }, estado: () => ({ ...state(), pensa }), act: a => act(a), foto, preve: d => preve(d),
   pode: a => { const e = canPlace(a.type, a.col, a.row); return { ok: !e, error: e }; },
 };
