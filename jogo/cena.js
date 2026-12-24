@@ -42,10 +42,20 @@ export function criaCena(canvas, emPe = false) {
   // plataforma
   estatico.caixa(22.7, .5, 14.7, mat('#2c3440', .6, .3), { pos: [0, -.31, 0] }, .12); estatico.caixa(23.1, .5, 15.1, mat('#1b212a', .5, .5), { pos: [0, -.72, 0] }, .15);
   for (const s of [-1, 1]) { estatico.caixa(22.9, .07, .07, luz('#ffb13b', 1.3), { pos: [0, -.42, s * 7.42] }, .01); estatico.caixa(.07, .07, 14.9, luz('#ffb13b', 1.3), { pos: [s * 11.42, -.42, 0] }, .01); }
-  // portões: colunas, viga e runas
+  // portais medievais sem porta: dois pilares de pedra e um arco de aduelas, de frente para quem olha
+  const PEDRAS = ['#bfb2a2', '#8f8378'], R = .9, H0 = 1.3;
   for (const [x, z, cor] of [[-10.5, -.5, '#37e06b'], [10.5, .5, '#ff4343']]) {
-    for (const s of [-1, 1]) { estatico.caixa(.5, 1.05, .26, mat('#59636f', .45, .6), { pos: [x, .52, z + s * .56], ao: .5 }, .05); estatico.caixa(.52, .07, .28, luz(cor, 2.2), { pos: [x, .8, z + s * .56] }, .01); estatico.bola(.13, luz(cor, 2.6), { pos: [x, 1.16, z + s * .56] }, 10); }
-    estatico.caixa(.98, .05, .84, luz(cor, .42), { pos: [x, .02, z] }, .02);
+    for (const s of [-1, 1]) {
+      estatico.caixa(.7, .22, .62, mat(PEDRAS[1], .9, 0), { pos: [x, .11, z + s * R], ao: .3 }, .04); // soco
+      for (let k = 0; k < 3; k++) estatico.caixa(.56, .36, .48, mat(PEDRAS[k % 2], .88, 0), { pos: [x, .4 + k * .36, z + s * R] }, .04);
+      estatico.caixa(.68, .13, .6, mat(PEDRAS[0], .8, 0), { pos: [x, H0 + .04, z + s * R] }, .02); // capitel
+    }
+    for (let k = 0; k < 9; k++) { const a = PI * (k + .5) / 9, giro = [PI / 2 - a, 0, 0];
+      estatico.caixa(.56, .42, PI * R / 9 * .97, mat(PEDRAS[k % 2], .88, 0), { pos: [x, H0 + .08 + Math.sin(a) * R, z + Math.cos(a) * R], rot: giro }, .03);
+      estatico.caixa(.58, .045, PI * (R - .23) / 9 * .7, luz(cor, 1.7), { pos: [x, H0 + .08 + Math.sin(a) * (R - .23), z + Math.cos(a) * (R - .23)], rot: giro }, .01); }
+    estatico.caixa(.66, .56, .32, mat('#d6c9b8', .7, 0), { pos: [x, H0 + .12 + R, z] }, .04); // pedra-chave
+    estatico.bola(.17, luz(cor, 2.8), { pos: [x, H0 + .6 + R, z] }, 10);
+    estatico.caixa(.98, .05, 1.2, luz(cor, .18), { pos: [x, .02, z] }, .02);
   }
   const vazio = new T.InstancedBufferAttribute(new Float32Array(4), 4);
   const mE = new T.InstancedMesh(estatico.fim().setAttribute('inst', vazio), unico, 1); mE.setMatrixAt(0, new T.Matrix4()); mE.castShadow = mE.receiveShadow = true; mE.frustumCulled = false; cena.add(mE);
@@ -138,6 +148,7 @@ export function criaCena(canvas, emPe = false) {
   }
   // acha a distância em que a arena inteira cabe na região livre da tela (entre os painéis)
   const cantos = []; for (const x of [-11.1, 11.1]) for (const z of [-7.1, 7.1]) for (const y of [0, .55]) cantos.push(new T.Vector3(x, y, z));
+  cantos.push(new T.Vector3(-10.5, 2.7, -.5), new T.Vector3(10.5, 2.7, .5)); // o topo dos portais também tem de caber
   const v3 = new T.Vector3(); let camBase = new T.Vector3();
   function enquadra(r) {
     regiao = r; const ELEV = (emPe ? 64 : 56) * PI / 180; cam.aspect = L / A; cam.clearViewOffset(); let lo = 20, hi = 105, cx = 0, cy = 0;

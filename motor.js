@@ -835,10 +835,29 @@ async function robo() {
   }
 }
 
+// ---------- desfazer: os 10 últimos movimentos de quem joga, até a próxima horda ----------
+const passos = [], MUDA = ['place', 'sell', 'merge', 'upgrade', 'spec', 'mae', 'troca'];
+function acao(a) {
+  if (a.type === 'desfazer') return desfaz();
+  const antes = a.who === 'voce' && MUDA.includes(a.type) ? { tipo: a.type, onda: G.wave, foto: G.phase === 'idle' ? foto() : null, dinheiro: G.money } : null;
+  const r = act(a);
+  if (antes && r.ok) { antes.id = r.id; antes.custo = antes.dinheiro - G.money; passos.push(antes); if (passos.length > 10) passos.shift(); }
+  if (r.ok && ['start_wave', 'reset', 'voltar', 'revive'].includes(a.type)) passos.length = 0;
+  return r;
+}
+function desfaz() {
+  const p = passos.at(-1); if (!p || p.onda !== G.wave) return { ok: false, error: 'nada para desfazer' };
+  if (G.phase === 'idle' && p.foto) { const { seq, nextId, tick, time } = G; carregar(p.foto); Object.assign(G, { seq, nextId, tick, time }); }
+  else if (p.tipo === 'place') {
+    const t = G.towers.find(v => v.id === p.id); if (!t) return { ok: false, error: 'essa torre já não está no tabuleiro' };
+    G.towers = G.towers.filter(v => v !== t); G.occ[t.r][t.c] = 0; G.money += p.custo; G.porTipo[t.type].gasto -= p.custo; recompute();
+  } else return { ok: false, error: 'isso só dá para desfazer entre uma horda e outra' };
+  passos.pop(); say('voce', 'desfez o último movimento'); salvar(); return { ok: true };
+}
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
 const RESPONDE = {
   inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
-  ativa: v => { ativa = v; return true; }, estado: () => state(), act: a => act(a), foto,
+  ativa: v => { ativa = v; return true; }, estado: () => state(), act: a => acao(a), foto,
   pode: a => { const e = canPlace(a.type, a.col, a.row); return { ok: !e, error: e }; },
 };
 onmessage = ({ data: { n, q, d } }) => { let r; try { r = RESPONDE[q](d); } catch (e) { r = { ok: false, error: String(e) }; } postMessage({ n, r }); };

@@ -9,11 +9,11 @@ export function ligarSom(liga){
  const b=document.getElementById('b-som');b.textContent=liga?'🔊 Som':'🔇 Som';b.className=liga?'on':'';
 }
 // música de fundo: ponha o arquivo em musica/ e o nome dele aqui; vazio, o controle fica escondido
-const MUSICA='floresta-flauta.wav';let musica=null,ganhoMusica=null;
+const MUSICAS=['floresta-A.mp3','floresta-B.mp3','floresta-C.mp3','floresta-D.mp3'];let vez=0;/* tocam em rodízio */let musica=null,ganhoMusica=null;
 function aplicaVolumes(){
- if(!AC)return;mestre.gain.value=somLigado?nivel('vol')*abafa:0;if(!MUSICA)return;
+ if(!AC)return;mestre.gain.value=somLigado?nivel('vol')*abafa:0;if(!MUSICAS.length)return;
  // passa pelo mesmo AudioContext porque o iPhone ignora o volume de um áudio comum
- if(!musica){musica=new Audio(new URL('../musica/'+MUSICA,import.meta.url));musica.loop=true;ganhoMusica=AC.createGain();AC.createMediaElementSource(musica).connect(ganhoMusica).connect(AC.destination)}
+ if(!musica){const faixa=()=>new URL('../musica/'+MUSICAS[vez%MUSICAS.length],import.meta.url);musica=new Audio(faixa());musica.onended=()=>{vez++;musica.src=faixa();musica.play().catch(()=>{})};ganhoMusica=AC.createGain();AC.createMediaElementSource(musica).connect(ganhoMusica).connect(AC.destination)}
  ganhoMusica.gain.value=nivel('vol-musica')*abafa;if(somLigado&&nivel('vol-musica')>0&&!document.hidden)musica.play().catch(()=>{});else musica.pause();
 }
 document.addEventListener('visibilitychange',aplicaVolumes);
@@ -59,5 +59,5 @@ document.getElementById('b-som').onclick=()=>{ligarSom(!somLigado);guarda.poe('s
 // mexer no volume com o som desligado liga o som; ao soltar, um efeito de amostra
 const acorda=()=>{if(somLigado)aplicaVolumes();else{ligarSom(true);guarda.poe('som','1')}};
 controle('vol',acorda,()=>som('evolui'));
-if(MUSICA){document.getElementById('l-musica').hidden=false;controle('vol-musica',acorda)}
+if(MUSICAS.length){document.getElementById('l-musica').hidden=false;controle('vol-musica',acorda)}
 
