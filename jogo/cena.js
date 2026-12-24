@@ -1,5 +1,5 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=d27641e00b';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },

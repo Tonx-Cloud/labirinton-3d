@@ -1,6 +1,6 @@
 // Booster Reorganizar: testa vários desenhos de labirinto, distribui as torres pelos dados de cada uma e fica com o que
 // mais machuca: dano por segundo x tempo que o bicho passa no alcance. O caminho nunca fica mais curto do que estava.
-import { caminho } from './improvisa.js';
+import { caminho } from './improvisa.js?v=d27641e00b';
 const CS = 40;
 
 const vazia = g => Array.from({ length: g.rows }, () => Array(g.cols).fill(0));

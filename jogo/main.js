@@ -1,18 +1,18 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js';
-import { criaCena, QUALIDADES, X, Z } from './cena.js';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, dourada, COR, BORDA } from './torres3d.js';
-import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, forca } from './efeitos.js';
-import { som, somEvolucao, ligarSom } from './som.js';
-import { motor, act, inicio, guarda } from './ligacao.js';
-import { materialUnico } from './kit.js';
-import { POSES } from './pensador.js';
-import { criaEstatua } from './estatua.js';
-import { criaPainel } from './painel.js';
-import { criaParidade } from './paridade.js';
-import './falas.js';
-import { volumeFala, abaixa } from './som.js';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=d27641e00b';
+import { criaCena, QUALIDADES, X, Z } from './cena.js?v=d27641e00b';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, dourada, COR, BORDA } from './torres3d.js?v=d27641e00b';
+import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=d27641e00b';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, forca } from './efeitos.js?v=d27641e00b';
+import { som, somEvolucao, ligarSom } from './som.js?v=d27641e00b';
+import { motor, act, inicio, guarda } from './ligacao.js?v=d27641e00b';
+import { materialUnico } from './kit.js?v=d27641e00b';
+import { POSES } from './pensador.js?v=d27641e00b';
+import { criaEstatua } from './estatua.js?v=d27641e00b';
+import { criaPainel } from './painel.js?v=d27641e00b';
+import { criaParidade } from './paridade.js?v=d27641e00b';
+import './falas.js?v=d27641e00b';
+import { volumeFala, abaixa } from './som.js?v=d27641e00b';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -559,8 +559,8 @@ inicio.then(({ horda, torres }) => {
 });
 window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js'); // botão de detalhes da horda
+import('./previsao.js?v=d27641e00b'); // botão de detalhes da horda
 
-import('./recolher.js'); // celular deitado: recolher os painéis
-import('./camera.js'); // câmera no bicho da frente
-import('./cardhorda.js'); // card da horda no celular em pé
+import('./recolher.js?v=d27641e00b'); // celular deitado: recolher os painéis
+import('./camera.js?v=d27641e00b'); // câmera no bicho da frente
+import('./cardhorda.js?v=d27641e00b'); // card da horda no celular em pé

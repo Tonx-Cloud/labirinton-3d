@@ -1,9 +1,9 @@
 // Página evolucao.html: retrato 3D das 57 torres e de todos os inimigos, com os números de cada estágio.
-import { T } from './kit.js';
-import { criaCena } from './cena.js';
-import { modeloTorre, COR } from './torres3d.js';
-import { evolucao } from './timbres.js';
-import { modeloBicho, fichaBicho } from './bichos3d.js';
+import { T } from './kit.js?v=d27641e00b';
+import { criaCena } from './cena.js?v=d27641e00b';
+import { modeloTorre, COR } from './torres3d.js?v=d27641e00b';
+import { evolucao } from './timbres.js?v=d27641e00b';
+import { modeloBicho, fichaBicho } from './bichos3d.js?v=d27641e00b';
 const C = criaCena(document.getElementById('oficina')), M4 = () => new T.Matrix4(), el = id => document.getElementById(id);
 const partes = (tipo, i, x = 0, z = 0) => { const m = modeloTorre(tipo, i), g = tipo === 'mage' ? -.95 : m.vira ? .45 : 0; return [[m.base, M4().setPosition(x, 0, z)], [m.cabeca, M4().makeRotationY(g).setPosition(x, m.altura, z)]]; };
 const num = v => (v < 100 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('pt-BR'), respira = () => new Promise(r => setTimeout(r));

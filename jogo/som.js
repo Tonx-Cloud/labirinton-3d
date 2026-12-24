@@ -1,6 +1,6 @@
 // Sons gerados na hora pelo navegador, sem nenhum arquivo de áudio.
-import{evolucao}from'./timbres.js';
-import{guarda}from'./ligacao.js';
+import{evolucao}from'./timbres.js?v=d27641e00b';
+import{guarda}from'./ligacao.js?v=d27641e00b';
 let AC=null,mestre=null,ruidoBuf=null,somLigado=false,ultimo={},abafa=1;
 const nivel=id=>document.getElementById(id).value/100;
 export function ligarSom(liga){
