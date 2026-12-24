@@ -147,16 +147,26 @@ html.movel{overflow:hidden;background:#05070b;overscroll-behavior:none}canvas#c{
 #robo .tempo u{display:block;height:100%;background:var(--ouro);transform-origin:left;animation:enche-tempo linear both}
 @keyframes enche-tempo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #robo .pensador .rolo,#robo .pensador .ideia{animation-duration:3s}
-/* boosters: bolinhas soltas na lateral esquerda, para o dedo achar */
-html.movel.movel #boosters,html.movel.movel #boosters.muitos{position:fixed;z-index:6;display:flex;flex-direction:column;gap:6px;width:auto;--bola:60px}
-html.movel.movel.pe #boosters,html.movel.movel.pe #boosters.muitos{left:4px;top:176px}
-html.movel.movel #boosters .bst,html.movel.movel #boosters.muitos .bst{width:auto;min-width:0;flex-direction:column;gap:0}
-html.movel.movel #boosters .bst button,html.movel.movel #boosters.muitos .bst button{width:var(--bola);height:var(--bola);border-radius:50%;background:#0b131de6;box-shadow:0 0 0 2px #05080d,0 4px 10px #000b}
-html.movel.movel #boosters .bst em,html.movel.movel #boosters.muitos .bst em{font-size:calc(var(--bola) * .5)}
-html.movel.movel #boosters .bst kbd,html.movel.movel #boosters.muitos .bst kbd{min-width:24px;height:23px;font-size:16px;line-height:22px;right:-3px;bottom:-3px}
-html.movel.movel #boosters .bst:not(.tem):not(.ativo) button{opacity:.62}
-html.movel.movel.deitado #boosters,html.movel.movel.deitado #boosters.muitos{gap:4px;left:194px;top:5px;--bola:58px}
-html.movel.movel.deitado.recolhido #boosters,html.movel.movel.deitado.recolhido #boosters.muitos{left:44px}
+/* boosters e zoom: uma coluna de bolinhas na lateral esquerda, para o dedo achar */
+html.movel.movel #bolas{position:fixed;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;--bola:58px}
+html.movel.movel.pe #bolas{left:4px;top:176px}
+html.movel.movel.deitado #bolas{left:194px;top:5px;gap:4px;--bola:50px}
+html.movel.movel.deitado.recolhido #bolas{left:44px}
+html.movel.movel #bolas #boosters,html.movel.movel #bolas #boosters.muitos{position:static;display:flex;flex-direction:column;gap:inherit;width:auto}
+html.movel.movel #bolas.fechado #boosters{display:none!important}
+html.movel.movel #bolas #boosters .bst{width:auto;min-width:0;flex-direction:column;gap:0}
+html.movel.movel #bolas #boosters .bst button,html.movel.movel #bolas>button{position:relative;left:auto;bottom:auto;flex:none;width:var(--bola);height:var(--bola);min-width:0;padding:0;border-radius:50%;background:#0b131de6;box-shadow:0 0 0 2px #05080d,0 4px 10px #000b}
+html.movel.movel #bolas #boosters .bst button{border:0}
+html.movel.movel #bolas #boosters .bst em{font-size:calc(var(--bola) * .5)}
+html.movel.movel #bolas kbd{position:absolute;right:-3px;bottom:-3px;min-width:24px;height:23px;border-radius:13px;background:#33445a;color:#fff;font:800 16px/22px 'Segoe UI',system-ui,sans-serif;text-align:center;padding:0 5px;border:1px solid #05080d}
+html.movel.movel #bolas #boosters .bst.tem kbd{background:var(--c);color:#0b1015}
+html.movel.movel #bolas #boosters .bst:not(.tem):not(.ativo) button{opacity:.62}
+html.movel.movel #bolas #b-bst{border:3px solid #66809e;color:#f4f8fc;font-size:calc(var(--bola) * .46)}
+html.movel.movel #bolas #b-bst kbd{display:none}
+html.movel.movel #bolas.fechado #b-bst kbd{display:block;background:#ffd43b;color:#111}
+html.movel.movel #bolas #b-cam{border:3px solid #ffd43b;background:#1971c2;font-size:0}
+html.movel.movel #bolas #b-cam span{font-size:calc(var(--bola) * .5);line-height:1}
+html.movel.movel.cam #bolas #b-cam{background:#1f8a3c}
 /* quadro de cima: com folga em cima e embaixo, a barra da horda não come os botões (a letra varia de aparelho para aparelho) */
 html.movel.movel.pe #topo{padding:3px 6px;row-gap:6px;align-content:center}
 html.movel.movel.pe #topo .stats span{line-height:30px;padding:0 8px}
