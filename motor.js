@@ -1348,7 +1348,7 @@ function preve(partida) {
 }
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
 const RESPONDE = {
-  inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
+  inicio: ({ partida, guardada }) => { reset(); if (partida) carregar(partida); G.humano = true; ponto = guardada; robo(); return { horda: G.wave, torres: G.towers.length }; },
   ativa: v => { ativa = v; return true; }, estado: () => ({ ...state(), pensa }), act: a => act(a), foto, preve: d => preve(d),
   pode: a => { const e = canPlace(a.type, a.col, a.row); return { ok: !e, error: e }; },
 };
