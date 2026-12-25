@@ -1,7 +1,7 @@
 // Estátua da carta: a torre escolhida em pé num pedestal, girando devagar, com luz de estúdio e sombra.
 // Tem um desenhista próprio e pequeno, criado só na primeira vez que uma carta aparece. Sem WebGL sobrando, poe() devolve false e fica a foto.
-import { T, materialUnico, PI, PI2 } from './kit.js?v=cd867480f4';
-import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=cd867480f4';
+import { T, materialUnico, PI, PI2 } from './kit.js?v=54615053bd';
+import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=54615053bd';
 
 const RAIO = .85, ELEV = 23 * PI / 180, N = 1000, GUARDA = 10;
 export function criaEstatua({ leve = false } = {}) {
@@ -47,7 +47,8 @@ export function criaEstatua({ leve = false } = {}) {
     if (f.prop !== prop) {
       const v = new T.Vector3(); let alto = 0; for (const [, y] of f.pontos) alto = Math.max(alto, y); const meio = alto * .45; cam.clearViewOffset(); cam.aspect = 1; cam.position.set(0, meio + Math.sin(ELEV) * 8.5, Math.cos(ELEV) * 8.5); cam.lookAt(0, meio, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
       let x1 = 0, y0 = 9e9, y1 = -9e9; for (const [r, y] of f.pontos) for (const [x, z] of [[r, 0], [0, r], [0, -r], [r * .707, r * .707]]) { v.set(x, y, z).project(cam); x1 = Math.max(x1, Math.abs(v.x)); y0 = Math.min(y0, -v.y); y1 = Math.max(y1, -v.y); }
-      const topo = (y0 + 1) / 2 * N, baixo = (y1 + 1) / 2 * N, h = Math.max(baixo - topo, x1 * N / prop) * 1.05; f.prop = prop; f.vista = [N / 2 - h * prop / 2, (topo + baixo) / 2 - h / 2, h * prop, h]; f.olho = cam.position.clone(); f.meio = meio;
+      const topo = (y0 + 1) / 2 * N, baixo = (y1 + 1) / 2 * N, h = Math.max(baixo - topo, x1 * N / prop) * 1.05, H = h * 1.1; f.prop = prop; // 10% de folga, toda em cima: é para onde a torre cresce no pulo
+      f.vista = [N / 2 - H * prop / 2, (topo + baixo) / 2 - h / 2 - (H - h), H * prop, H]; f.olho = cam.position.clone(); f.meio = meio;
     }
     cam.position.copy(f.olho); cam.lookAt(0, f.meio, 0); cam.setViewOffset(N, N, ...f.vista);
   }
@@ -65,7 +66,7 @@ export function criaEstatua({ leve = false } = {}) {
     },
     anda(dt, ms) {
       seg += dt; if (!atual || !L || !E.tela.offsetWidth || ms - antes < (leve ? 45 : 30)) return; antes = ms;
-      const p = seg - subiu, pulo = p < .42 ? 1 + .3 * Math.sin(p / .42 * PI) : 1; enquadra(atual, L / A); atual.grupo.rotation.y = .55 + seg * .65; atual.grupo.scale.setScalar(pulo); if (atual.mae) orbita(atual, seg);
+      const p = seg - subiu, pulo = p < .42 ? 1 + .12 * Math.sin(p / .42 * PI) : 1; enquadra(atual, L / A); atual.grupo.rotation.y = .55 + seg * .65; atual.grupo.scale.setScalar(pulo); if (atual.mae) orbita(atual, seg);
       for (let i = 0; i < 12; i++) { const a = seg * .9 + i * PI2 / 12; E.pos.setXYZ(i, Math.cos(a) * 1.02, .02 + .05 * Math.sin(seg * 2.5 + i), Math.sin(a) * 1.02); } E.pos.needsUpdate = true;
       E.pintor.render(E.cena, E.cam);
     },
