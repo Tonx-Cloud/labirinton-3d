@@ -35,12 +35,13 @@
   const MAPA = { cresce: 'Cresce', p: 'Pequeno', m: 'Médio', g: 'Grande' };
   // tamanho do mapa: escolhe para a próxima partida; se a de agora nem começou, já vale nela
   function mapas(S) {
-    const m = S.mapa; if (!m || S.desafio) return ''; const f = m.falta;
+    const m = S.mapa; if (!m || S.desafio) return ''; const f = m.falta, T = m.forma && window.TABULEIROS.POR[m.forma];
+    if (T && T.id !== 'classico') return `<h3>Tabuleiro</h3><div>${T.nome}: ${T.diz}.</div>`;
     return `<h3>Tamanho do mapa</h3><div class="tcx">${Object.entries(MAPA).filter(([k]) => k !== 'm').map(([k, n]) => `<button data-tc="mapa" data-n="${k}" class="${m.prox === k ? 'on' : ''}" ${S.humano ? '' : 'disabled'}>${n}</button>`).join('')}</div><small>${S.wave === 1 && !S.towers.length ? 'Já vale nesta partida.' : `Vale no próximo jogo novo. Nesta partida: ${MAPA[m.modo]}${m.modo === 'cresce' ? ' (agora ' + MAPA[m.tam] + ')' : ''}.`}</small>${f ? `<div>🗺 Fica ${f.nome} ao vencer um chefe com ${f.quer} de XP (você tem ${f.tem}; cada bicho abatido vale 1), da horda ${f.de} em diante. Na horda ${f.garante} cresce de qualquer jeito.</div>` : ''}`;
   }
   function extras(S = L.estado()) {
-    const parado = S.phase !== 'running' && S.humano && !S.desafio;
-    return `<h3>Dificuldade</h3><div class="tcx">${Object.entries(NIVEL).map(([k, n]) => `<button data-tc="nivel" data-n="${k}" class="${S.nivel === k ? 'on' : ''}" ${parado ? '' : 'disabled'}>${n}</button>`).join('')}</div>${S.extras && S.extras.duro ? '<small>Difícil: bichos com mais vida que no Normal, e a partida começa com 10 vidas em vez de 20.</small>' : ''}${parado ? '' : S.desafio ? '<small> No desafio do dia é sempre Normal.</small>' : '<small> Muda entre uma horda e outra.</small>'}
+    const parado = S.phase !== 'running' && S.humano && !S.desafio && !(S.mapa && S.mapa.forma);
+    return `<h3>Dificuldade</h3><div class="tcx">${Object.entries(NIVEL).map(([k, n]) => `<button data-tc="nivel" data-n="${k}" class="${S.nivel === k ? 'on' : ''}" ${parado ? '' : 'disabled'}>${n}</button>`).join('')}</div>${S.extras && S.extras.duro ? '<small>Difícil: bichos com mais vida que no Normal, e a partida começa com 10 vidas em vez de 20.</small>' : ''}${parado ? '' : S.desafio ? '<small> No desafio do dia é sempre Normal.</small>' : S.mapa && S.mapa.forma ? '<small> É a do tabuleiro escolhido no começo.</small>' : '<small> Muda entre uma horda e outra.</small>'}
       ${mapas(S)}
       ${S.oferenda ? `<h3>Oferenda do mundo</h3><div>Uma vez por mundo: 10% do caixa por uma carga.</div><div class="tcx">${S.boosters.filter(b => !b.por_horda && !b.fixo).map(b => `<button data-tc="oferenda" data-b="${b.id}" ${S.humano && b.cargas < 3 ? '' : 'disabled'}>${b.nome}</button>`).join('')}</div>` : ''}`;
   }

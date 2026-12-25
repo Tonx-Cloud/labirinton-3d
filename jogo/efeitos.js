@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=56b09f6a81';
+import { T, uni, PI2 } from './kit.js?v=238d6fcbae';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };

@@ -1,23 +1,23 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=56b09f6a81';
-import { criaImagem } from './imagem.js?v=56b09f6a81';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=56b09f6a81';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=56b09f6a81';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=56b09f6a81';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=56b09f6a81';
-import { som, somEvolucao, ligarSom } from './som.js?v=56b09f6a81';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=56b09f6a81';
-import { materialUnico } from './kit.js?v=56b09f6a81';
-import { POSES } from './pensador.js?v=56b09f6a81';
-import { comEspera } from './pensador.js?v=56b09f6a81';
-import { criaEstatua } from './estatua.js?v=56b09f6a81';
-import { criaPainel } from './painel.js?v=56b09f6a81';
-import { criaParidade } from './paridade.js?v=56b09f6a81';
-import './falas.js?v=56b09f6a81';
-import './locutor.js?v=56b09f6a81';
-import './estilo.js?v=56b09f6a81';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=56b09f6a81';
-import { volumeFala, abaixa } from './som.js?v=56b09f6a81';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=238d6fcbae';
+import { criaImagem } from './imagem.js?v=238d6fcbae';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=238d6fcbae';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=238d6fcbae';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=238d6fcbae';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=238d6fcbae';
+import { som, somEvolucao, ligarSom } from './som.js?v=238d6fcbae';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=238d6fcbae';
+import { materialUnico } from './kit.js?v=238d6fcbae';
+import { POSES } from './pensador.js?v=238d6fcbae';
+import { comEspera } from './pensador.js?v=238d6fcbae';
+import { criaEstatua } from './estatua.js?v=238d6fcbae';
+import { criaPainel } from './painel.js?v=238d6fcbae';
+import { criaParidade } from './paridade.js?v=238d6fcbae';
+import './falas.js?v=238d6fcbae';
+import './locutor.js?v=238d6fcbae';
+import './estilo.js?v=238d6fcbae';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=238d6fcbae';
+import { volumeFala, abaixa } from './som.js?v=238d6fcbae';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -38,19 +38,20 @@ function linhaDaRota(p, cor, alfa) {
 }
 // torre que ainda não foi solta: a mesma, transparente; escura quando ali não dá
 const matPrevia = Object.assign(materialUnico({ rim: .3 }), { transparent: true, opacity: .6, depthWrite: false }), previas = {};
-function poePrevia(tipo, x, z, ok) {
-  const l = loteTorre(tipo, 0), p = porte(l); if (!previas[tipo]) { const v = previas[tipo] = { b: new Lote(l.b.g, matPrevia, 1, false), c: new Lote(l.c.g, matPrevia, 1, false) }; for (const q of [v.b, v.c]) { q.m.renderOrder = 4; soltos.push(q); cena.add(q.m); } }
-  const v = previas[tipo]; v.b.poe(monta(x, .04, z, 0, RUMO, 0, p.b, p.by, p.b), 0, 0, ok ? 0 : 1, 1); v.c.poe(monta(x, .04 + p.y, z, 0, .5, 0, p.c, p.cy, p.c), 0, 0, ok ? 0 : 1, 1);
+function poePrevia(tipo, x, z, ok, lvl = 0) {
+  const l = loteTorre(tipo, lvl), p = porte(l), k = tipo + lvl; if (!previas[k]) { const v = previas[k] = { b: new Lote(l.b.g, matPrevia, 1, false), c: new Lote(l.c.g, matPrevia, 1, false) }; for (const q of [v.b, v.c]) { q.m.renderOrder = 4; soltos.push(q); cena.add(q.m); } }
+  const v = previas[k]; v.b.poe(monta(x, .04, z, 0, RUMO, 0, p.b, p.by, p.b), 0, 0, ok ? 0 : 1, 1); v.c.poe(monta(x, .04 + p.y, z, 0, .5, 0, p.c, p.cy, p.c), 0, 0, ok ? 0 : 1, 1);
 }
 function desenhaEscolha(t) {
   if (rotaAviso && t < rotaAviso.ate) linhaDaRota(rotaAviso.p, rotaAviso.cor, Math.min(.85, (rotaAviso.ate - t) * 1.2));
   if (!hov || !podeMexer() || S.over || !C.dentro(hov.c, hov.r) || ocup.has(hov.r * 22 + hov.c)) return;
   const [x, z] = casaXZ(hov.c, hov.r), c = hov.ok == null ? '#ffffff' : hov.ok ? '#51ff7a' : '#ff5a5a';
-  fx.chao.poe(x, .05, z, .5, c, .4, 4); fx.chao.poe(x, .06, z, .5, c, 1, 2); fx.topo.poe(x, .2, z, S.tower_defs[pick].range / 40, c, .7, 3); poePrevia(pick, x, z, hov.ok !== false);
+  fx.chao.poe(x, .05, z, .5, c, .4, 4); fx.chao.poe(x, .06, z, .5, c, 1, 2); fx.topo.poe(x, .2, z, S.tower_defs[pick].range / 40, c, .7, 3); poePrevia(pick, x, z, hov.ok !== false, (S.tower_defs[pick].pronta || 1) - 1);
   if (hov.rota) linhaDaRota(hov.rota, '#ffd43b', .75); if (hov.fecha) linhaDaRota(S.path, '#ff4040', .9);
 }
 const C = criaCena(el('c'), V), cena = C.cena;
 TELACAM.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo') });
+TELACOMECO.liga({ estado: () => S, joga, comecou: tipo => { C.reinicia(); aoVer(); sel = troca = null; menu(false); if (tipo) { pick = tipo; aviso('Toque numa casa para colocar a torre pronta', true); } } });
 TELAGUIA.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo'), torre: (t, l) => l && window.RETRATO_T && RETRATO_T(t, l) || fotoT(t, l, 256), retrato: f => { const m = modeloBicho(f.lote, f.bi), k = .46 / m.r; return C.retrato([[m.geo, new T.Matrix4().makeRotationY(.15).scale(new T.Vector3(k, k, k))]], 240, { alto: .06, dist: 5, elev: 28 }); } });
 const fx = { part: new Particulas(cena), risco: new Riscos(cena), chao: new Marcas(cena), topo: new Marcas(cena, 80, true), barra: new Barras(cena), selo: new Selos(cena), coluna: new Colunas(cena) };
 // todo efeito de torre é desenhado entre corta(torre) e corta(): o que passaria do alcance dela não aparece
@@ -276,7 +277,7 @@ function lendo() {
   if (evolucoes.length) { for (const [n, x, z, c] of evolucoes.splice(0).slice(-2)) texto('⬆ ' + n, x, 1.2, z, c, '', 1.8); }
 
   // eventos
-  if (S.mapa && mapaVisto !== S.mapa.tam) { const cresceu = mapaVisto && !primeiro && S.events.some(e => e.type === 'cresce' && e.seq > seenEv); mapaVisto = S.mapa.tam; C.area(S.mapa.area, cresceu); if (cresceu) { C.treme(.3); som('funde'); vibra(); for (const [c, r] of S.mapa.velhas) { const [x, z] = casaXZ(c, r); fx.part.estouro(x, .3, z, 5, ['#8a8478', '#c9c0ae'], { vel: 1.2, sobe: 1.2 }); } recado(S.mapa.velhas.length ? '🗺 <b>O mapa cresceu!</b> Nas pedras cinza dá para construir.' : '🗺 <b>O mapa cresceu!</b>'); } }
+  if (S.mapa && mapaVisto !== S.mapa.tam + (S.mapa.forma || '')) { const cresceu = mapaVisto && !primeiro && S.events.some(e => e.type === 'cresce' && e.seq > seenEv); mapaVisto = S.mapa.tam + (S.mapa.forma || ''); C.area(S.mapa.area, cresceu, S.mapa.forma); if (cresceu) { C.treme(.3); som('funde'); vibra(); for (const [c, r] of S.mapa.velhas) { const [x, z] = casaXZ(c, r); fx.part.estouro(x, .3, z, 5, ['#8a8478', '#c9c0ae'], { vel: 1.2, sobe: 1.2 }); } recado(S.mapa.velhas.length ? '🗺 <b>O mapa cresceu!</b> Nas pedras cinza dá para construir.' : '🗺 <b>O mapa cresceu!</b>'); } }
   let atirou = null; const novos = S.events.filter(e => e.seq > seenEv), rearrumou = novos.some(e => e.type === 'magia'), t0ev = Math.min(...novos.filter(e => e.type === 'shot').map(e => e.t));
   for (const e of novos) {
     const golpe = GOLPES.has(e.type); if (golpe) dose(1, 1, 1, 1); else pleno();
@@ -294,6 +295,7 @@ function lendo() {
     else if (e.type === 'leak') { som('vazou'); vibra(); C.tela.dano.value = 1; C.treme(.12); { const sx = C.jan.c1 - 10.5; fx.chao.onda(sx, .5, .3, 2.6, '#ff3b3b', .8); fx.part.estouro(sx, .4, .5, 24, ['#ff5a5a', '#ffb0b0'], { vel: 2.6 }); } }
     else if (e.type === 'pulso') { const r = (e.r || 46) / 40; ondaFina(x, z, r, e.gelo ? '#a5d8ff' : r > 3 ? '#ff7a2b' : '#b48cff'); if (!e.gelo) for (let i = 0; i < 2; i++) { const a = Math.random() * 6.28; relampagos.push([x, .5, z, x + Math.cos(a) * .9, .3, z + Math.sin(a) * .9, r > 3 ? '#ff9d2e' : '#c9a6ff', t + .3]); } } // sem gelo = é golpe de inimigo, que desliga torre
     else if (e.type === 'pulo') { pulos.push({ x1: x, z1: z, x2: X(e.x2), z2: Z(e.y2), t0: t }); fx.part.estouro(x, .1, z, 14, '#ffe066', { vel: 2, vida: .6 }); texto(e.nome.toUpperCase() + ' PULOU A PAREDE!', (x + X(e.x2)) / 2, 1.9, (z + Z(e.y2)) / 2, '#ffd43b', 'gde', 2.6); }
+    else if (e.type === 'vitoria') { if (!primeiro) { epico('🏆 VITÓRIA!', '#ffd43b'); som('venceu'); TELACOMECO.vitoria(e); } }
     else if (e.type === 'revive') { epico('✚ RESSUSCITOU!', '#7dffa5'); C.tela.vida.value = 1; som('venceu'); for (let i = 0; i < 4; i++) fx.chao.onda(0, 0, .5, 15, '#ff4d6d', 1.5, { atraso: i * .22, esp: .6 }); for (const o of torres.values()) fx.part.estouro(o.x, .3, o.z, 3, ['#ff6b8b', '#ffffff'], { vel: .6, sobe: 1.6, grav: .4, vida: 1.6, tam: .16 }); fx.coluna.nova(0, 0, '#ff4d6d', 2.4, 7, 1.6); }
     else if (e.type === 'boost') { som(e.id); const c = { gelo: '#8fe6ff', turbo: '#ffa94d', bomba: '#ff7b7b' }[e.id]; epico({ gelo: '❄ ', turbo: '⚡ ', bomba: '💊 ' }[e.id] + e.nome.toUpperCase() + '!', c); for (let i = 0; i < 3; i++) fx.chao.onda(0, 0, .5, 15, c, 1.1, { atraso: i * .14, esp: .7 }); if (e.id === 'bomba') { C.tela.clarao.value = .8; C.treme(.35); for (const b of bichos.values()) fx.part.estouro(b.x, .4, b.z, 8, ['#ff7b7b', '#ffffff'], { vel: 2.4 }); } }
     else if (e.type === 'magia') { som('magia'); C.tela.clarao.value = .9; epico('✨ REORGANIZAR!', '#f0b3ff'); for (let i = 0; i < 3; i++) fx.chao.onda(0, 0, .5, 15, '#e599f7', 1.2, { atraso: .3 + i * .2, esp: .6 }); }
@@ -728,7 +730,7 @@ function clica(e) {
 }
 el('b-vel').onclick = () => act({ type: 'speed', value: S.speed === 0 ? velAntes : VELS[(VELS.indexOf(S.speed) + 1) % VELS.length] }); el('b-pausa').onclick = pausa; el('b-start').onclick = () => play(); el('b-auto').onclick = () => act({ type: 'auto', on: !S.auto });
 // ---------- menu: o que se usa pouco; aberto, o jogo espera ----------
-function menu(abre) { motor('ativa', jogando && !abre && !document.hidden); if (abre && S?.mapa) { el('b-mapa').textContent = '🗺 Mapa: ' + MAPA[S.mapa.prox]; el('b-mapa').hidden = !!S.desafio; } el('menu').classList.toggle('on', abre); }
+function menu(abre) { motor('ativa', jogando && !abre && !document.hidden); if (abre && S?.mapa) { const T = window.TABULEIROS.POR[S.mapa.forma]; el('b-mapa').textContent = '🗺 Mapa: ' + MAPA[S.mapa.prox]; el('b-mapa').hidden = !!S.desafio || !!T && T.id !== 'classico'; } el('menu').classList.toggle('on', abre); }
 el('b-menu').onclick = () => menu(!el('menu').classList.contains('on')); el('m-x').onclick = () => menu(false); el('menu').onclick = e => { if (e.target === el('menu')) menu(false); };
 function pergunta(titulo, frase, opcoes) {
   const q = el('pergunta'), cx = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'); cx.className = 'cx'; h.textContent = titulo; p.textContent = frase; cx.append(h, p);
@@ -741,9 +743,7 @@ el('b-guarda').onclick = () => { if (S.salvo && S.salvo.horda > S.wave) pergunta
 el('b-volta').onclick = () => pergunta('Voltar para a partida salva?', `Horda ${S.salvo.horda}, ${S.salvo.torres} torres. A partida de agora (horda ${S.wave}) será perdida.`, [['Voltar para a salva', 'ok', volta]]);
 function novo() {
   if (S.desafio) { if (S.over) recomeca(); else pergunta('Recomeçar o desafio?', `Ele volta para a horda 1, sem as torres de agora. A sua partida normal não muda.`, [['Recomeçar o desafio', 'perigo', recomeca]]); return; }
-  if (!S.towers.length && S.wave === 1 && !S.over) { menu(false); return; }
-  if (S.over) { if (S.coracoes) pergunta('Começar um jogo novo?', `Ainda dá para ressuscitar ${S.coracoes} ${S.coracoes > 1 ? 'vezes' : 'vez'} nesta partida.`, [['Começar do zero', 'perigo', recomeca]]); else recomeca(); return; }
-  pergunta('Começar um jogo novo?', `A partida de agora (horda ${S.wave}, ${S.towers.length} torres) será apagada.` + (S.salvo ? ` Já existe uma partida salva na horda ${S.salvo.horda}: salvar por cima troca as duas.` : ''), [['💾 Salvar esta e começar', 'ok', async () => { if (await salva()) recomeca(); }], ['Apagar e começar do zero', 'perigo', recomeca]]);
+  TELACOMECO.abre(); // a própria tela avisa que a partida de agora vai embora e oferece guardar
 }
 el('b-novo').onclick = novo;
 // recado que mora no lugar do card da horda, para nunca tapar o tabuleiro; com os menus recolhidos vai no aviso comum
@@ -787,7 +787,7 @@ el('b-virar').onclick = async () => { menu(false); if (!movel) return vira(!V); 
 let qual = 'alta'; function mudaQ(q) { qual = q; fx.part.taxa = C.qualidade(q).particulas; aoVer(); el('b-q').textContent = '🎨 Imagem: ' + QUALIDADES[q].nome; guarda.poe('q3d', q); }
 // o recorte mostra a torre mais evoluída que estiver no tabuleiro; sem torre, a porta de entrada
 const janelaImagem = criaImagem({ C, escolhida: () => qual, escolhe: q => { if (q !== qual) mudaQ(q); }, aoFim: aoVer,
-  alvo: () => { const d = (S ? [...S.towers] : []).sort((a, b) => !!b.mae - !!a.mae || b.lvl - a.lvl)[0], o = d && torres.get(d.id); return o ? { x: o.x, z: o.z } : { x: C.jan.c0 - 9.5, z: -.5 }; } });
+  alvo: () => { const d = (S ? [...S.towers] : []).sort((a, b) => !!b.mae - !!a.mae || b.lvl - a.lvl)[0], o = d && torres.get(d.id); return o ? { x: o.x, z: o.z } : { x: C.jan.c0 - 9.5, z: C.gate.e - 6.5 }; } });
 el('b-q').onclick = () => janelaImagem.abre();
 chaveTamanho(() => menu(false), { faixa: INCLINA, graus: () => C.elev, poe: g => { const v = C.inclina(g); if (S) aoVer(); return v; } });
 function escala(soQuadro) {
@@ -832,17 +832,18 @@ document.addEventListener('visibilitychange', () => { motor('ativa', jogando && 
 window.TROCA_DESAFIO = async vai => { if (jogando) { await motor('ativa', false); await guardaPartida(); jogando = false; } trocaDesafio(vai); };
 inicio.then(({ horda, torres, dia }) => {
   const nova = !torres && horda === 1, velho = DESAFIO && dia !== hoje(), b = el('comeca'), abre = () => { el('abertura').remove(); jogando = true; motor('ativa', true); ligarSom(true); guarda.poe('som', '1'); };
-  b.textContent = DESAFIO ? '🎯 ' + (nova ? 'Jogar o desafio' : 'Continuar na horda ' + horda) : nova ? '▶ Jogar' : '▶ Continuar na horda ' + horda; b.disabled = false; b.onclick = abre;
+  b.textContent = DESAFIO ? '🎯 ' + (nova ? 'Jogar o desafio' : 'Continuar na horda ' + horda) : nova ? '▶ Jogar' : '▶ Continuar na horda ' + horda; b.disabled = false; b.onclick = nova && !DESAFIO ? async () => { abre(); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.abre(); } : abre;
+  if (nova && !DESAFIO) el('nome-jogador')?.parentElement.remove(); // a tela de começo já pergunta o nome
   const outro = el('outro'); outro.hidden = false; outro.textContent = DESAFIO ? '↩ Voltar para a minha partida' : '🎯 Desafio do dia'; outro.onclick = () => window.TROCA_DESAFIO(!DESAFIO);
   if (DESAFIO) el('abertura').querySelector('.cx p').innerHTML = `<b>🎯 Desafio do dia ${dia.slice(8)}/${dia.slice(5, 7)}</b><br>O mapa já vem com pedras e é o mesmo para todo mundo. Sempre no Normal e sem ressuscitar. A sua partida normal fica guardada.`;
   if (!nova || velho) { const z = el('zera'); z.hidden = false; if (DESAFIO) z.textContent = velho ? 'Começar o de hoje' : 'Recomeçar o desafio';
-    z.onclick = () => pergunta(DESAFIO ? z.textContent + '?' : 'Começar um jogo novo?', DESAFIO ? `O desafio da horda ${horda} é apagado. A sua partida normal não muda.` : `A partida da horda ${horda}, com ${torres} torres, será apagada. Para guardar, continue o jogo e use o menu ☰.`, [['Apagar e começar do zero', 'perigo', async () => { await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
+    z.onclick = !DESAFIO ? async () => { abre(); menu(true); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.abre(); } : () => pergunta(z.textContent + '?', `O desafio da horda ${horda} é apagado. A sua partida normal não muda.`, [['Apagar e começar do zero', 'perigo', async () => { await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
 });
 window.LAB = { C, fx, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=56b09f6a81'); // botão de detalhes da horda
+import('./previsao.js?v=238d6fcbae'); // botão de detalhes da horda
 
-import('./recolher.js?v=56b09f6a81'); // celular deitado: recolher os painéis
-import('./camera.js?v=56b09f6a81'); // câmera no bicho da frente
-import('./cardhorda.js?v=56b09f6a81'); // card da horda no celular em pé
-import('./tutorial.js?v=56b09f6a81'); // primeira partida: três flechas e o play
+import('./recolher.js?v=238d6fcbae'); // celular deitado: recolher os painéis
+import('./camera.js?v=238d6fcbae'); // câmera no bicho da frente
+import('./cardhorda.js?v=238d6fcbae'); // card da horda no celular em pé
+import('./tutorial.js?v=238d6fcbae'); // primeira partida: três flechas e o play
