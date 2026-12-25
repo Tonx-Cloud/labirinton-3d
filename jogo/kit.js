@@ -1,6 +1,6 @@
 // Kit de modelagem: junta peças simples numa geometria só (1 desenho por modelo) e um material único
 // que lê de cada vértice a cor, a aspereza, o metal e o brilho, mais a animação (balanço e giros).
-import * as T from '../vendor/three.module.min.js?v=b8d7de7168';
+import * as T from '../vendor/three.module.min.js?v=072a12facb';
 export { T };
 export const PI = Math.PI, PI2 = PI * 2;
 export const uni = { uT: { value: 0 }, uGelo: { value: 0 }, uTurbo: { value: 0 } };
@@ -87,8 +87,10 @@ attribute vec3 mat; attribute vec4 fx; attribute float hx; attribute vec4 inst;
 uniform float uT; varying vec3 vMat; varying vec4 vInst;
 vec3 giraY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
 vec3 giraX(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}`;
-// inst = (fase, clarão, apagada, extra) ; extra: torres = pronta para evoluir / bichos = congelado
+// inst = (fase, clarão, apagada, extra) ; extra: torres = calma (1 = parada, sem brilho) / bichos = congelado.
+// Na torre a fase é o relógio dela: parada, o relógio não anda e nada gira nem pulsa
 export function materialUnico({ bicho = false, rim = .25 } = {}) {
+  const giroX = bicho ? 'uT*fx.w' : '(uT+inst.x)*fx.w', giroY = bicho ? 'uT*fx.z+inst.x*step(9.,abs(fx.z))' : '(uT+inst.x)*fx.z';
   const m = new T.MeshLambertMaterial({ vertexColors: true });
   // sem uma chave própria, o three.js reaproveita o programa das torres nos bichos e o tom de congelado some
   m.customProgramCacheKey = () => 'unico' + bicho + rim;
@@ -96,11 +98,11 @@ export function materialUnico({ bicho = false, rim = .25 } = {}) {
     Object.assign(s.uniforms, uni);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GIRO)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-        if(fx.w!=0.)objectNormal=giraX(objectNormal,uT*fx.w); if(fx.z!=0.)objectNormal=giraY(objectNormal,uT*fx.z+inst.x*step(9.,abs(fx.z)));`)
+        if(fx.w!=0.)objectNormal=giraX(objectNormal,${giroX}); if(fx.z!=0.)objectNormal=giraY(objectNormal,${giroY});`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vMat=mat; vInst=inst; float ft=uT+inst.x;
-        if(fx.w!=0.){transformed.y-=hx;transformed=giraX(transformed,uT*fx.w);transformed.y+=hx;}
-        if(fx.z!=0.)transformed=giraY(transformed,uT*fx.z+inst.x*step(9.,abs(fx.z)));
+        if(fx.w!=0.){transformed.y-=hx;transformed=giraX(transformed,${giroX});transformed.y+=hx;}
+        if(fx.z!=0.)transformed=giraY(transformed,${giroY});
         if(fx.x!=0.)transformed+=normal*fx.x*(sin(ft*2.6+position.x*9.+position.y*7.)+.6*sin(ft*3.7+position.z*11.));
         if(fx.y!=0.)transformed.xz+=fx.y*vec2(sin(ft*6.+position.y*9.+position.x*5.),cos(ft*5.+position.y*8.+position.z*5.));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMat; varying vec4 vInst; uniform float uT,uGelo,uTurbo;')
@@ -108,9 +110,9 @@ export function materialUnico({ bicho = false, rim = .25 } = {}) {
         ${bicho ? 'float fr=max(vInst.w,uGelo*.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.46,1.),fr*.42);' : 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))*.35),vInst.z*.85);'}`)
       .replace('#include <emissivemap_fragment>', `
         float borda=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
-        totalEmissiveRadiance+=diffuseColor.rgb*vMat.z*(1.-vInst.z*.95)${bicho ? '' : '*.72*(1.+uTurbo*(.5+.5*sin(uT*16.+vInst.x)))'};
+        totalEmissiveRadiance+=diffuseColor.rgb*vMat.z*(1.-vInst.z*.95)${bicho ? '' : '*.72*(1.-.8*vInst.w)*(1.+uTurbo*(1.-vInst.w)*(.5+.5*sin(uT*16.+vInst.x)))'};
         totalEmissiveRadiance+=diffuseColor.rgb*borda*${rim.toFixed(2)};
-        ${bicho ? 'totalEmissiveRadiance+=vec3(.25,.6,1.)*fr*borda*.9;' : 'totalEmissiveRadiance+=vec3(1.,.78,.2)*vInst.w*borda*(.5+.5*sin(uT*7.));'}
+        ${bicho ? 'totalEmissiveRadiance+=vec3(.25,.6,1.)*fr*borda*.9;' : ''}
         totalEmissiveRadiance+=vec3(1.)*vInst.y;`)
       // reflexo de estúdio calculado na hora (painel quente, painel frio, céu e chão): mesmo papel de um mapa de ambiente, por uma fração do custo
       .replace('#include <envmap_fragment>', `

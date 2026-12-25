@@ -1,9 +1,9 @@
 // Página evolucao.html: retrato 3D das 64 torres e de todos os inimigos, com os números de cada estágio.
-import { T } from './kit.js?v=b8d7de7168';
-import { criaCena } from './cena.js?v=b8d7de7168';
-import { modeloTorre, COR } from './torres3d.js?v=b8d7de7168';
-import { evolucao } from './timbres.js?v=b8d7de7168';
-import { modeloBicho, fichaBicho } from './bichos3d.js?v=b8d7de7168';
+import { T } from './kit.js?v=072a12facb';
+import { criaCena } from './cena.js?v=072a12facb';
+import { modeloTorre, COR } from './torres3d.js?v=072a12facb';
+import { evolucao } from './timbres.js?v=072a12facb';
+import { modeloBicho, fichaBicho } from './bichos3d.js?v=072a12facb';
 const C = criaCena(document.getElementById('oficina')), M4 = () => new T.Matrix4(), el = id => document.getElementById(id);
 const partes = (tipo, i, x = 0, z = 0) => { const m = modeloTorre(tipo, i), g = tipo === 'mage' ? -.95 : m.vira ? .45 : 0; return [[m.base, M4().setPosition(x, 0, z)], [m.cabeca, M4().makeRotationY(g).setPosition(x, m.altura, z)]]; };
 const num = v => (v < 100 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('pt-BR'), respira = () => new Promise(r => setTimeout(r));
@@ -18,7 +18,7 @@ for (const [tipo, d] of Object.entries(TOWERS)) {
     const u = i ? d.up[i - 1] : null; if (u) Object.assign(s, u);
     const card = document.createElement('div'); card.className = 'card'; card.appendChild(C.retrato(partes(tipo, i), 300, i === 7 && ['arrow', 'push', 'support', 'mage'].includes(tipo) ? { alto: .72, dist: 5.6, elev: 36 } : ['push', 'support', 'mage'].includes(tipo) ? { alto: .6, dist: 5, elev: 36 } : { alto: .44, dist: 4, elev: 36 }));
     const poderes = Object.keys(PODER).filter(k => (u || d)[k]).map(k => PODER[k]((u || d)[k]));
-    card.insertAdjacentHTML('beforeend', `<div class="nome">${i + 1}. ${ESTAGIOS[tipo][i]}</div>${d.apoio ? `<small>rapidez ${pct(s.vel)} · alcance ${pct(s.alc)}</small><small>fura ${Math.round(s.perf * 100)}% da casca · dinheiro ${pct(s.ouro)}</small>` : `<small>força ${num(s.dmg)} · alcance ${num(s.range)}</small><small>${(1 / s.rate).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} tiros por segundo</small>`}<small class="ouro">${u ? `$${num(u.cost)} + ${num(u.xp)} XP` : `comprar: $${d.cost}`}</small>${[...poderes, ...(tipo === 'cannon' && !i ? ['estilhaços ferem quem está em volta'] : [])].map(p => `<small>✦ ${p}</small>`).join('')}`);
+    card.insertAdjacentHTML('beforeend', `<div class="nome">${i + 1}. ${ESTAGIOS[tipo][i]}</div>${d.apoio ? `<small>rapidez ${pct(s.vel)} · alcance ${pct(s.alc)}</small><small>fura ${Math.round(s.perf * 100)}% da casca · dinheiro ${pct(s.ouro)}</small>` : `<small>força ${num(s.dmg)} · alcance ${num(s.range)}</small><small>${(1 / s.rate).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} tiros por segundo</small>`}<small class="ouro">${u ? `$${GRANA(u.cost)} + ${num(u.xp)} XP` : `comprar: $${GRANA(d.cost)}`}</small>${[...poderes, ...(tipo === 'cannon' && !i ? ['estilhaços ferem quem está em volta'] : [])].map(p => `<small>✦ ${p}</small>`).join('')}`);
     if (i) { const b = document.createElement('button'); b.textContent = '♪ ouvir'; b.onclick = () => toca(tipo, i); card.append(b); }
     fila.appendChild(card);
   }

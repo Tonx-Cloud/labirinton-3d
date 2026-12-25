@@ -15,7 +15,7 @@
 #mundo small{display:block;font-weight:800;font-size:clamp(17px,3vmin,30px);letter-spacing:.12em}#mundo b{display:block;font-size:clamp(34px,8vmin,84px);line-height:1.05;color:var(--c);margin:.12em 0}#mundo p{margin:0 auto;max-width:24em;font-weight:600;font-size:clamp(18px,3vmin,30px)}
 .tcx{display:flex;gap:.4em;flex-wrap:wrap}#info .tcx button,.tcx button{position:static;float:none;width:auto;height:auto;flex:1 1 28%;padding:.5em;border-radius:.6em;border:2px solid #4b6079;background:#22344a;color:#f4f8fc;font:700 1em system-ui,sans-serif}#info .tcx button.on,.tcx button.on{border-color:#ffd43b;color:#ffd43b}
 </style>`);
-  const preco = v => '$' + L.num(v), noMundo = S => S.wave >= 101;
+  const preco = v => '$' + GRANA(v), noMundo = S => S.wave >= 101;
   const botao = (acao, extra, dentro, preso, cor) => `<button data-tc="${acao}" ${extra} ${cor ? `style="--c:${cor}"` : ''} ${preso ? 'disabled' : ''}>${dentro}</button>`;
   const cartas = (t, S, lista, custo) => `<div class="tc-l">${lista.map(c => botao('cam', `data-id="${t.id}" data-cam="${c.id}"`, `<b>${c.nome}</b>${c.faz}<small>${preco(custo(c))}</small>`, S.money < custo(c) || !S.humano, c.cor)).join('')}</div>`;
   function bloco(t, S = L.estado()) {

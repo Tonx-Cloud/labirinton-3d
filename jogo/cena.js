@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=b8d7de7168';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=b8d7de7168';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=072a12facb';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=072a12facb';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -269,6 +269,7 @@ export function criaCena(canvas, emPe = false) {
   const move = (dx, dy, preso) => { const s = preso && sobras(); vista.x -= dx / vista.z; vista.y -= dy / vista.z; if (preso) segura(s, .85); aplica(); };
   const mexida = () => Math.abs(vista.z - 1) > .03 || vista.giro !== 0 || Math.hypot(vista.x, vista.y) > 1;
   let tremor = 0, quadro = 0, quadroF = 0;
+  const ritmo = { sombra: 1, brilho: 1 }; // com a tela cheia a sombra é refeita menos vezes: é a cena inteira pintada de novo
   const treme = f => { tremor = Math.max(tremor, f); };
   // quadro de perto: a mesma cena vista de outra câmera, pintada num canto da tela (medidas da página)
   const camP = new T.PerspectiveCamera(24, .8, 1, 60); let rtP = null, quadroP = 0;
@@ -280,14 +281,14 @@ export function criaCena(canvas, emPe = false) {
   function render(dt, p) {
     renderer.info.reset(); tremor *= Math.exp(-dt * 6); if (tremor > .002) { cam.position.set(camBase.x + (Math.random() - .5) * tremor, camBase.y + (Math.random() - .5) * tremor, camBase.z); } else cam.position.copy(camBase);
     uFim.clarao.value *= Math.exp(-dt * 7); uFim.dano.value *= Math.exp(-dt * 2.2); uFim.vida.value *= Math.exp(-dt * 1.4);
-    if (Q.sombra && quadro++ % Q.cadaSombra === 0) renderer.shadowMap.needsUpdate = true;
+    if (Q.sombra && quadro++ % (Q.cadaSombra * ritmo.sombra) === 0) renderer.shadowMap.needsUpdate = true;
     if (quadroF++ % 6 === 0) { renderer.setRenderTarget(rtF); renderer.render(cenaF, camQ); }
     renderer.setRenderTarget(alvo); renderer.clear(); renderer.render(cena, cam);
-    if (Q.brilho) {
+    if (Q.brilho && ritmo.brilho) {
       let de = alvo; niveis.forEach((n, i) => { desce.uniforms.t.value = de.texture; desce.uniforms.px.value.set((i ? 1 : 1.5) / de.width, (i ? 1 : 1.5) / de.height); desce.uniforms.corte.value = i ? 0 : .95; desenha(desce, n); de = n; });
       for (let i = niveis.length - 1; i > 0; i--) { sobe.uniforms.t.value = niveis[i].texture; sobe.uniforms.px.value.set(.5 / niveis[i].width, .5 / niveis[i].height); sobe.uniforms.f.value = .82; desenha(sobe, niveis[i - 1]); }
     }
-    uFim.t.value = alvo.texture; uFim.b.value = Q.brilho ? niveis[0].texture : null; uFim.fb.value = Q.brilho ? .3 : 0; desenha(fim, null); if (p) perto(p);
+    uFim.t.value = alvo.texture; uFim.b.value = Q.brilho && ritmo.brilho ? niveis[0].texture : null; uFim.fb.value = Q.brilho ? .3 * ritmo.brilho : 0; desenha(fim, null); if (p) perto(p);
   }
   // ponto do mundo -> posição na página
   const projeta = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * L, (1 - v3.y) / 2 * A]; };
@@ -332,5 +333,5 @@ export function criaCena(canvas, emPe = false) {
     const ax = (c1 - c0 + 1) / 2, az = (r1 - r0 + 1) / 2; if (anima) indo = { t: 0, hx, hz, ax, az }; else { indo = null; hx = ax; hz = az; medeCantos(); if (regiao) enquadra(regiao); }
   }
   const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); gravaCoordenadas(); renderer.shadowMap.needsUpdate = true; };
-  return { vira, renderer, cena, cam, unico, horda, area, jan, dentro: (c, r) => c > jan.c0 && c < jan.c1 && r > jan.r0 && r < jan.r1, get chama() { return K.chama; }, get cenario() { return cenario; }, caminho, anda, tamanho, enquadra, inclina, get elev() { return elev(); }, mexida, vista, zoom, move, gira, foto, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; }, mundo };
+  return { vira, renderer, cena, cam, ritmo, unico, horda, area, jan, dentro: (c, r) => c > jan.c0 && c < jan.c1 && r > jan.r0 && r < jan.r1, get chama() { return K.chama; }, get cenario() { return cenario; }, caminho, anda, tamanho, enquadra, inclina, get elev() { return elev(); }, mexida, vista, zoom, move, gira, foto, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; }, mundo };
 }

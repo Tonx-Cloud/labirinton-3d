@@ -64,5 +64,19 @@
   };
   // loja: libera = preço de comprar a torre uma vez na partida; liberaEvo = preço para soltar do 5º estágio em diante
   for (const [k, [libera, liberaEvo]] of Object.entries({ arrow: [0, 20], gun: [20, 30], ice: [15, 25], cannon: [30, 50], sniper: [45, 60], push: [20, 35], support: [40, 70], mage: [60, 100] })) Object.assign(TOWERS[k], { libera, liberaEvo });
-  Object.assign(raiz, { TOWERS, ESTAGIOS });
+  // dinheiro na tela, sempre por aqui: até 999.999 o número inteiro; de 1 milhão em diante, 3 algarismos e a letra (1,01 M; 10,1 M; 101 M; depois B, T, Qa, Qi...).
+  // Arredonda para baixo, para nunca mostrar mais do que a pessoa tem. O espaço não quebra linha
+  const LETRAS = ['M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+  const GRANA = v => {
+    v = Math.max(0, Math.floor(+v || 0)); if (v < 1e6) return String(v).replace(/\B(?=(\d{3})+$)/g, '.');
+    let i = 0, x = v / 1e6; while (x >= 1000 && i < LETRAS.length - 1) { x /= 1000; i++; }
+    const casas = x >= 100 ? 0 : x >= 10 ? 1 : 2, n = Math.floor(x * 10 ** casas * (1 + 1e-12)) / 10 ** casas;
+    return (x >= 1e4 ? x.toExponential(2) : n.toFixed(casas)).replace('.', ',') + '\u00a0' + LETRAS[i];
+  };
+  // o número comprido diminui a letra até caber na caixinha dele e na fileira; só mede quando o tamanho do texto muda
+  GRANA.cabe = q => {
+    const pai = q.parentElement, k = pai.textContent.length + ',' + q.textContent.length + ',' + pai.clientWidth; if (!pai.clientWidth || q.medida === k) return; q.medida = k; q.style.fontSize = '';
+    for (let f = parseFloat(getComputedStyle(q).fontSize), min = f * .6; f > min && (q.scrollWidth > q.clientWidth + 1 || pai.scrollWidth > pai.clientWidth + 1); f -= .5) q.style.fontSize = f - .5 + 'px';
+  };
+  Object.assign(raiz, { TOWERS, ESTAGIOS, GRANA }); globalThis.GRANA = GRANA;
 })(globalThis);

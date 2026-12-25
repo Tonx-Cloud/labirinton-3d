@@ -1,28 +1,28 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=b8d7de7168';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=b8d7de7168';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=b8d7de7168';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=b8d7de7168';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=b8d7de7168';
-import { som, somEvolucao, ligarSom } from './som.js?v=b8d7de7168';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=b8d7de7168';
-import { materialUnico } from './kit.js?v=b8d7de7168';
-import { POSES } from './pensador.js?v=b8d7de7168';
-import { comEspera } from './pensador.js?v=b8d7de7168';
-import { criaEstatua } from './estatua.js?v=b8d7de7168';
-import { criaPainel } from './painel.js?v=b8d7de7168';
-import { criaParidade } from './paridade.js?v=b8d7de7168';
-import './falas.js?v=b8d7de7168';
-import './locutor.js?v=b8d7de7168';
-import './estilo.js?v=b8d7de7168';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=b8d7de7168';
-import { volumeFala, abaixa } from './som.js?v=b8d7de7168';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=072a12facb';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=072a12facb';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=072a12facb';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=072a12facb';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=072a12facb';
+import { som, somEvolucao, ligarSom } from './som.js?v=072a12facb';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=072a12facb';
+import { materialUnico } from './kit.js?v=072a12facb';
+import { POSES } from './pensador.js?v=072a12facb';
+import { comEspera } from './pensador.js?v=072a12facb';
+import { criaEstatua } from './estatua.js?v=072a12facb';
+import { criaPainel } from './painel.js?v=072a12facb';
+import { criaParidade } from './paridade.js?v=072a12facb';
+import './falas.js?v=072a12facb';
+import './locutor.js?v=072a12facb';
+import './estilo.js?v=072a12facb';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=072a12facb';
+import { volumeFala, abaixa } from './som.js?v=072a12facb';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
 // na tela os números saem abreviados (12,3k, 1,4M)
 const num = v => { v = v < 100 ? Math.round(v * 10) / 10 : Math.round(v); const f = (x, s) => String(x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).replace('.', ',') + s; return v >= 999500 ? f(v / 1e6, 'M') : v >= 1000 ? f(v / 1e3, 'k') : String(v).replace('.', ','); };
-const abrevia = s => s.replace(/(\d+(?:,\d+)?) (?:milhão|milhões)\b/g, '$1M').replace(/(\d+(?:,\d+)?) mil\b/g, '$1k').replace(/\d{1,3}(?:\.\d{3})+|\d{4,}/g, n => num(+n.replace(/\./g, '')));
+const abrevia = s => s.replace(/(\d+(?:,\d+)?) (?:milhão|milhões)\b/g, '$1M').replace(/(\d+(?:,\d+)?) mil\b/g, '$1k').replace(/(?<![$\d.])(?:\d{1,3}(?:\.\d{3})+|\d{4,})/g, n => num(+n.replace(/\./g, '')));
 // movel = celular ou janela pequena: segue a posição do aparelho. V = tela em pé: a câmera olha pela saída. gira() leva "direita, para baixo" da tela para o mundo
 const raiz = document.documentElement, movel = par.has('movel') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 520; let V = movel ? innerHeight > innerWidth : par.has('vertical'), RUMO = V ? PI / 2 : 0;
 const gira = (d, b) => V ? [b, -d] : [d, b], fixo = () => movel || V || raiz.classList.contains('live'), caixinha = () => movel || V;
@@ -46,7 +46,7 @@ for (const m of [matB, fantasma, matFrente, ...bordaB]) animaMaterial(m); // o c
 const gestos = criaGestos({ fx }); // defesa contra tiro e o gesto de cada poder
 const espelho = (l, m, ordem) => { const e = new T.InstancedMesh(l.g, m, 1); e.instanceMatrix = l.m.instanceMatrix; e.frustumCulled = false; e.renderOrder = ordem; cena.add(e); return e; };
 const assenta = geo => { const p = geo.attributes.position, c = geo.attributes.color; for (let i = 0; i < p.count; i++) { const k = .42 + .58 * Math.min(1, Math.max(0, p.getY(i) / .32)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } return geo; }; // a base escurece perto do chão: volume sem custo por quadro
-const loteTorre = (tipo, lvl, mae) => { const k = tipo + lvl + (mae ? 'mae' : ''); if (!lotesT[k]) { const m = modeloTorre(tipo, lvl), n = mae ? 4 : 260, v = mae ? dourada : g => g; lotesT[k] = { ...m, b: new Lote(assenta(v(m.base).clone()), C.unico, n), c: new Lote(v(m.cabeca), C.unico, n) }; cena.add(lotesT[k].b.m, lotesT[k].c.m); } return lotesT[k]; };
+const loteTorre = (tipo, lvl, mae) => { const k = tipo + lvl + (mae ? 'mae' : ''); if (!lotesT[k]) { const m = modeloTorre(tipo, lvl), n = mae ? 4 : 260, v = mae ? dourada : g => g; lotesT[k] = { ...m, mae: !!mae, b: new Lote(assenta(v(m.base).clone()), C.unico, n), c: new Lote(v(m.cabeca), C.unico, n) }; cena.add(lotesT[k].b.m, lotesT[k].c.m); } return lotesT[k]; };
 const loteBicho = (lote, bi, necro, ouro) => { const k = necro ? 'necro' + necro : (ouro ? 'ouro' : '') + (lote * 3 + bi); if (!lotesB[k]) { let m = necro ? modeloNecro(necro === 2) : modeloBicho(lote, bi); if (ouro) m = { ...m, geo: dourada(m.geo), cor: '#ffd43b' }; lotesB[k] = { ...m, l: animaLote(new Lote(m.geo, matB, 200)), f: animaLote(new Lote(m.geo, fantasma, 200, false)) }; lotesB[k].f.m.renderOrder = 4; cena.add(lotesB[k].l.m, lotesB[k].f.m); const l = lotesB[k].l; lotesB[k].copias = [espelho(l, bordaB[0], 10), espelho(l, bordaB[1], 11), espelho(l, matFrente, 12)]; } return lotesB[k]; };
 const cascaC = new Lote(cascaClareira(), C.unico, 200), casca = new Lote(modeloCasca(), C.unico, 200), escudo = new Lote(new T.SphereGeometry(1, 24, 16), matEscudo(), 200, false); escudo.m.renderOrder = 5;
 const bala = new Lote(new Obra().bola(1, mat('#2b3038', .3, .8), {}, 12).fim(), C.unico, 60), dardo = new Lote(new Obra().barra([-.24, 0, 0], [.1, 0, 0], .02, mat('#ffe8c2', .5, 0, .3), {}, 5).cone(.06, .15, M.aco, { pos: [.16, 0, 0], rot: [0, 0, -PI / 2] }, 5).caixa(.1, .012, .11, M.pena, { pos: [-.21, 0, 0] }, .002).caixa(.1, .11, .012, M.pena, { pos: [-.21, 0, 0] }, .002).fim(), C.unico, 140), caco = new Lote(new Obra().cristal(.075, .34, gelo('#cfeaff', 1.1), { pos: [-.17, 0, 0], rot: [0, 0, -PI / 2] }, 5).fim(), C.unico, 80);
@@ -60,7 +60,7 @@ const soltos = [cascaC, casca, escudo, bala, dardo, caco, brisa, ventania, geada
 // ---------- 8º estágio: o que cada especial desenha (a regra mora no servidor) ----------
 // Com muitas torres no 8º o tabuleiro sumia debaixo dos efeitos (pedido do Ton: ver os bichos e as torres). Só poucos de cada tipo ganham o desenho
 // inteiro; os outros ficam num traço fino. Nada aqui muda dano nem alcance.
-const CHEIOS = 3;
+// Quanto aparece é a pessoa que escolhe na caixa de tamanhos (TAM.ef, em aparelho.js)
 const ondasG = new OndasGelo(cena), cubos = new CubosGelo(cena), ventos = new Tornados(cena), mataL = new Lote(modeloMataDragao(), C.unico, 24), solL = new Lote(new Obra().bola(1, luz('#ffb703', 2.3), {}, 16).fim(), C.unico, 60);
 for (const l of [mataL, solL]) { soltos.push(l); cena.add(l.m); }
 // pedras do desafio do dia: parede que já vem no mapa, baixa para não esconder bicho
@@ -72,13 +72,14 @@ soltos.push(muralha); cena.add(muralha.m); let mapaVisto = null;
 let matas = [], leques = [], rajada = [], avisoVoo = -9; const tvis = new Map();
 function limpaOitavo() { matas = []; leques = []; rajada = []; tvis.clear(); ventos.zera(); }
 function evento8(e, t, x, z) {
+  const ef = TAM.ef;
   const v = Math.max(1, S.speed), o = torres.get(e.tower);
   if (e.type === 'mata') { matas.push({ t0: t, dur: e.dur / v, alvo: e.alvo, x, z }); if (o) { fx.risco.poe(o.x, 1.4, o.z, o.x, 5, o.z, '#ffe9a8', .2, 1, 2); fx.part.estouro(o.x, 1.5, o.z, 10, ['#ffffff', '#ffd43b'], { vel: 1.2, sobe: 3, vida: .5 }); } som('sniper'); }
   else if (e.type === 'leque') { if (o) leques.push({ o, ang: -e.ang, abre: e.abre, r: e.r / 40, t0: t, dur: Math.max(.5, e.dur / v), resto: 0 }); som('gun'); }
-  else if (e.type === 'zero') { const r = e.r / 40; if (!limpo || ondasG.ativas() < 2) { ondasG.nova(x, z, r, 1.25); fx.chao.onda(x, z, .3, r, '#d8f0ff', .9, { esp: .07, forca: limpo ? .3 : .6 }); } fx.part.estouro(x, 1.3, z, 12, ['#ffffff', '#a5d8ff'], { vel: 3.4, sobe: .6, grav: -3, vida: .9, tam: .14 }); if (o) o.evoluiu = t; som('gelo'); }
+  else if (e.type === 'zero') { const r = e.r / 40; if (ef.arcos === 1 && (!limpo || ondasG.ativas() < 2)) ondasG.nova(x, z, r, 1.25); if (ef.arcos) { fx.chao.onda(x, z, .3, r, '#d8f0ff', .9, { esp: .07, forca: limpo ? .3 : .6 }); } fx.part.estouro(x, 1.3, z, 12, ['#ffffff', '#a5d8ff'], { vel: 3.4, sobe: .6, grav: -3, vida: .9, tam: .14 }); if (o) o.evoluiu = t; som('gelo'); }
   else if (e.type === 'tornado') { if (o) { const x2 = X(e.x2), z2 = Z(e.y2); fx.risco.raio(o.x, 1.5, o.z, x2, .6, z2, '#e9eef7', .14, .8, .5, 7); fx.chao.onda(x2, z2, .2, 1.5, '#e9eef7', .6); } som('push'); }
   else if (e.type === 'arremesso') { const b = bichos.get(e.id); if (b) b.voo = { t0: t, dur: (e.longe ? .95 : .5) / Math.min(2, v), x1: X(e.x1), z1: Z(e.y1), x2: X(e.x2), z2: Z(e.y2), alt: e.longe ? 3.6 : 1.1, longe: e.longe }; if (e.longe && t - avisoVoo > 1.6) avisoVoo = t, texto('ARREMESSADO!', X(e.x1), 2.4, Z(e.y1), '#ffd3e2', '', 1.3); }
-  else if (e.type === 'brado') { const r = e.r / 40; fx.chao.onda(x, z, .4, r, '#ffd43b', .7, { esp: .08, forca: .3 }); fx.coluna.nova(x, z, '#ffd43b', .5, 4, 1); fx.part.estouro(x, 1.6, z, 14, ['#ffd43b', '#fff3bf'], { vel: 3.4, sobe: 1.6, grav: -2, vida: 1.2, tam: .16 }); texto('CIDADELA! +FORÇA +ALCANCE +$', x, 2.6, z, '#ffd43b', 'gde', 2.2); som('evolui'); }
+  else if (e.type === 'brado') { const r = e.r / 40; fx.chao.onda(x, z, .4, r, '#ffd43b', .7, { esp: .08, forca: .3 }); if (ef.inteiros > 1) fx.coluna.nova(x, z, '#ffd43b', .5, 4, 1); fx.part.estouro(x, 1.6, z, 14, ['#ffd43b', '#fff3bf'], { vel: 3.4, sobe: 1.6, grav: -2, vida: 1.2, tam: .16 }); texto('CIDADELA! +FORÇA +ALCANCE +$', x, 2.6, z, '#ffd43b', 'gde', 2.2); som('evolui'); }
 }
 // golpe combinado, discreto de propósito: um fio curto entre as duas torres e uma marca fina onde o golpe cai
 const COR_DUPLA = { avalanche: '#eaf6ff', estilhaco: '#9bdcff', nevasca: '#cfe8ff', maldita: '#c77dff' };
@@ -97,7 +98,10 @@ function jogado(b, t) {
   return { y, giro: k * PI * (u.longe ? 8 : 3) };
 }
 // gelo do Zero Absoluto: o cubo cresce em volta do bicho e estilhaça quando solta
+let nCubo = 0;
 function cuboGelo(b, d, t, y, r) {
+  // com muitos presos no mesmo canto, os cubos sobrepostos escondiam os bichos: passou do limite, fica só o anel azul no pé
+  if (d.cubo && nCubo++ >= TAM.ef.cubos) { b.cuboEm = null; fx.chao.poe(b.x, .05, b.z, r * 1.5, '#9bdcff', .9, 0, .16); return; }
   if (d.cubo) { if (b.cuboEm == null) { b.cuboEm = t; fx.part.estouro(b.x, y + r, b.z, 6, ['#ffffff', '#a5d8ff'], { vel: 1.4, vida: .4 }); } const k = Math.min(1, (t - b.cuboEm) / .16), s = (r * 2.15 + .1) * (1.5 - .5 * k); cubos.poe(monta(b.x, .02, b.z, 0, .08 + (b.fase % 1) * .16, 0, s, (y + r * 1.75) * (1.3 - .3 * k), s)); fx.chao.poe(b.x, .05, b.z, s * .9, '#9bdcff', .7, 1, 1.2); }
   else if (b.cuboEm != null) { b.cuboEm = null; fx.part.estouro(b.x, y + r * .6, b.z, 14, ['#ffffff', '#a5d8ff', '#4dabf7'], { vel: 2.4, grav: -8, vida: .55, tam: .14 }); }
 }
@@ -106,13 +110,13 @@ function moedas(b) {
   for (let i = 0; i < 9; i++) fx.part.uma(b.x + (Math.random() - .5) * .3, .5, b.z + (Math.random() - .5) * .3, (Math.random() - .5) * 1.6, 2.4 + Math.random() * 1.6, (Math.random() - .5) * 1.6, i % 3 ? '#ffd43b' : '#fff3bf', { vida: .9, grav: -7, freio: .8, tam: .17 });
 }
 function antesDasTorres(t, dt) {
-  cubos.zera();
+  cubos.zera(); nCubo = 0;
   // Chuva de Aço: a cabeça varre o leque e despeja chumbo nele
   let nLeque = 0;
   leques = leques.filter(q => {
     const k = (t - q.t0) / q.dur, o = q.o; if (k >= 1) return false; o.alvo = q.ang + Math.sin(k * PI * 5) * q.abre * .85;
-    const m = loteTorre(o.d.type, o.d.lvl), y = m.altura * ALTA + (m.boca[1] - m.altura) * ARMA_Y, b = m.boca[0] * ARMA;
-    const inteiro = nLeque++ < CHEIOS; q.resto += dt * (inteiro ? 90 : 35) * Math.min(1, fx.part.taxa); for (; q.resto >= 1; q.resto--) { const a = q.ang + (Math.random() * 2 - 1) * q.abre; rajada.push({ x: o.x + Math.cos(a) * b, z: o.z - Math.sin(a) * b, y, a, r: q.r, t0: t - Math.random() * dt }); }
+    const [b, y] = boca(loteTorre(o.d.type, o.d.lvl));
+    const inteiro = nLeque++ < TAM.ef.inteiros; q.resto += dt * (inteiro ? 90 : 35) * Math.min(1, fx.part.taxa) * Math.max(.15, TAM.ef.dose); for (; q.resto >= 1; q.resto--) { const a = q.ang + (Math.random() * 2 - 1) * q.abre; rajada.push({ x: o.x + Math.cos(a) * b, z: o.z - Math.sin(a) * b, y, a, r: q.r, t0: t - Math.random() * dt }); }
     if (inteiro) for (const s of [-1, 1]) { const a = q.ang + s * q.abre; fx.risco.poe(o.x, .1, o.z, o.x + Math.cos(a) * q.r, .1, o.z - Math.sin(a) * q.r, '#ffb03b', .06, .35 * (1 - k * .5), 1); }
     let p = null; if (inteiro) for (let i = 0; i <= 12; i++) { const a = q.ang - q.abre + i * q.abre / 6, v = [o.x + Math.cos(a) * q.r, .1, o.z - Math.sin(a) * q.r]; if (p) fx.risco.poe(...p, ...v, '#ffb03b', .05, .3 * (1 - k * .5), 1); p = v; }
     fx.chao.poe(o.x, .06, o.z, .6, '#ffb03b', .35, 1, 1); if (chance(12, dt)) fx.part.uma(o.x + Math.cos(o.alvo) * b, y, o.z - Math.sin(o.alvo) * b, 0, 0, 0, '#fff3bf', { vida: .08, tam: .55, grav: 0 });
@@ -141,9 +145,10 @@ function desenhaOitavo(t, dt) {
   });
   // Sol de Bolso: o chão fica em brasa, com um solzinho rodando em cima
   const passou = Math.min(.15, t - lidoEm) * S.speed;
-  let nSol = 0;
+  let nSol = 0; const postos = []; // as brasas caem empilhadas no mesmo canto: em cima de outra já desenhada, não repete
   for (const [px, py, i, raio] of S.sois || []) {
-    const inteiro = nSol++ < CHEIOS, k = Math.min(1, (i + passou) / 2), x = X(px), z = Z(py), r = raio / 40, a = 1 - k ** 3;
+    const x = X(px), z = Z(py); if (TAM.ef.brasas < 40 && (nSol >= TAM.ef.brasas || postos.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.5))) continue; postos.push([x, z]);
+    const inteiro = nSol++ < TAM.ef.inteiros, k = Math.min(1, (i + passou) / 2), r = raio / 40, a = 1 - k ** 3;
     fx.chao.poe(x, .08, z, r * (.97 + .04 * Math.sin(t * 9 + px)), '#ffb03b', (inteiro ? .32 : .18) * a, 0, .07);
     if (!inteiro) continue;
     fx.chao.poe(x, .07, z, r * .8, '#ff5a12', .2 * a, 1, .8, 1);
@@ -164,8 +169,8 @@ function desenhaOitavo(t, dt) {
     if (!tem.has(id) && v.morre == null) v.morre = t;
     const f = Math.min(1, (t - v.nasceu) / .35) * (v.morre == null ? 1 : Math.max(0, 1 - (t - v.morre) / .5)); if (v.morre != null && f <= 0) { tvis.delete(id); continue; }
     fx.chao.poe(v.x, .06, v.z, .9 * f, '#e9eef7', .3 * f, 0, .1);
-    if (nVento++ >= CHEIOS) continue;
-    ventos.poe(v.i, v.x, v.z, f, .6);
+    if (nVento++ >= TAM.ef.inteiros) continue;
+    ventos.poe(v.i, v.x, v.z, f, .6, TAM.ef.luz);
     // riscos de vento subindo em espiral, por fora do funil
     for (let n = 0; n < 8; n++) { const h = (n * .137 + t * .6) % 1, r = (.15 + .85 * h ** 2.1) * (.4 + .6 * f), a = -t * 10 + n * 2.4, em = g => [v.x + Math.cos(g) * r + Math.sin(h * 4.2 + t * 3.1) * .25 * h, h * 3.7 * (.3 + .7 * f) + .05, v.z + Math.sin(g) * r + Math.cos(h * 3.4 + t * 2.3) * .3 * h]; fx.risco.poe(...em(a), ...em(a - .35), n % 3 ? '#e9eef7' : '#ffc2d8', .03 + h * .04, .45 * f, 1); }
     ventania.poe(monta(v.x, .12, v.z, 0, -t * 11, 0, .8 * f));
@@ -176,8 +181,8 @@ function desenhaOitavo(t, dt) {
   let nBrado = 0;
   for (const d of S.towers) {
     const o = torres.get(d.id); if (!o) continue;
-    if (d.brado > 0) { const inteiro = nBrado++ < 2; if (inteiro) fx.topo.poe(o.x, .2, o.z, d.range / 40, '#ffd43b', .25, 3); fx.chao.poe(o.x, .05, o.z, .6, '#ffd43b', inteiro ? .45 : .25, 0, .09); }
-    if (d.apoio && d.apoio.dano) { for (let i = 0; i < 1; i++) { const p = (t * .9 + o.fase + i * .5) % 1, y = 1.7 + p * 1.1, [ex, ez] = gira(.34, 0), a = Math.sin(p * PI); fx.risco.poe(o.x - ex * .7, y - .2, o.z - ez * .7, o.x, y, o.z, '#ffe066', .08, a * .6, 1.4); fx.risco.poe(o.x, y, o.z, o.x + ex * .7, y - .2, o.z + ez * .7, '#ffe066', .08, a * .6, 1.4); } }
+    if (d.brado > 0) { const inteiro = nBrado++ < Math.min(2, TAM.ef.inteiros - 1); if (inteiro) fx.topo.poe(o.x, .2, o.z, d.range / 40, '#ffd43b', .25, 3); fx.chao.poe(o.x, .05, o.z, .6, '#ffd43b', inteiro ? .45 : .25, 0, .09); }
+    if (d.apoio && d.apoio.dano && TAM.ef.arcos === 1) { for (let i = 0; i < 1; i++) { const p = (t * .9 + o.fase + i * .5) % 1, y = 1.7 + p * 1.1, [ex, ez] = gira(.34, 0), a = Math.sin(p * PI); fx.risco.poe(o.x - ex * .7, y - .2, o.z - ez * .7, o.x, y, o.z, '#ffe066', .08, a * .6, 1.4); fx.risco.poe(o.x, y, o.z, o.x + ex * .7, y - .2, o.z + ez * .7, '#ffe066', .08, a * .6, 1.4); } }
   }
   ondasG.anda(t); cubos.envia();
 }
@@ -185,11 +190,11 @@ function desenhaOitavo(t, dt) {
 let raiosNoQuadro = 0;
 function raioTremido(s, k, t) {
   const b = bichos.get(s.alvo); if (b) { s.x = b.x; s.z = b.z; } else if (s.visto) return false; s.visto = !!b;
-  const o = s.o, g = o.giro, hx = 10 * 1.1 / 40 * ARMA, hz = -9 * 1.1 / 40 * ARMA, ax = o.x + hx * Math.cos(g) + hz * Math.sin(g), az = o.z - hx * Math.sin(g) + hz * Math.cos(g), ay = loteTorre('mage', 7).altura * ALTA + 31 * 1.1 / 40 * ARMA_Y, by = s.h + .08;
+  const o = s.o, g = o.giro, por = porte(loteTorre('mage', 7)), hx = 10 * 1.1 / 40 * por.c, hz = -9 * 1.1 / 40 * por.c, ax = o.x + hx * Math.cos(g) + hz * Math.sin(g), az = o.z - hx * Math.sin(g) + hz * Math.cos(g), ay = por.y + 31 * 1.1 / 40 * por.cy, by = s.h + .08;
   const dx = s.x - ax, dz = s.z - az, l = Math.hypot(dx, dz) || 1, px = -dz / l, pz = dx / l, pts = [[ax, ay, az]], n = 6;
   for (let i = 1; i < n; i++) { const p = i / n, z = (i % 2 ? 1 : -1) * (.2 + .06 * Math.sin(t * 23 + i * 3)) + (Math.random() - .5) * .13; pts.push([ax + dx * p + px * z, ay + (by - ay) * p + (i % 2 ? .14 : -.14) + (Math.random() - .5) * .13, az + dz * p + pz * z]); }
   pts.push([s.x, by, s.z]);
-  if (raiosNoQuadro++ >= (limpo ? 1 : CHEIOS)) { for (let i = 0; i < n; i++) fx.risco.poe(...pts[i], ...pts[i + 1], '#c77dff', .05, .45, 1.2); return k < 1; }
+  if (raiosNoQuadro++ >= (limpo ? Math.min(1, TAM.ef.inteiros) : TAM.ef.inteiros)) { for (let i = 0; i < n; i++) fx.risco.poe(...pts[i], ...pts[i + 1], '#c77dff', .05, .45, 1.2); return k < 1; }
   for (let i = 0; i < n; i++) { fx.risco.poe(...pts[i], ...pts[i + 1], '#8a2be2', .17, .45, 1.2); fx.risco.poe(...pts[i], ...pts[i + 1], '#c77dff', .075, .7, 1.6); fx.risco.poe(...pts[i], ...pts[i + 1], '#ffffff', .03, .8, 2); }
   for (let i = 1; i < n; i += 2) if (Math.random() < .15) { const q = pts[i]; fx.risco.raio(...q, q[0] + (Math.random() - .5) * .9, q[1] - .1 - Math.random() * .4, q[2] + (Math.random() - .5) * .9, '#c77dff', .05, .8, .18, 3); }
   for (const [x, y, z, q] of [[ax, ay, az, .2], [s.x, by, s.z, .28]]) fx.part.uma(x, y, z, 0, 0, 0, '#d9b3ff', { vida: .07, tam: q, grav: 0 });
@@ -241,10 +246,11 @@ function lendo() {
   if (S.mapa && mapaVisto !== S.mapa.tam) { const cresceu = mapaVisto && !primeiro && S.events.some(e => e.type === 'cresce' && e.seq > seenEv); mapaVisto = S.mapa.tam; C.area(S.mapa.area, cresceu); if (cresceu) { C.treme(.3); som('funde'); vibra(); for (const [c, r] of S.mapa.velhas) { const [x, z] = casaXZ(c, r); fx.part.estouro(x, .3, z, 5, ['#8a8478', '#c9c0ae'], { vel: 1.2, sobe: 1.2 }); } recado(S.mapa.velhas.length ? '🗺 <b>O mapa cresceu!</b> Nas pedras cinza dá para construir.' : '🗺 <b>O mapa cresceu!</b>'); } }
   let atirou = null; const novos = S.events.filter(e => e.seq > seenEv), rearrumou = novos.some(e => e.type === 'magia'), t0ev = Math.min(...novos.filter(e => e.type === 'shot').map(e => e.t));
   for (const e of novos) {
+    const golpe = GOLPES.has(e.type); if (golpe) dose(1, 1, 1, 1); else pleno();
     seenEv = e.seq; const x = e.x != null ? X(e.x) : 0, z = e.y != null ? Z(e.y) : 0;
     if (primeiro) continue;
     if (paridade.evento(e, t)) continue;
-    if (e.type === 'shot') { const o = torres.get(e.tower); if (!o) continue; if (e.kind === 'mage') { const q = tiros.find(s => s.o === o && s.alvo === e.alvo); if (q) { q.t0 = Math.max(q.t0, t - .1); continue; } } tiros.push({ o, alvo: e.alvo, mae: e.mae, kind: e.kind, lvl: o.d.lvl, x: X(e.x2), z: Z(e.y2), aoe: e.aoe / 40, h: e.voa ? VOO : bichos.get(e.alvo)?.d.kind === 'chefe' ? 1.45 : .4, voa: e.voa, t0: t + Math.min(passo, (e.t - t0ev) / Math.max(1, S.speed)) }); atirou = e.kind; som(e.kind); }
+    if (e.type === 'shot') { const o = torres.get(e.tower); if (!o) continue; o.ativo = t; if (e.kind === 'mage') { const q = tiros.find(s => s.o === o && s.alvo === e.alvo); if (q) { q.t0 = Math.max(q.t0, t - .1); continue; } } tiros.push({ o, alvo: e.alvo, mae: e.mae, kind: e.kind, lvl: o.d.lvl, x: X(e.x2), z: Z(e.y2), aoe: e.aoe / 40, h: e.voa ? VOO : bichos.get(e.alvo)?.d.kind === 'chefe' ? 1.45 : .4, voa: e.voa, t0: t + Math.min(passo, (e.t - t0ev) / Math.max(1, S.speed)) }); atirou = e.kind; som(e.kind); }
     else if (e.type === 'estilhaco') estilhas.push({ x, z, ate: e.ate.map(([a, b]) => [X(a), Z(b)]), t0: t + .2 });
     else if (e.type === 'coracao') { som('coracao'); C.tela.vida.value = .45; texto('+1 ♥ ROUBADO', x, 1.4, z, '#ff8fab', 'gde', 2.2); fx.part.estouro(x, .5, z, 26, ['#ff4d6d', '#ffd0dc'], { vel: 1.8, sobe: 1.8, grav: .6, vida: 1.2, tam: .16 }); fx.chao.onda(x, z, .2, 1.4, '#ff4d6d', .8); }
     else if (e.type === 'maldicao') { som('maldicao'); pragas.push({ x: X(e.x1), z: Z(e.y1), x2: x, z2: z, t0: t }); }
@@ -263,7 +269,7 @@ function lendo() {
     else if (e.type === 'merge' && e.mae) { sel = null; painel.solta(); som('suga'); mae = { id: e.id, x, z, t0: t, pecas: e.de.map(v => { const dx = X(v.x) - x, dz = Z(v.y) - z, d = Math.hypot(dx, dz); return { d, a: Math.atan2(dz, dx), type: v.tipo, lvl: v.lvl, espera: Math.min(.35, d / 20) }; }) }; }
     else if (e.type === 'merge') { som('funde'); fusoes.push({ id: e.id, tipo: e.tipo, x, z, de: e.de.map(v => ({ x: X(v.x), z: Z(v.y), lvl: v.lvl, tipo: familiaEm[v.x + ',' + v.y] || e.tipo })), t0: t }); }
   }
-  if (tiros.length > 160) tiros = tiros.slice(-160);
+  pleno(); if (tiros.length > 160) tiros = tiros.slice(-160);
 
   // bichos
   const vistos = new Set(); let morreram = 0;
@@ -298,12 +304,22 @@ const suave = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 const chance = (porSegundo, dt) => Math.random() < porSegundo * dt * fx.part.taxa;
 
 const ALTA = 1.25, ARMA = 1.12, ARMA_Y = 1.7; // a arma é o destaque, mas cabe na casa
-// no tabuleiro a torre tem metade do tamanho (pedido do Ton) e vem um pouco para a frente, para o miolo dela cair no meio da casa
+// no tabuleiro a torre tem metade do tamanho (pedido do Ton) e fica com o eixo no centro da casa: qualquer deslocamento
+// para compensar a câmera aparece como torre fora do lugar quando a pessoa gira ou aproxima
 let MINI = .5 * TAM.torre; TAM.mudou = () => { MINI = .5 * TAM.torre; };
-const miolo = (l, esc = 1) => gira(0, (l.altura * ALTA + l.topo * ARMA_Y) * MINI * esc / 2 / Math.tan((V ? 64 : 56) * PI / 180));
-function poeTorre(d, x, y, z, giro, esc, fase, clarao, apagada, pronta, recuo = 0, torce = 0, cab = esc) {
-  const l = loteTorre(d.type, d.lvl, d.mae), [mx, mz] = miolo(l), e = esc * MINI, c = cab * MINI, atras = recuo * MINI; x += mx; z += mz; l.b.poe(monta(x, y, z, 0, torce + RUMO, 0, e, e * ALTA, e), fase, clarao, apagada, pronta);
-  l.c.poe(monta(x - Math.cos(giro) * atras, y + l.altura * e * ALTA, z + Math.sin(giro) * atras, 0, giro + torce, recuo * 1.2, c * ARMA, c * ARMA_Y, c * ARMA), fase, clarao, apagada, 0); return l;
+// porte = medidas da torre dentro da casa, seja qual for o tamanho escolhido: nem a base nem a arma girando passam da borda,
+// e a altura para em uma casa, senão a ponta cobre a casa de trás com a câmera inclinada. A torre mãe pode 30% mais
+const MEIA = .49, ALTO_MAX = 1, DA_MAE = 1.3;
+const longe = (geo, f) => { const p = geo.attributes.position; let r = 0; for (let i = 0; i < p.count; i++) r = Math.max(r, f(Math.abs(p.getX(i)), Math.abs(p.getZ(i)))); return r; };
+function porte(l) {
+  if (l.p && l.p.de === MINI) return l.p; l.raioB ??= longe(l.base, Math.max); l.raioC ??= longe(l.cabeca, Math.hypot);
+  const m = l.mae ? DA_MAE : 1, b = Math.min(MINI, MEIA / l.raioB), c = Math.min(MINI * m, MEIA * m / (l.raioC * ARMA)), alto = l.altura * ALTA * b + l.topo * ARMA_Y * c, v = Math.min(1, ALTO_MAX * m / alto);
+  return l.p = { de: MINI, b, c: c * ARMA, by: b * ALTA * v, cy: c * ARMA_Y * v, y: l.altura * b * ALTA * v, alto: alto * v };
+}
+const boca = m => { const p = porte(m); return [m.boca[0] * p.c, p.y + (m.boca[1] - m.altura) * p.cy]; }; // de onde sai o tiro: frente e altura
+function poeTorre(d, x, y, z, giro, esc, fase, clarao, apagada, calma, recuo = 0, torce = 0) {
+  const l = loteTorre(d.type, d.lvl, d.mae), p = porte(l), atras = recuo * MINI; l.b.poe(monta(x, y, z, 0, torce + RUMO, 0, p.b * esc, p.by * esc, p.b * esc), fase, clarao, apagada, calma);
+  l.c.poe(monta(x - Math.cos(giro) * atras, y + p.y * esc, z + Math.sin(giro) * atras, 0, giro + torce, recuo * 1.2, p.c * esc, p.cy * esc, p.c * esc), fase, clarao, apagada, calma); return l;
 }
 // torre mãe: as absorvidas entram girando no redemoinho dourado; clarão, facho de luz, e ela surge
 const SUGA = 2.6, SURGE = 2.4; let mae = null;
@@ -341,35 +357,36 @@ function desenhaTorres(t, dt, turbo) {
     const n = (t - o.nasceu) / .32, cai = n < 1 ? (1 - n * n) * 2.6 : 0, ev = (t - o.evoluiu) / .55, pop = ev < 1 ? 1 + .32 * Math.sin(ev * PI) : 1, pouso = n > 1 && n < 1.6 ? 1 - .14 * Math.sin((n - 1) / .6 * PI) : 1;
     const mv = o.de ? Math.max(0, (t - o.moveu) / 1.4) : 1, sm = mv < 1 ? mv * mv * (3 - 2 * mv) : 1, ox = mv < 1 ? o.de[0] + (o.x - o.de[0]) * sm : o.x, oz = mv < 1 ? o.de[1] + (o.z - o.de[1]) * sm : o.z; if (o.de && mv >= 1) { o.de = null; fx.chao.onda(o.x, o.z, .3, .9, COR[d.type], .5); }
     const f = fusoes.find(f => f.id === id), kf = f ? (t - f.t0 - .7) / .5 : 2, incha = kf > 0 && kf < 1 ? 1 + .5 * Math.sin(kf * PI) : 1;
+    const luta = t - (o.ativo ?? -9) < .8; o.calma = (o.calma ?? 1) + ((luta ? TAM.ef.calma : 1) - (o.calma ?? 1)) * Math.min(1, dt * 5); o.relogio = (o.relogio ?? o.fase) + (luta ? dt : 0); // só se mexe e acende quem está atirando
     const rec = Math.max(0, 1 - (t - o.tiro) / .16) * (d.type === 'cannon' ? .13 : d.type === 'sniper' ? .11 : d.type === 'ice' || d.type === 'mage' ? 0 : .05), pronta = d.next_upgrade_xp && d.xp >= d.next_upgrade_xp;
-    poeTorre(d, ox, cai + Math.sin(sm * PI) * 1.7, oz, o.giro, pop * incha * surge, o.fase, ev < 1 ? (1 - ev) * .8 : 0, d.off ? 1 : d.down ? .35 : 0, 0, rec, 0, pop * incha * surge * (d.mae ? 1.3 : 1));
+    poeTorre(d, ox, cai + Math.sin(sm * PI) * 1.7, oz, o.giro, pop * incha * surge, o.relogio - uni.uT.value, ev < 1 ? (1 - ev) * .8 : 0, d.off ? 1 : d.down ? .35 : 0, o.calma, rec);
     if (o.de) { if (chance(14, dt)) fx.part.uma(ox, .4 + Math.sin(sm * PI) * 1.7, oz, 0, .2, 0, '#e599f7', { vida: .6, grav: 0, tam: .13 }); continue; }
-    if (d.type === 'push' && !d.off) { const perto = temBicho(o.x, o.z, d.range / 40); o.vel = (o.vel || 1.4) + ((perto ? 7.5 : 1.4) - (o.vel || 1.4)) * Math.min(1, dt * 4); o.gira = (o.gira || 0) - o.vel * dt; if (perto) ventania.poe(monta(o.x, .5, o.z, 0, o.gira, 0, Math.min(d.range / 40, 1.5))); }
+    if (d.type === 'push' && !d.off) { const perto = luta; o.vel = (o.vel || 0) + ((perto ? 7.5 : 0) - (o.vel || 0)) * Math.min(1, dt * 4); o.gira = (o.gira || 0) - o.vel * dt; if (perto) ventania.poe(monta(o.x, .5, o.z, 0, o.gira, 0, Math.min(d.range / 40, limpo ? .5 + TAM.ef.luz : 1.5))); }
     if (d.mae) { // rainha do mapa: banhada a ouro, coroa, joias em órbita e resplendor no chão; com bicho no alcance ela acende
-      const luta = temBicho(o.x, o.z, d.range / 40); o.raios = (o.raios || 0) + dt * (luta ? 1.9 : .5); o.orbita = (o.orbita || 0) + dt * (luta ? 2.6 : .9);
-      for (let i = 0; i < 12; i++) { const a = o.raios + i * PI / 6, r = (i % 2 ? 1.25 : 1.7) * MINI; fx.risco.poe(o.x + Math.cos(a) * .3, .1, o.z + Math.sin(a) * .3, o.x + Math.cos(a) * r, .1, o.z + Math.sin(a) * r, '#ffd43b', .12, luta ? .75 : .42, 1.3); }
-      for (let i = 0; i < 8; i++) { const a = o.orbita + i * PI / 4, q = (.15 + .03 * Math.sin(t * 5 + i * 2)) * MINI; joia.poe(monta(o.x + Math.cos(a) * 1.02 * MINI, (l.altura + .28 + .08 * Math.sin(t * 2 + i)) * MINI, o.z + Math.sin(a) * 1.02 * MINI, 0, -a, 0, q, q * 1.5, q), i); }
-      if (luta) for (let i = 0; i < 2; i++) { const p = (t / .9 + i * .5) % 1; fx.chao.poe(o.x, .07, o.z, (.85 + p * 1.9) * MINI, '#ffd43b', .7 * (1 - p), 0, .08); }
-      const [cx, cz] = miolo(l, 1.3); coroa.poe(monta(o.x + cx, (l.altura + Math.min(1.25, l.topo * 1.3) + .2 + .05 * Math.sin(t * 2.4)) * MINI + (mae ? 5 * Math.max(0, 1 - (t - mae.t0 - SUGA) / 1.1) ** 2 : 0), o.z + cz, 0, t * .8, 0, 1.45 * MINI)); fx.chao.poe(o.x, .05, o.z, 2.1 * MINI, '#ffb800', luta ? .75 : .5, 1, 1.3);
-      if (chance(10, dt)) fx.part.uma(o.x + (Math.random() - .5) * .6, .2, o.z + (Math.random() - .5) * .6, 0, .7, 0, '#ffd43b', { vida: 1.1, grav: 0, tam: .08 });
+      if (luta) { o.raios = (o.raios || 0) + dt * 1.9; o.orbita = (o.orbita || 0) + dt * 2.6; }
+      if (luta) for (let i = 0; i < 12; i++) { const a = o.raios + i * PI / 6, r = (i % 2 ? 1.25 : 1.7) * MINI; fx.risco.poe(o.x + Math.cos(a) * .3, .1, o.z + Math.sin(a) * .3, o.x + Math.cos(a) * r, .1, o.z + Math.sin(a) * r, '#ffd43b', .12, .75 * TAM.ef.luz, 1.3); }
+      for (let i = 0; i < 8; i++) { const a = o.orbita + i * PI / 4, q = (.15 + .03 * Math.sin(t * 5 + i * 2)) * MINI; joia.poe(monta(o.x + Math.cos(a) * Math.min(.62, 1.02 * MINI), (l.altura + .28 + .08 * Math.sin((o.orbita || 0) + i)) * MINI, o.z + Math.sin(a) * Math.min(.62, 1.02 * MINI), 0, -a, 0, q, q * 1.5, q), i); }
+      if (luta && TAM.ef.inteiros > 1) for (let i = 0; i < 2; i++) { const p = (t / .9 + i * .5) % 1; fx.chao.poe(o.x, .07, o.z, (.85 + p * 1.9) * MINI, '#ffd43b', .7 * (1 - p), 0, .08); }
+      coroa.poe(monta(o.x, Math.min((l.altura + Math.min(1.25, l.topo * 1.3) + .2) * MINI, porte(loteTorre(d.type, d.lvl, true)).alto * .85) + (mae ? 5 * Math.max(0, 1 - (t - mae.t0 - SUGA) / 1.1) ** 2 : 0), o.z, 0, (o.raios || 0) * .4, 0, 1.45 * MINI)); if (luta) fx.chao.poe(o.x, .05, o.z, 2.1 * MINI, '#ffb800', .75 * TAM.ef.luz, 1, 1.3);
+      if (luta && chance(10 * TAM.ef.dose, dt)) fx.part.uma(o.x + (Math.random() - .5) * .6, .2, o.z + (Math.random() - .5) * .6, 0, .7, 0, '#ffd43b', { vida: 1.1, grav: 0, tam: .08 });
     }
-    if (d.lvl >= 4) fx.chao.poe(o.x, .035, o.z, .42, BORDA[d.lvl], .1, 1, 1.4, .8);
+    const minha = id === (raio ?? sel); // o que é detalhe da torre (caminho, apoio, fusão, MAX) só aparece na escolhida
     const [gx, gz] = gira(0, .4), bx = o.x + gx, bz = o.z + gz, by = .2, lado = (r, b) => { const [i, j] = gira(r, b); return [o.x + i, o.z + j]; };
     if (d.next_upgrade_xp) fx.barra.poe(bx, by, bz, .58, .115, d.xp / d.next_upgrade_xp, pronta ? (Math.sin(t * 7) > 0 ? '#ffffff' : '#ffc400') : '#38c9e6');
     if (setas.has(id)) { const [i, j] = lado(.27, -.2); fx.selo.poe('evo', i, .55 + .04 * Math.sin(t * 5), j, .42); } // só evolução: fusão quase sempre dá
     if (d.spec) { const [i, j] = lado(-.27, -.2); fx.selo.poe(d.spec, i, .42, j, .34); }
     if (d.nuvem) { fx.chao.poe(o.x, .06, o.z, .45, '#845ef7', .9, 0, .1); fx.selo.poe('nuvem', o.x, .55, o.z, .36); }
-    if (d.cam) { const c = TELACAM.cor(d), [i, j] = lado(.14, -.34); fx.chao.poe(o.x, .045, o.z, .36, c, .9, 0, .07); fx.selo.poe('g' + d.grau, i, .42, j, limpo ? .34 : .52); }
-    else if (d.next_upgrade_cost == null && !d.mae && (!limpo || id === (raio ?? sel))) { const [i, j] = lado(.14, -.3); fx.selo.poe('max', i, .4, j, .44); }
-    if (d.apoio) { const [i, j] = lado(-.3, .14); fx.selo.poe('apoio', i, .3, j, .23); }
-    if (d.fundidas && !d.mae) { const [i, j] = lado(.29, .12); fx.selo.poe('+' + d.fundidas, i, .3, j, .34); }
+    if (d.cam) { const c = TELACAM.cor(d), [i, j] = lado(.14, -.34); if (minha) fx.chao.poe(o.x, .045, o.z, .36, c, .9, 0, .07); fx.selo.poe('g' + d.grau, i, .42, j, minha ? .46 : .28, minha ? 1 : .7); }
+    else if (d.next_upgrade_cost == null && !d.mae && minha) { const [i, j] = lado(.14, -.3); fx.selo.poe('max', i, .4, j, .44); }
+    if (d.apoio && minha) { const [i, j] = lado(-.3, .14); fx.selo.poe('apoio', i, .3, j, .23); }
+    if (d.fundidas && !d.mae && minha) { const [i, j] = lado(.29, .12); fx.selo.poe('+' + d.fundidas, i, .3, j, .34); }
     if (d.off) { fx.selo.poe('off', o.x, .45, o.z, .46 + .05 * Math.sin(t * 9)); if (chance(5, dt)) fx.part.estouro(o.x, .5, o.z, 2, '#c9a6ff', { vel: 1.1, vida: .3, tam: .09 }); }
     else if (d.down) { const [i, j] = lado(-.28, .0); fx.selo.poe('down', i, .48, j, .32); if (chance(4, dt)) fx.part.estouro(o.x, .4, o.z, 1, '#c6f03c', { vel: .5, vida: .6, tam: .12 }); }
-    if (turbo > .5 && chance(3, dt)) fx.part.uma(o.x + (Math.random() - .5) * .7, .3, o.z + (Math.random() - .5) * .7, 0, 2.4, 0, '#ffa94d', { vida: .45, grav: 0, tam: .11 });
-    if (d.lvl >= 5 && !limpo && chance(1.6, dt)) fx.part.uma(o.x + (Math.random() - .5) * .6, .4, o.z + (Math.random() - .5) * .6, 0, .7, 0, BORDA[d.lvl], { vida: .9, grav: 0, tam: .08 });
+    if (turbo > .5 && luta && chance(3 * TAM.ef.dose, dt)) fx.part.uma(o.x + (Math.random() - .5) * .7, .3, o.z + (Math.random() - .5) * .7, 0, 2.4, 0, '#ffa94d', { vida: .45, grav: 0, tam: .11 });
+    if (d.lvl >= 5 && !limpo && luta && chance(1.6 * TAM.ef.dose, dt)) fx.part.uma(o.x + (Math.random() - .5) * .6, .4, o.z + (Math.random() - .5) * .6, 0, .7, 0, BORDA[d.lvl], { vida: .9, grav: 0, tam: .08 });
     const nc = painel.naCarta; if (nc && nc.id === id && !sel) { const k = Math.min(1, (performance.now() - nc.desde) / 500); fx.topo.poe(o.x, .3, o.z, .74 + (1 - k) * 1.5 + .04 * Math.sin(t * 6), '#ffffff', 1, 0, .1); fx.topo.poe(o.x, .3, o.z, .86 + (1 - k) * 1.5, COR[d.type], .9, 0, .1); }
     if (id === troca) { fx.topo.poe(o.x, .3, o.z, d.range / 40, '#ffffff', 1, 3); fx.topo.poe(o.x, .3, o.z, .74 + .05 * Math.sin(t * 7), '#51ff7a', 1, 0, .12); }
-    if (id === (raio ?? sel)) { fx.topo.poe(o.x, .3, o.z, d.range / 40, d.type === 'support' && !d.mae ? '#38d9a9' : '#ffffff', .9, 3); fx.topo.poe(o.x, .3, o.z, .72 + .04 * Math.sin(t * 6), '#ffd43b', 1, 0, .09); }
+    if (minha) { fx.topo.poe(o.x, .3, o.z, d.range / 40, d.type === 'support' && !d.mae ? '#38d9a9' : '#ffffff', .9, 3); fx.topo.poe(o.x, .3, o.z, .72 + .04 * Math.sin(t * 6), '#ffd43b', 1, 0, .09); }
   }
   // fusão: as absorvidas voam em espiral para a escolhida e somem no clarão
   fusoes = fusoes.filter(f => t - f.t0 < 1.5);
@@ -383,7 +400,7 @@ function desenhaTorres(t, dt, turbo) {
 let ocup = new Set();
 // alcance de torre só aparece quando ela está escolhida ou com bicho por perto
 const VOO = 2.05, temBicho = (x, z, r) => { for (const b of bichos.values()) if (Math.abs(b.x - x) <= r && Math.abs(b.z - z) <= r && Math.hypot(b.x - x, b.z - z) <= r) return true; return false; };
-let nevoaEm = 0; function nevoeiro(ms) { if (ms - nevoaEm < 240) return; nevoaEm = ms; nevoa.pinta(S.towers.filter(d => d.type === 'ice' && !d.off && (d.id === sel || temBicho(d.col - 10.5, d.row - 6.5, d.range / 40)))); }
+let nevoaEm = 0; function nevoeiro(ms) { if (ms - nevoaEm < 240) return; nevoaEm = ms; nevoa.pinta(S.towers.filter(d => d.type === 'ice' && !d.off && (d.id === sel || TAM.ef.arcos === 1 && temBicho(d.col - 10.5, d.row - 6.5, d.range / 40)))); }
 function altura(x, z) { const c = Math.floor(x + 11), r = Math.floor(z + 7); let h = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (ocup.has((r + j) * 22 + c + i)) { const d = Math.max(Math.abs(c + i - 10.5 - x), Math.abs(r + j - 6.5 - z)); if (d < .85) h = Math.max(h, 1.25 * Math.sqrt(1 - (d / .85) ** 2)); } return h; }
 function desenhaBichos(t, dt, gelado) {
   ocup = new Set([...S.towers.map(d => d.row * 22 + d.col), ...(S.desafio?.pedras || []).map(([c, r]) => r * 22 + c)]); const vivos = [...bichos.values()], dono = vivos.find(b => b.d.kind === 'chefe') || vivos.find(b => b.d.sub); donoBarra = null; const elos = [], multidao = bichos.size > 14; // com muita gente na tela, o enfeite de cada um some e fica o bicho
@@ -464,21 +481,25 @@ function desenhaMortos(t) {
   }
 }
 // muitos tiros ao mesmo tempo: menos luz e menos detalhe, para sobrar tela para os inimigos
-const dose = (r, p, d, c) => { fx.risco.k = r; fx.part.k = p; fx.part.dose = d; fx.chao.k = c; };
+// a escolha da pessoa multiplica tudo que é golpe de torre; pleno() devolve a força normal para bicho, marca de escolha e aviso
+const dose = (r, p, d, c) => { const { luz, dose: q } = TAM.ef; fx.risco.k = r * luz; fx.part.k = p * luz; fx.part.dose = d * q; fx.chao.k = c * luz; fx.chao.luz = fx.topo.luz = luz; fx.chao.grande = fx.topo.grande = TAM.ef.arcos; };
+const pleno = () => { fx.risco.k = fx.part.k = fx.part.dose = fx.chao.k = fx.chao.luz = fx.topo.luz = 1; fx.chao.grande = fx.topo.grande = TAM.ef.arcos; };
+const GOLPES = new Set(['shot', 'mata', 'leque', 'zero', 'tornado', 'arremesso', 'dupla', 'brado', 'especial']);
 // da horda 30 em diante, ou com o caminho cheio, o enfeite dá lugar a bicho e torre
 let limpo = false;
 function desenhaTiros(t) {
-  raiosNoQuadro = 0;
+  raiosNoQuadro = 0; let voando = 0;
   const cheio = tiros.length > 35; if (limpo) dose(.55, .5, cheio ? .35 : .55, cheio ? .3 : .45); else if (cheio) dose(.6, .65, .55, .6); else dose(.88, .9, .95, .85);
   const DUR = { arrow: .14, gun: .07, ice: .16, cannon: .24, sniper: .3, push: .3, mage: .5 };
   tiros = tiros.filter(s => {
     if (s.mae && escalaMae(s.o.d.id, t) < .5) return false;
     const k = (t - s.t0) / (s.mae ? .2 : s.kind === 'mage' && s.lvl === 7 ? Math.max(.5, s.o.d.rate / Math.max(1, S.speed) + .12) : DUR[s.kind]); if (k < 0) return true; const { o, lvl } = s, m = loteTorre(s.kind, lvl), c = COR[s.kind];
     if (!s.saiu) {
-      s.saiu = 1; o.tiro = t; o.alvo = Math.atan2(-(s.z - o.z), s.x - o.x); const cx = Math.cos(o.alvo), cz = -Math.sin(o.alvo); const [mx, mz] = miolo(m); Object.assign(s, { ax: o.x + mx + cx * m.boca[0] * ARMA * MINI, ay: (m.altura * ALTA + (m.boca[1] - m.altura) * ARMA_Y) * MINI, az: o.z + mz + cz * m.boca[0] * ARMA * MINI });
-      if (s.mae) ; else if (s.kind === 'cannon') { fx.part.estouro(s.ax, s.ay, s.az, 6, lvl === 6 ? '#7ff0ff' : lvl === 7 ? '#ffe066' : '#ffb03b', { vel: lvl === 7 ? 2.4 : 1.4, vida: .22, tam: lvl === 7 ? .42 : .24 }); fx.part.estouro(s.ax, s.ay, s.az, 3, '#776f69', { brilho: 0, vel: .7, grav: .8, vida: .7, tam: .3, alfa: .35 }); }
-      else if (s.kind !== 'ice' && s.kind !== 'push' && s.kind !== 'mage') fx.part.uma(s.ax, s.ay, s.az, cx, 0, cz, s.kind === 'gun' ? '#ffd76b' : c, { vida: .1, tam: s.kind === 'sniper' ? .6 : .3, grav: 0 });
+      s.saiu = 1; o.tiro = t; o.alvo = Math.atan2(-(s.z - o.z), s.x - o.x); const cx = Math.cos(o.alvo), cz = -Math.sin(o.alvo); const [frente, ay] = boca(m); Object.assign(s, { ax: o.x + cx * frente, ay, az: o.z + cz * frente });
+      if (s.mae) ; else if (s.kind === 'cannon') { fx.part.estouro(s.ax, s.ay, s.az, 6, lvl === 6 ? '#7ff0ff' : lvl === 7 ? '#ffe066' : '#ffb03b', { vel: lvl === 7 ? 2.4 : 1.4, vida: TAM.ef.dose === 1 ? .22 : .12, tam: (lvl === 7 ? .42 : .24) * TAM.ef.luz }); fx.part.estouro(s.ax, s.ay, s.az, 3, '#776f69', { brilho: 0, vel: .7, grav: .8, vida: .7, tam: .3, alfa: .35 }); }
+      else if (s.kind !== 'ice' && s.kind !== 'push' && s.kind !== 'mage') fx.part.uma(s.ax, s.ay, s.az, cx, 0, cz, s.kind === 'gun' ? '#ffd76b' : c, { vida: TAM.ef.dose === 1 ? .1 : .06, tam: (s.kind === 'sniper' ? .6 : .3) * TAM.ef.luz, grav: 0 });
     }
+    if (!s.mae && ++voando > TAM.ef.tiros) return false; // tiro demais: a torre mira e dá o coice, mas o risco não aparece
     if (s.mae) { // feixe dourado que sai do alto da coroa
       const a = Math.max(0, 1 - k), alto = (m.altura + 1.1) * MINI; fx.risco.poe(o.x, alto, o.z, s.x, s.h, s.z, '#ffb800', .3 * (.5 + a * .5), a, 1.1); fx.risco.poe(o.x, alto, o.z, s.x, s.h, s.z, '#ffe98a', .1, a, 2.6);
       if (k < 1) return true; fx.part.estouro(s.x, s.h, s.z, 6, ['#ffd43b', '#ffffff'], { vel: 2, vida: .3, tam: .13 }); return false;
@@ -492,7 +513,7 @@ function desenhaTiros(t) {
     }
     const q = Math.min(1, k), x = s.ax + (s.x - s.ax) * q, z = s.az + (s.z - s.az) * q; let y = s.ay + (s.h - s.ay) * q; const yaw = Math.atan2(-(s.z - s.az), s.x - s.ax);
     if (s.kind === 'sniper') { const cor = ['#d9c7ff', '#d9c7ff', '#c4a2ff', '#66e4ff', '#ff5a5a', '#8ef4ff', '#e08bff', '#c77dff'][lvl], a = 1 - q; if (lvl === 7 && !limpo) fx.risco.poe(s.ax, s.ay, s.az, s.x, s.h, s.z, '#7048e8', .26 * a, a * .5, 1.2); fx.risco.poe(s.ax, s.ay, s.az, s.x, s.h, s.z, cor, (.09 + lvl * .02) * (.4 + a * .6) * (limpo ? .45 : 1), a * (limpo ? .7 : 1), 1.6 + lvl * .12); if (lvl >= 5 && !cheio && !limpo) fx.risco.raio(s.ax, s.ay, s.az, s.x, s.h, s.z, cor, .06, a, .3, 6); }
-    else if (s.kind === 'cannon' && lvl === 7) { y += Math.sin(q * PI) * .8; solL.poe(monta(x, y, z, 0, t * 9, 0, .24), 0); for (let j = 0; j < 4; j++) { const g = t * 12 + j * PI / 2; fx.risco.poe(x + Math.cos(g) * .18, y + Math.sin(g) * .18, z + Math.sin(g) * .1, x + Math.cos(g) * .3, y + Math.sin(g) * .3, z + Math.sin(g) * .17, '#ff922b', .07, .7, 1.3); } fx.risco.poe(x - (s.x - s.ax) * .26, y - .08, z - (s.z - s.az) * .26, x, y, z, '#ff7a1a', .22, .6, 1.3, 1); fx.part.uma(x, y, z, 0, 0, 0, '#ffb703', { vida: .12, tam: .26, grav: 0 }); }
+    else if (s.kind === 'cannon' && lvl === 7) { y += Math.sin(q * PI) * .8; solL.poe(monta(x, y, z, 0, t * 9, 0, .1 + .14 * TAM.ef.luz), 0); for (let j = 0; j < 4; j++) { const g = t * 12 + j * PI / 2; fx.risco.poe(x + Math.cos(g) * .18, y + Math.sin(g) * .18, z + Math.sin(g) * .1, x + Math.cos(g) * .3, y + Math.sin(g) * .3, z + Math.sin(g) * .17, '#ff922b', .07, .7, 1.3); } fx.risco.poe(x - (s.x - s.ax) * .26, y - .08, z - (s.z - s.az) * .26, x, y, z, '#ff7a1a', .22, .6, 1.3, 1); fx.part.uma(x, y, z, 0, 0, 0, '#ffb703', { vida: .12, tam: .26, grav: 0 }); }
     else if (s.kind === 'cannon') { y += Math.sin(q * PI) * .7; if (lvl === 6) { fx.part.uma(x, y, z, 0, 0, 0, '#7ff0ff', { vida: .25, tam: .42, grav: 0 }); } bala.poe(monta(x, y, z, 0, 0, 0, .085 + lvl * .01)); fx.risco.poe(x - (s.x - s.ax) * .14, y - .04, z - (s.z - s.az) * .14, x, y, z, lvl === 6 ? '#66e4ff' : '#ff9d2e', .16, .8, 1.6, 1); }
     else if (s.kind === 'push') { // ondas de ar em arco, abrindo no caminho até o bicho
       const cor = ['#ffdeeb', '#fcc2d7', '#faa2c1', '#f783ac', '#ff78a8', '#ff5f98', '#ffffff', '#e9eef7'][lvl], ux = Math.cos(yaw), uz = -Math.sin(yaw), dist = Math.hypot(s.x - s.ax, s.z - s.az) + .3;
@@ -521,7 +542,7 @@ function desenhaExtras(t, dt) {
   // maldição: a praga roxa sai do mago em arco e cai no bicho da frente
   pragas = pragas.filter(e => t - e.t0 < .4); for (const e of pragas) { const em = q => [e.x + (e.x2 - e.x) * q, 1.1 - .7 * q + Math.sin(q * PI) * .9, e.z + (e.z2 - e.z) * q], k = Math.min(1, (t - e.t0) / .3); if (k < 1) { fx.risco.poe(...em(Math.max(0, k - .25)), ...em(k), '#c05bff', .3, 1, 2, 1); fx.topo.poe(...em(k), .26, '#e599f7', 1, 1, 1.2); } else if (!e.boom) { e.boom = 1; fx.chao.onda(e.x2, e.z2, .1, 1.1, '#c05bff', .6, { esp: .2 }); fx.part.estouro(e.x2, .5, e.z2, 18, ['#c05bff', '#ffffff'], { vel: 2, vida: .6 }); texto('AMALDIÇOADO!', e.x2, 1.3, e.z2, '#f0b3ff', '', 1.5); } }
   // canhão: estilhaços em brasa saem da explosão até cada bicho atingido
-  estilhas = estilhas.filter(e => t - e.t0 < .34); for (const e of estilhas) { const k = (t - e.t0) / .34; if (k < 0) continue; for (const [a, b] of e.ate) { const p = Math.max(0, k - .3), en = q => [e.x + (a - e.x) * q, .35 + Math.sin(q * PI) * .45, e.z + (b - e.z) * q]; fx.risco.poe(...en(p), ...en(k), '#ffc21f', limpo ? .07 : .15, limpo ? .7 : 1, 2.2, 1); bala.poe(monta(...en(k), t * 20, 0, 0, .05)); } if (!e.boom) { e.boom = 1; fx.part.estouro(e.x, .35, e.z, 8, ['#ff922b', '#ffd43b'], { vel: 4, vida: .35, tam: .12 }); } }
+  estilhas = estilhas.filter(e => t - e.t0 < .34).slice(-Math.ceil(TAM.ef.tiros / 4)); for (const e of estilhas) { const k = (t - e.t0) / .34; if (k < 0) continue; for (const [a, b] of e.ate) { const p = Math.max(0, k - .3), en = q => [e.x + (a - e.x) * q, .35 + Math.sin(q * PI) * .45, e.z + (b - e.z) * q]; fx.risco.poe(...en(p), ...en(k), '#ffc21f', limpo ? .07 : .15, limpo ? .7 : 1, 2.2, 1); bala.poe(monta(...en(k), t * 20, 0, 0, .05)); } if (!e.boom) { e.boom = 1; fx.part.estouro(e.x, .35, e.z, 8, ['#ff922b', '#ffd43b'], { vel: 4, vida: .35, tam: .12 }); } }
   // bola de plasma no chão: esquenta e se espalha por 2,5 s
   const passou = Math.min(.15, t - lidoEm) * S.speed; for (const [px, py, i] of S.plasmas || []) { const k = Math.min(1, (i + passou) / 2.5), x = X(px), z = Z(py), a = 1 - k * k; fx.chao.poe(x, .07, z, .4 + k * .6, '#b04dff', .32 * a, 1, 1); fx.chao.poe(x, .08, z, .3 + 1.57 * k, '#a06bff', .22 * a, 0, .06); if (chance(1, dt)) fx.part.uma(x + (Math.random() - .5) * k, .15, z + (Math.random() - .5) * k, 0, 1.1, 0, '#e0a3ff', { vida: .6, grav: 0, tam: .12 }); }
   // o que o Ressuscitador cospe vem rodando pelo ar até o ponto fraco do labirinto
@@ -536,19 +557,19 @@ function quadro(ms) {
   requestAnimationFrame(quadro); if (ms - antes < 1000 / teto - 2) return; const dt = Math.min(.1, (ms - antes) / 1000); antes = ms; if (!S) return; desenha(dt); quadros++; if (ms - marcoFps > 1000) { fps = quadros * 1000 / (ms - marcoFps); quadros = 0; marcoFps = ms; medeFps(); }
 }
 function desenha(dt) {
-  uni.uT.value += dt; const t = agora(); limpo = S.wave >= 30 || bichos.size > 14;
+  uni.uT.value += dt; const t = agora(); limpo = S.wave >= 30 || bichos.size > 14; const cheia = bichos.size > 14, ef = TAM.ef, borda = !cheia || ef.borda; C.ritmo.sombra = limpo ? ef.sombra : 1; C.ritmo.brilho = ef.brilho;
   const bo = id => (S.boosters.find(b => b.id === id) || {}).ativo > 0 ? 1 : 0; fria += (bo('gelo') - fria) * Math.min(1, dt * 5); quente += (bo('turbo') - quente) * Math.min(1, dt * 5); uni.uGelo.value = fria; uni.uTurbo.value = quente;
   for (const l of Object.values(lotesT)) { l.b.zera(); l.c.zera(); } for (const l of Object.values(lotesB)) { l.l.zera(); l.f.zera(); } for (const l of soltos) l.zera(); for (const k of ['risco', 'chao', 'topo', 'barra', 'selo']) fx[k].zera();
   for (const [c, r] of S.mapa?.velhas || []) { const [x, z] = casaXZ(c, r); muralha.poe(monta(x, 0, z, 0, (c * 5 + r * 3) % 4 * Math.PI / 2, 0, 1)); }
   for (const [c, r] of S.desafio?.pedras || []) { const [x, z] = casaXZ(c, r); pedras.poe(monta(x, 0, z, 0, (c * 7 + r * 13) % 6, 0, 1)); }
-  C.anda(dt); antesDasTorres(t, dt); desenhaTorres(t, dt, quente); desenhaMae(t, dt); desenhaBichos(t, dt, fria); desenhaMortos(t); gestos.desenha(t); poeChefe(); desenhaTiros(t); desenhaExtras(t, dt); desenhaOitavo(t, dt); dtq = dt; paridade.quadro(t); paridade.limpa();
+  C.anda(dt); dose(1, 1, 1, 1); antesDasTorres(t, dt); pleno(); desenhaTorres(t, dt, quente); desenhaMae(t, dt); desenhaBichos(t, dt, fria); desenhaMortos(t); gestos.desenha(t); poeChefe(); desenhaTiros(t); desenhaExtras(t, dt); desenhaOitavo(t, dt); dtq = dt; paridade.quadro(t); paridade.limpa(); pleno();
   relampagos = relampagos.filter(r => r[7] > t).slice(-60); for (const r of relampagos) fx.risco.raio(...r.slice(0, 7), .1, .6, .2, 4);
   pulos = pulos.filter(p => t - p.t0 < 2.4); for (const p of pulos) { let a = null; for (let i = 0; i <= 14; i++) { const k = i / 14, b = [p.x1 + (p.x2 - p.x1) * k, .4 + Math.sin(k * PI) * 1.2, p.z1 + (p.z2 - p.z1) * k]; if (a && i % 2) fx.risco.poe(...a, ...b, '#ffd43b', .14, Math.min(1, (2.4 - (t - p.t0)) * 1.2), 1.8); a = b; } }
   for (const [x, z] of C.tochas) { fx.chao.poe(x, .47, z, .95 + .08 * Math.sin(t * 9 + x), C.chama[1], .42, 1, 1.2, .8); if (chance(3, dt)) fx.part.uma(x + (Math.random() - .5) * .12, 1.1, z, (Math.random() - .5) * .2, .8, 0, C.chama[1], { vida: .7, grav: .2, tam: .09 }); }
   if (fria > .3 && chance(70, dt)) fx.part.uma((Math.random() - .5) * 22, 4, (Math.random() - .5) * 15, .5, -1.4, .3, '#e8f7ff', { vida: 2.4, grav: -.5, tam: .13, freio: .3 });
   if (hov && podeMexer() && !S.over && C.dentro(hov.c, hov.r) && !ocup.has(hov.r * 22 + hov.c)) { const [x, z] = casaXZ(hov.c, hov.r), c = hov.ok == null ? '#ffffff' : hov.ok ? '#51ff7a' : '#ff5a5a'; fx.chao.poe(x, .05, z, .5, c, 1, 2); fx.topo.poe(x, .2, z, S.tower_defs[pick].range / 40, c, .7, 3); if (hov.ok) poeTorre({ type: pick, lvl: 0 }, x, .04, z, .5, 1, 0, .12 + .08 * Math.sin(t * 6), 0, 0); }
   fx.chao.vive(t); fx.topo.vive(t); fx.coluna.anda(t);
-  for (const l of Object.values(lotesT)) { l.b.envia(); l.c.envia(); } for (const l of Object.values(lotesB)) { l.l.envia(); l.f.envia(); for (const e of l.copias) { e.count = l.l.m.count; e.visible = l.l.m.visible; } } for (const l of soltos) l.envia(); for (const k of ['part', 'risco', 'chao', 'topo', 'barra', 'selo']) fx[k].envia();
+  for (const l of Object.values(lotesT)) { l.b.envia(); l.c.envia(); } for (const l of Object.values(lotesB)) { l.l.envia(); l.f.envia(); l.l.m.castShadow = borda; for (const [i, e] of l.copias.entries()) { e.count = l.l.m.count; e.visible = l.l.m.visible && (i > 0 || borda); } } for (const l of soltos) l.envia(); for (const k of ['part', 'risco', 'chao', 'topo', 'barra', 'selo']) fx[k].envia();
   C.render(dt, olhaPerto(dt)); if (!raiz.classList.contains('deperto')) estatua.anda(dt, performance.now());
 }
 // se a máquina não acompanha (menos de 24 quadros por 6 segundos), desce um degrau de qualidade sozinha
@@ -598,7 +619,7 @@ function hud() {
   raiz.classList.toggle('jogando', !!S.humano); el('b-mao').className = S.humano ? '' : 'on'; el('quem').textContent = S.humano ? 'você joga' : S.estrutura ? 'Claude jogando · seu labirinto' : 'Claude jogando';
   if (S.speed > 0) velAntes = S.speed; el('vel-txt').textContent = velAntes + 'x'; el('b-vel').className = S.speed > 1 ? 'on' : '';
   const parado = S.speed === 0, bp = el('b-pausa'); bp.classList.toggle('on', parado); bp.querySelector('small').textContent = parado ? 'parado' : 'pausa';
-  el('s-money').textContent = '$' + num(S.money); poe('s-lives', `<i>♥<sup>${String(S.lives).replace('.', ',')}</sup></i>`); poe('s-cor', `<i class="${S.coracoes ? '' : 'gasto'}">✚<sup>${S.coracoes}</sup></i>`); poe('s-passos', `👣 ${S.path_steps}<small>passos</small>`); poe('s-wave', !S.xp ? 'Horda ' + S.wave : `<b>Horda ${S.wave}</b>` + (S.xp ? `<i class="xp" style="--p:${Math.max(0, Math.min(100, 100 * (S.xp.tem - S.xp.de) / (S.xp.quer - S.xp.de))).toFixed(0)}%"></i>` : '')); el('s-rec').textContent = '🏆 ' + S.recorde;
+  el('s-money').textContent = '$' + GRANA(S.money); poe('s-lives', `<i>♥<sup>${String(S.lives).replace('.', ',')}</sup></i>`); poe('s-cor', `<i class="${S.coracoes ? '' : 'gasto'}">✚<sup>${S.coracoes}</sup></i>`); poe('s-passos', `👣 ${S.path_steps}<small>passos</small>`); poe('s-wave', !S.xp ? 'Horda ' + S.wave : `<b>Horda ${S.wave}</b>` + (S.xp ? `<i class="xp" style="--p:${Math.max(0, Math.min(100, 100 * (S.xp.tem - S.xp.de) / (S.xp.quer - S.xp.de))).toFixed(0)}%"></i>` : '')); el('s-rec').textContent = '🏆 ' + S.recorde; GRANA.cabe(el('s-money'));
   el('s-path').textContent = 'caminho: ' + S.path_steps + ' passos' + (S.phase === 'running' ? ' · faltam ' + (S.queue_restante + S.zombies.length) + ' micróbios' : '');
   const bs = el('b-start'); bs.disabled = !!S.over; bs.classList.toggle('correndo', S.phase === 'running' && !S.auto); bs.classList.toggle('seguido', !!S.auto); const segue = S.auto || S.phase === 'running', cara = [segue ? '🔁' : '▶', S.auto ? 'parar' : segue ? 'sem parar' : '']; if (bs.firstChild.textContent !== cara[0]) bs.firstChild.textContent = cara[0]; if (bs.lastChild.textContent !== cara[1]) bs.lastChild.textContent = cara[1]; el('b-auto').className = S.auto ? 'on' : '';
   // o botão do automático fica pulsando enquanto ele calcula: mostra que está trabalhando e que é ali que se desliga
@@ -610,7 +631,7 @@ function hud() {
     som(m.startsWith('BLOQUEADO') ? 'bloqueado' : m.startsWith('colocou') ? 'constroi' : m.startsWith('especializou') ? 'evolui' : m.startsWith('vendeu') ? 'vende' : m.startsWith('trocou') ? 'troca' : m.startsWith('chamou') ? 'horda' : m.includes(' vencida') ? 'venceu' : m.startsWith('Fim de jogo') ? 'fim' : '');
     if (m.startsWith('VOADOR no ar')) epico('🕊 VOADOR! ' + m.replace(/.*ganhar /, 'VALE ').toUpperCase(), '#ffd43b'); if (m.startsWith('o Ressuscitador olhou')) epico('☠ O RESSUSCITADOR', '#c9a6ff'); if (m.startsWith('O RESSUSCITADOR ENLOUQUECEU')) epico('☠ ELE ENLOUQUECEU!', '#ff7b7b');
     if (m.includes(' vencida')) epico('HORDA VENCIDA!', '#8dffab');
-    if (l.c != null) { const [x, z] = casaXZ(l.c, l.r); if (m.startsWith('BLOQUEADO')) { fx.chao.onda(x, z, .5, 1, '#ff4b4b', .8); texto('BLOQUEADO', x, .8, z, '#ff7b7b'); } else if (m.startsWith('vendeu')) texto('+$' + num((m.match(/por \$(\d+)/) || [])[1] || 0), x, .8, z, '#ffd43b'); else if (m.startsWith('especializou')) { const a = Object.values(ANTIDOTOS).find(a => m.includes(' em ' + a.nome + ' ')); if (a) { fx.coluna.nova(x, z, a.cor, .5, 3); fx.chao.onda(x, z, .3, 1.6, a.cor, .9); texto('Antídoto: ' + a.nome, x, 1.1, z, a.cor, 'gde', 2); } } else if (m.startsWith('a ferrugem')) texto('FERRUGEM: -1 estágio', x, 1.1, z, '#ff9a4a', '', 2); }
+    if (l.c != null) { const [x, z] = casaXZ(l.c, l.r); if (m.startsWith('BLOQUEADO')) { fx.chao.onda(x, z, .5, 1, '#ff4b4b', .8); texto('BLOQUEADO', x, .8, z, '#ff7b7b'); } else if (m.startsWith('vendeu')) texto('+$' + ((m.match(/por \$([\d.,]+(?:\u00a0\w+)?)/) || [])[1] || 0), x, .8, z, '#ffd43b'); else if (m.startsWith('especializou')) { const a = Object.values(ANTIDOTOS).find(a => m.includes(' em ' + a.nome + ' ')); if (a) { fx.coluna.nova(x, z, a.cor, .5, 3); fx.chao.onda(x, z, .3, 1.6, a.cor, .9); texto('Antídoto: ' + a.nome, x, 1.1, z, a.cor, 'gde', 2); } } else if (m.startsWith('a ferrugem')) texto('FERRUGEM: -1 estágio', x, 1.1, z, '#ff9a4a', '', 2); }
   }
   const sv = S.salvo; el('b-volta').disabled = !sv; el('b-volta').textContent = sv ? `📂 Voltar à salva (horda ${sv.horda})` : '📂 Nenhuma partida salva'; el('b-guarda').disabled = !!S.over;
   const d = S.over ? S.derrota : null, kf = S.over ? [S.over, S.coracoes, !!sv, d && d.bloco].join() : ''; if (kf !== fimKey) { fimKey = kf; const f = el('fim'); f.style.display = S.over ? 'flex' : 'none'; if (S.over) telaDaDerrota(f, d, sv); }
@@ -711,7 +732,7 @@ el('b-opina').onclick = () => {
   window.open(`https://docs.google.com/forms/d/e/1FAIpQLSdKNfwdMYj0LBuV5LBgd9zvtDnSnzHerQeLT1bDBYmtJexEVw/viewform?usp=pp_url&entry.1218592180=${aparelho}&entry.1868432197=${S?.wave ?? ''}`, '_blank', 'noopener');
 };
 // evoluir não muda o desenho do mapa; fundir abre espaços, e com a horda rodando não há como desfazer: aí pergunta antes
-const todas = type => joga({ type }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(type === 'tudo' ? `Evoluiu ${r.evoluidas} por $${num(r.gasto)}.` : `Fundiu ${r.fundidas}. Caminho: ${r.antes} → ${r.depois} passos.${S.phase === 'running' ? '' : ' Não era isso? Toque em ↩.'}`, true); } });
+const todas = type => joga({ type }).then(r => { if (r.ok) { sel = troca = null; painel.solta(); aviso(type === 'tudo' ? `Evoluiu ${r.evoluidas} por $${GRANA(r.gasto)}.` : `Fundiu ${r.fundidas}. Caminho: ${r.antes} → ${r.depois} passos.${S.phase === 'running' ? '' : ' Não era isso? Toque em ↩.'}`, true); } });
 el('b-evo').onclick = () => todas('tudo');
 el('b-fundir').onclick = () => S && S.phase === 'running' ? pergunta('Fundir tudo?', 'Com a horda rodando não dá para desfazer. Fundir abre espaços no labirinto.', [['⧉ Fundir', 'ok', () => todas('fundirTodas')]]) : todas('fundirTodas');
 // parado, um toque solta a horda e dois seguidos já ligam o play contínuo; com a horda rodando, um toque liga, sem pressa; ligado, um toque desliga
@@ -735,13 +756,15 @@ el('b-q').onclick = () => { const o = Object.keys(QUALIDADES); mudaQ(o[(o.indexO
 chaveTamanho(() => menu(false), { faixa: INCLINA, graus: () => C.elev, poe: g => { const v = C.inclina(g); if (S) aoVer(); return v; } });
 function escala(soQuadro) {
   const b = document.body, f = fixo(), [W, H] = movel ? (V ? [540, Math.round(540 * innerHeight / innerWidth)] : [Math.round(540 * innerWidth / innerHeight), 540]) : V ? [1080, 1920] : [1600, 900]; let k = 1; b.style.width = movel ? W + 'px' : ''; b.style.height = movel ? H + 'px' : ''; if (f) { k = Math.min(innerWidth / W, innerHeight / H); b.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; } else b.style.transform = '';
-  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; if (soQuadro !== true) C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 112, w: W - 6, h: H - 112 - Math.max(185, fichaBaixa().h + 91) - folga() } : (document.documentElement.classList.contains('recolhido') ? { x: 96, y: 4, w: W - 96 - Math.max(40, fichaBaixa().w), h: H - 8 } : { x: 190, y: 4, w: W - 190 - 208, h: H - 66 })) : V ? { x: 6, y: 232, w: 1068, h: 1516 } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
+  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; if (soQuadro !== true) C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 112, w: W - 6, h: H - 112 - (semBarras() ? Math.max(72, fichaBaixa().h + 69) : Math.max(185, fichaBaixa().h + 91)) - folga() } : (document.documentElement.classList.contains('recolhido') ? { x: 96, y: 4, w: W - 96 - Math.max(40, fichaBaixa().w), h: H - 8 } : { x: 190, y: 4, w: W - 190 - 208, h: H - 66 })) : V ? { x: 6, y: 232, w: 1068, h: 1516 } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
 }
 // ficha baixa aberta: o tabuleiro se ajeita no espaço que sobra, para nada dele ficar escondido
 function fichaBaixa() { const t = el('tam').classList.contains('on'), q = el(t ? 'tam' : 'sel'), b = t || q.classList.contains('compacta'); return { h: b ? q.offsetHeight + 6 : 0, w: b ? q.offsetWidth + 6 : 0 }; }
 // espaço da barrinha de gestos do aparelho, na medida do quadro de 540
 const fresta = document.createElement('div'); fresta.style.cssText = 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)'; document.documentElement.append(fresta); function folga() { return fresta.offsetHeight * 540 / innerWidth; }
-let rodape = ''; const olhaFicha = new ResizeObserver(() => { const f = JSON.stringify([fichaBaixa(), folga()]); if (f !== rodape) { rodape = f; raiz.style.setProperty('--folga', folga() + 'px'); raiz.style.setProperty('--rodape', Math.max(88, fichaBaixa().h - 6) + folga() + 'px'); escala(true); } }); for (const n of ['sel', 'tam']) olhaFicha.observe(el(n));
+// barras de baixo recolhidas (celular em pé): some a das torres e a do play vira uma fileira baixa de botões
+function semBarras() { return raiz.classList.contains('pe') && raiz.classList.contains('sem-barras'); }
+let rodape = ''; const vesRodape = () => { const f = JSON.stringify([fichaBaixa(), folga(), semBarras()]); if (f !== rodape) { rodape = f; raiz.style.setProperty('--folga', folga() + 'px'); raiz.style.setProperty('--rodape', Math.max(semBarras() ? -3 : 88, fichaBaixa().h - 6) + folga() + 'px'); escala(true); } }, olhaFicha = new ResizeObserver(vesRodape); addEventListener('resize', () => requestAnimationFrame(vesRodape)); for (const n of ['sel', 'tam']) olhaFicha.observe(el(n));
 // tudo que está preso a um ponto do mapa acompanha a lente
 function aoVer() {
   const z1 = C.vista.z; poeChefe(); fx.part.u.uEsc.value = z1 * C.renderer.domElement.height / (2 * Math.tan(8.5 * PI / 180));
@@ -781,9 +804,9 @@ inicio.then(({ horda, torres, dia }) => {
 });
 window.LAB = { C, fx, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=b8d7de7168'); // botão de detalhes da horda
+import('./previsao.js?v=072a12facb'); // botão de detalhes da horda
 
-import('./recolher.js?v=b8d7de7168'); // celular deitado: recolher os painéis
-import('./camera.js?v=b8d7de7168'); // câmera no bicho da frente
-import('./cardhorda.js?v=b8d7de7168'); // card da horda no celular em pé
-import('./tutorial.js?v=b8d7de7168'); // primeira partida: três flechas e o play
+import('./recolher.js?v=072a12facb'); // celular deitado: recolher os painéis
+import('./camera.js?v=072a12facb'); // câmera no bicho da frente
+import('./cardhorda.js?v=072a12facb'); // card da horda no celular em pé
+import('./tutorial.js?v=072a12facb'); // primeira partida: três flechas e o play

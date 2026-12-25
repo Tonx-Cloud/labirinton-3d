@@ -63,7 +63,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
 #g-conf button{display:block;width:100%;height:auto;min-height:52px;position:static;margin-top:10px;padding:8px;border-radius:14px;border:2px solid #50667f;background:#22344a;color:#fff;font:800 18px system-ui,sans-serif;cursor:pointer}
 </style>`);
   const abas = [['⚒ Reforços', 'extras', '#ffd43b'], ['Loja', 'loja', '#38d9a9'], ['Evoluções', 'evos', '#38d9a9'], ['Hordas 1 a 50', f => f.grupo === 'antes' && f.n <= 50, '#8ce99a'], ['Hordas 51 a 100', f => f.grupo === 'antes' && f.n > 50, '#ffd43b'], ...MUNDOS.map((m, i) => [m.nome, f => f.grupo === i, m.cor]), ['Torres', null, '#38d9a9']];
-  const g = () => L.estado().guia || {}, inteiro = v => v.toLocaleString('pt-BR'), ouro = v => '$' + L.num(v), quando = f => f.ate === f.n ? 'horda ' + f.n : f.ate ? `hordas ${f.n} a ${f.ate}` : `a partir da horda ${f.n}`;
+  const g = () => L.estado().guia || {}, inteiro = v => v.toLocaleString('pt-BR'), ouro = v => '$' + GRANA(v), quando = f => f.ate === f.n ? 'horda ' + f.n : f.ate ? `hordas ${f.n} a ${f.ate}` : `a partir da horda ${f.n}`;
   const passou = f => f.ate && L.estado().wave > f.ate;
   function foto(f) { const k = f.id; if (!fotos[k]) fotos[k] = L.retrato(f); const c = document.createElement('canvas'); c.width = fotos[k].width; c.height = fotos[k].height; c.getContext('2d').drawImage(fotos[k], 0, 0); return c; }
   function resumo(f) {
@@ -107,7 +107,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
       return { k, d, custo, chave: evo ? k + '+' : k, falta: Math.max(0, Math.ceil(custo - S.money)), estado: tem ? 'tem' : !d.liberada ? 'presa' : evo && !d.comprada ? 'antes' : S.money < custo ? 'falta' : 'pode' };
     });
   }
-  const botaoFalta = (custo, S) => `<button class="l-bt falta" disabled>${MOEDA}<b>${L.num(custo)}</b><span data-falta="${custo}">falta $${L.num(Math.max(1, Math.ceil(custo - S.money)))}</span><i style="--p:${100 * S.money / custo}%"></i></button>`;
+  const botaoFalta = (custo, S) => `<button class="l-bt falta" disabled>${MOEDA}<b>${GRANA(custo)}</b><span data-falta="${custo}">falta $${GRANA(Math.max(1, Math.ceil(custo - S.money)))}</span><i style="--p:${100 * S.money / custo}%"></i></button>`;
   function botaoLoja(x, S) {
     const { estado: e, custo, d } = x;
     if (e === 'tem') return `<div class="l-bt tem">${CERTO}${x.k === 'arrow' && x.chave === 'arrow' ? 'Já é sua' : 'Liberada'}</div>`;
@@ -123,7 +123,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
     const novas = tinha ? S.loja.filter(c => !tinha.includes(c)) : []; tinha = [...S.loja]; if (novas.length && L.som) L.som();
     corpo.innerHTML = `<p class="l-aviso">${!S.humano ? 'Com o automático jogando, aqui é só para olhar.' : evo ? 'Libere e sua torre pode evoluir até o nível 8. Cada evolução é paga à parte.' : 'Libere uma vez. Depois pague cada torre que colocar.'}</p><div class="l-grade${evo ? ' evos' : ''}">${itens(S, evo).map(x => {
       const { k, d } = x, presa = x.estado === 'presa', n = estagio(d, evo ? 4 : 0), [v, r, casa] = principal(k, n), nome = window.ESTAGIOS[k];
-      const meio = !evo ? `<div class="l-nicho"><div class="l-foto" data-t="${k}" data-l="0"></div>${presa ? CADEADO('l-trava') : ''}<div class="l-nums"><span><b>${v}${casa ? ' <small>' + casa + '</small>' : ''}</b>${r}</span><span><b>${virg(n.range / 40)} <small>casas</small></b>alcance</span></div></div><p>${FAZ[k]}</p><p class="l-custa">Cada uma custa <b>$${L.num(d.cost)}</b></p>`
+      const meio = !evo ? `<div class="l-nicho"><div class="l-foto" data-t="${k}" data-l="0"></div>${presa ? CADEADO('l-trava') : ''}<div class="l-nums"><span><b>${v}${casa ? ' <small>' + casa + '</small>' : ''}</b>${r}</span><span><b>${virg(n.range / 40)} <small>casas</small></b>alcance</span></div></div><p>${FAZ[k]}</p><p class="l-custa">Cada uma custa <b>$${GRANA(d.cost)}</b></p>`
         : `<div class="l-fila">${[4, 5, 6, 7].map(l => { const espera = d.up[l - 1].onda > S.wave ? d.up[l - 1].onda : 0, tr = x.estado !== 'tem' || espera; return `<div class="l-est${tr ? ' presa' : ''}"><div class="l-nicho"><div class="l-foto" data-t="${k}" data-l="${l}"></div>${tr ? CADEADO('l-trava') : ''}</div><em>${l + 1}</em><small>${nome[l]}</small></div>`; }).join('')}</div><p class="l-nivel">Nível 5: <b>${v}</b> · Nível 8: <b>${principal(k, estagio(d, 7))[0]}</b> ${casa ? casa + ' de ' : ''}${r}</p>${S.wave < 90 && d.up[6].onda ? `<p class="l-so">${CADEADO('')}Nível 8: só na horda ${d.up[6].onda}</p>` : ''}`;
       return `<div class="l-card ${x.estado}${novas.includes(x.chave) ? ' nova' : ''}" data-item="${x.chave}" style="--f:${COR_T[k]}"><h3>${d.nome}</h3>${meio}${botaoLoja(x, S)}</div>`;
     }).join('')}</div>`;
@@ -232,7 +232,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
     const q = document.getElementById('guia'); if (!q || abas[aba][1] !== 'extras' && !naLoja(abas[aba][1])) { chave = ''; return; }
     const k = naLoja(abas[aba][1]) ? chaveLoja(S) + (S.wave >= 90) : chaveExtras(S); if (k !== chave) { chave = k; pinta(); return; }
     for (const c of q.querySelectorAll('[data-caixa]')) if (c.textContent !== ouro(S.money)) c.textContent = ouro(S.money);
-    for (const c of q.querySelectorAll('[data-falta]')) { const tx = 'falta $' + L.num(Math.max(1, Math.ceil(c.dataset.falta - S.money))); if (c.textContent !== tx) { c.textContent = tx; c.nextSibling.style.setProperty('--p', 100 * S.money / c.dataset.falta + '%'); } }
+    for (const c of q.querySelectorAll('[data-falta]')) { const tx = 'falta $' + GRANA(Math.max(1, Math.ceil(c.dataset.falta - S.money))); if (c.textContent !== tx) { c.textContent = tx; c.nextSibling.style.setProperty('--p', 100 * S.money / c.dataset.falta + '%'); } }
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('guia')) { e.stopPropagation(); aberto ? fechaFicha() : fecha(); } }, true);
   // meta batida: aviso curto, um de cada vez

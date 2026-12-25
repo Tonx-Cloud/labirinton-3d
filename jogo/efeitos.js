@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=b8d7de7168';
+import { T, uni, PI2 } from './kit.js?v=072a12facb';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };
@@ -24,13 +24,14 @@ export class Particulas {
     const o = new T.Points(g, m); o.frustumCulled = false; o.renderOrder = 6; cena.add(o);
   }
   // brilho 1 = luz que soma; 0 = fumaça, poeira
-  uma(x, y, z, vx, vy, vz, c, { vida = .6, tam = .12, grav = -3, brilho = 1, freio = 2.5, alfa = 1, atraso = 0, forca = 1.5 } = {}) {
+  uma(...a) { if (this.dose < 1 && Math.random() > this.dose) return; this.nasce(...a); }
+  nasce(x, y, z, vx, vy, vz, c, { vida = .6, tam = .12, grav = -3, brilho = 1, freio = 2.5, alfa = 1, atraso = 0, forca = 1.5 } = {}) {
     const i = this.i, k = cor(c); this.i = (i + 1) % this.max; this.sujo[0] = Math.min(this.sujo[0], i); this.sujo[1] = Math.max(this.sujo[1], i + 1);
     this.p.setXYZ(i, x, y, z); this.v.setXYZ(i, vx, vy, vz); const f = brilho ? forca : 1; this.c.setXYZW(i, k.r * f, k.g * f, k.b * f, alfa * this.k); this.d.setXYZW(i, uni.uT.value + atraso, vida, tam, grav); this.e.setXY(i, brilho, freio);
   }
   estouro(x, y, z, n, c, o = {}) {
     n = Math.ceil(n * this.taxa * this.dose); const f = o.vel ?? 2.4, cs = Array.isArray(c) ? c : [c];
-    for (let i = 0; i < n; i++) { const a = Math.random() * PI2, s = Math.random() * (o.chato ? .35 : 1.4) - (o.chato ? 0 : .3), q = f * (.35 + Math.random() * .65), r = o.raio || 0; this.uma(x + Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a) * q, s * q + (o.sobe || 0), Math.sin(a) * q, cs[i % cs.length], { ...o, vida: (o.vida || .6) * (.6 + Math.random() * .6), tam: (o.tam || .12) * (.6 + Math.random() * .7) }); }
+    for (let i = 0; i < n; i++) { const a = Math.random() * PI2, s = Math.random() * (o.chato ? .35 : 1.4) - (o.chato ? 0 : .3), q = f * (.35 + Math.random() * .65), r = o.raio || 0; this.nasce(x + Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a) * q, s * q + (o.sobe || 0), Math.sin(a) * q, cs[i % cs.length], { ...o, vida: (o.vida || .6) * (.6 + Math.random() * .6), tam: (o.tam || .12) * (.6 + Math.random() * .7) }); }
   }
   envia() { if (this.sujo[1] <= this.sujo[0]) return; const [a, b] = this.sujo; for (const t of [this.p, this.v, this.c, this.d, this.e]) { t.clearUpdateRanges(); t.addUpdateRange(a * t.itemSize, (b - a) * t.itemSize); t.needsUpdate = true; } this.sujo = [this.max, 0]; }
 }
@@ -63,12 +64,12 @@ export class Marcas {
        else if(vT.x<2.5){vec2 q=abs(vP);float m=max(q.x,q.y);a=step(.86,m)*step(.5,fract((q.x>q.y?vP.y:vP.x)*3.+uT*2.));}
        else{float w=.05/vR;a=smoothstep(1.,1.-w,d)*smoothstep(1.-w*2.4,1.-w,d)+.022*step(d,1.);}
        gl_FragColor=vec4(vC.rgb*a*vC.a,1.);}` });
-    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = porCima ? 8 : 2; cena.add(o); this.vivas = []; this.k = 1;
+    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = porCima ? 8 : 2; cena.add(o); this.vivas = []; this.k = 1; this.luz = this.grande = 1; // k = força da onda que nasce, luz = da marca posta agora, grande = dos arcos que varrem o tabuleiro
   }
   zera() { this.n = 0; }
-  poe(x, y, z, raio, c, alfa = 1, tipo = 0, esp = .1, forca = 1.6) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.p.setXYZW(i, x, y, z, raio); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa); this.t.setXY(i, tipo, esp); }
+  poe(x, y, z, raio, c, alfa = 1, tipo = 0, esp = .1, forca = 1.6) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.p.setXYZW(i, x, y, z, raio); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa * this.luz); this.t.setXY(i, tipo, esp); }
   // onda que cresce e some sozinha
-  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: (o.forca ?? 2) * this.k }); if (this.vivas.length > 160) this.vivas.shift(); }
+  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: (o.forca ?? 2) * this.k * (r1 > 2.6 ? this.grande : 1) }); if (this.vivas.length > 160) this.vivas.shift(); }
   vive(t) { this.vivas = this.vivas.filter(v => t - v.t0 < v.dur); for (const v of this.vivas) { const k = (t - v.t0) / v.dur; if (k < 0) continue; const e = 1 - (1 - k) ** 3; this.poe(v.x, v.y, v.z, v.r0 + (v.r1 - v.r0) * e, v.c, 1 - k, v.tipo, v.tipo === 1 ? v.esp : v.esp * (1 - k * .6), v.forca); } }
   envia() { envia(this.g, [this.p, this.c, this.t], this.n); }
 }
@@ -175,17 +176,17 @@ export class OndasGelo {
   constructor(cena) {
     const geo = new T.RingGeometry(.02, 1, 96, 40).rotateX(-Math.PI / 2);
     this.l = Array.from({ length: 6 }, () => {
-      const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { R: { value: 4 }, k: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide,
+      const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { R: { value: 4 }, k: { value: 0 }, luz: { value: 1 } }, transparent: true, depthWrite: false, side: T.DoubleSide,
         vertexShader: `uniform float R,k;varying float vA,vH,vD;void main(){vD=length(position.xz);float d=vD*R,f=(1.-pow(1.-min(1.,k*1.15),2.2))*R,atras=f-d;
           float crista=exp(-pow(atras/.24,2.)),marola=atras>0.?sin(atras*9.)*exp(-atras*.85):0.;vH=crista+marola*.5;
           vA=(crista+max(0.,marola)*.75+(atras>0.?.16:0.))*(1.-smoothstep(.72,1.,k))*(1.-smoothstep(.96,1.,vD));
           vec3 p=vec3(position.x*R,max(.015,crista*.5*(1.-k*.45)+marola*.19),position.z*R);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-        fragmentShader: `varying float vA,vH,vD;void main(){vec3 c=mix(vec3(.12,.42,.95),vec3(.86,.97,1.),smoothstep(.15,.95,vH));gl_FragColor=vec4(c,clamp(vA,0.,.9)*.5);} // meia força: os bichos aparecem debaixo da onda` }));
+        fragmentShader: `uniform float luz;varying float vA,vH,vD;void main(){vec3 c=mix(vec3(.12,.42,.95),vec3(.86,.97,1.),smoothstep(.15,.95,vH));gl_FragColor=vec4(c,clamp(vA,0.,.9)*.5*luz);} // meia força: os bichos aparecem debaixo da onda` }));
       m.visible = false; m.frustumCulled = false; m.renderOrder = 4; cena.add(m); return m;
     }); this.i = 0;
   }
   ativas() { return this.l.filter(m => m.visible).length; }
-  nova(x, z, raio, dur = 1.1) { const m = this.l[this.i++ % this.l.length]; m.position.set(x, .06, z); m.material.uniforms.R.value = raio; m.userData = { t0: uni.uT.value, dur }; m.visible = true; }
+  nova(x, z, raio, dur = 1.1, luz = 1) { const m = this.l[this.i++ % this.l.length]; m.position.set(x, .06, z); m.material.uniforms.R.value = raio; m.material.uniforms.luz.value = luz; m.userData = { t0: uni.uT.value, dur }; m.visible = true; }
   anda(t) { for (const m of this.l) if (m.visible) { const k = (t - m.userData.t0) / m.userData.dur; if (k >= 1) m.visible = false; else m.material.uniforms.k.value = k; } }
 }
 
@@ -229,6 +230,6 @@ export class Tornados {
     });
   }
   // i = qual dos tornados, forca de 0 a 1 (nasce e morre), tamanho
-  poe(i, x, z, forca, tam = 1) { const v = this.l[i]; if (!v) return; v.g.visible = forca > .01; v.g.position.set(x, 0, z); v.g.scale.set(tam * (.4 + .6 * forca), tam * (.3 + .7 * forca), tam * (.4 + .6 * forca)); for (const m of v.mats) m.uniforms.forca.value = m.userData.cheio * forca; }
+  poe(i, x, z, forca, tam = 1, luz = 1) { const v = this.l[i]; if (!v) return; v.g.visible = forca > .01; v.g.position.set(x, 0, z); v.g.scale.set(tam * (.4 + .6 * forca), tam * (.3 + .7 * forca), tam * (.4 + .6 * forca)); for (const m of v.mats) m.uniforms.forca.value = m.userData.cheio * forca * luz; }
   zera() { for (const v of this.l) v.g.visible = false; }
 }
