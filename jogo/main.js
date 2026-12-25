@@ -1,24 +1,24 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=a7a7325ab5';
-import { criaImagem } from './imagem.js?v=a7a7325ab5';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=a7a7325ab5';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=a7a7325ab5';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=a7a7325ab5';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=a7a7325ab5';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=a7a7325ab5';
-import { som, somEvolucao, ligarSom } from './som.js?v=a7a7325ab5';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=a7a7325ab5';
-import { materialUnico } from './kit.js?v=a7a7325ab5';
-import { POSES } from './pensador.js?v=a7a7325ab5';
-import { comEspera } from './pensador.js?v=a7a7325ab5';
-import { criaEstatua } from './estatua.js?v=a7a7325ab5';
-import { criaPainel } from './painel.js?v=a7a7325ab5';
-import { criaParidade } from './paridade.js?v=a7a7325ab5';
-import './falas.js?v=a7a7325ab5';
-import './locutor.js?v=a7a7325ab5';
-import './estilo.js?v=a7a7325ab5';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=a7a7325ab5';
-import { volumeFala, abaixa } from './som.js?v=a7a7325ab5';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=efe728f94e';
+import { criaImagem } from './imagem.js?v=efe728f94e';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=efe728f94e';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=efe728f94e';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=efe728f94e';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=efe728f94e';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=efe728f94e';
+import { som, somEvolucao, ligarSom } from './som.js?v=efe728f94e';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=efe728f94e';
+import { materialUnico } from './kit.js?v=efe728f94e';
+import { POSES } from './pensador.js?v=efe728f94e';
+import { comEspera } from './pensador.js?v=efe728f94e';
+import { criaEstatua } from './estatua.js?v=efe728f94e';
+import { criaPainel } from './painel.js?v=efe728f94e';
+import { criaParidade } from './paridade.js?v=efe728f94e';
+import './falas.js?v=efe728f94e';
+import './locutor.js?v=efe728f94e';
+import './estilo.js?v=efe728f94e';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=efe728f94e';
+import { volumeFala, abaixa } from './som.js?v=efe728f94e';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -698,7 +698,7 @@ function hud() {
   raiz.classList.toggle('jogando', !!S.humano); el('b-mao').className = S.humano ? '' : 'on'; el('quem').textContent = S.humano ? 'você joga' : S.estrutura ? 'Claude jogando · seu labirinto' : 'Claude jogando';
   if (S.speed > 0) velAntes = S.speed; el('vel-txt').textContent = velAntes + 'x'; el('b-vel').className = S.speed > 1 ? 'on' : '';
   const parado = S.speed === 0, bp = el('b-pausa'); bp.classList.toggle('on', parado); bp.querySelector('small').textContent = parado ? 'parado' : 'pausa';
-  el('s-money').textContent = '$' + GRANA(S.money); poe('s-lives', `<i>♥<sup>${String(S.lives).replace('.', ',')}</sup></i>`); poe('s-cor', `<i class="${S.coracoes ? '' : 'gasto'}">✚<sup>${S.coracoes}</sup></i>`); poe('s-passos', `👣 ${S.path_steps}<small>passos</small>`); poe('s-wave', !S.xp ? 'Horda ' + S.wave : `<b>Horda ${S.wave}</b>` + (S.xp ? `<i class="xp" style="--p:${Math.max(0, Math.min(100, 100 * (S.xp.tem - S.xp.de) / (S.xp.quer - S.xp.de))).toFixed(0)}%"></i>` : '')); el('s-rec').textContent = '🏆 ' + S.recorde; GRANA.cabe(el('s-money'));
+  el('s-money').textContent = '$' + GRANA(S.money); poe('s-lives', `<i>♥</i><b>${window.TABULEIROS.vidas(S.lives)}</b>`); poe('s-cor', `<i class="${S.coracoes ? '' : 'gasto'}">✚<sup>${S.coracoes}</sup></i>`); poe('s-passos', `👣 ${S.path_steps}<small>passos</small>`); poe('s-wave', !S.xp ? 'Horda ' + S.wave : `<b>Horda ${S.wave}</b>` + (S.xp ? `<i class="xp" style="--p:${Math.max(0, Math.min(100, 100 * (S.xp.tem - S.xp.de) / (S.xp.quer - S.xp.de))).toFixed(0)}%"></i>` : '')); el('s-rec').textContent = '🏆 ' + S.recorde; GRANA.cabe(el('s-money'));
   el('s-path').textContent = 'caminho: ' + S.path_steps + ' passos' + (S.phase === 'running' ? ' · faltam ' + (S.queue_restante + S.zombies.length) + ' micróbios' : '');
   const bs = el('b-start'); bs.disabled = !!S.over; bs.classList.toggle('correndo', S.phase === 'running' && !S.auto); bs.classList.toggle('seguido', !!S.auto); const segue = S.auto || S.phase === 'running', cara = [segue ? '🔁' : '▶', S.auto ? 'parar' : segue ? 'sem parar' : '']; if (bs.firstChild.textContent !== cara[0]) bs.firstChild.textContent = cara[0]; if (bs.lastChild.textContent !== cara[1]) bs.lastChild.textContent = cara[1]; el('b-auto').className = S.auto ? 'on' : '';
   // o botão do automático fica pulsando enquanto ele calcula: mostra que está trabalhando e que é ali que se desliga
@@ -718,7 +718,7 @@ function hud() {
 // a derrota explica o que aconteceu, só com o que o jogo anotou na horda
 function telaDaDerrota(f, d, sv) {
   sel = null; painel.solta();
-  const vaz = d && d.vazaram.length ? `<section><h3>Quem vazou</h3>${d.vazaram.map((v, i) => `<div class="vz"><i data-v="${i}"></i><span><b>${num(v.n)}× ${v.nome}</b> −${num(v.vidas)} ♥</span></div>`).join('')}${d.mais ? `<p>e mais ${d.mais} tipo${d.mais > 1 ? 's' : ''}</p>` : ''}</section>` : '';
+  const vaz = d && d.vazaram.length ? `<section><h3>Quem vazou</h3>${d.vazaram.map((v, i) => `<div class="vz"><i data-v="${i}"></i><span><b>${num(v.n)}× ${v.nome}</b> −${window.TABULEIROS.perdidas(v.vidas)} ♥</span></div>`).join('')}${d.mais ? `<p>e mais ${d.mais} tipo${d.mais > 1 ? 's' : ''}</p>` : ''}</section>` : '';
   const t = d && d.torre, torre = t ? `<section><h3>Torre que mais bateu</h3><div class="vz"><i data-t></i><span><b>${t.estagio}</b> (${t.nome}), casa ${String.fromCharCode(64 + t.col)}${t.row}<br>${t.pct}% do dano da horda</span></div></section>` : '';
   f.innerHTML = `<div class="ov">${S.over}</div><small>${num(S.stats.kills)} abates · recorde: horda ${S.recorde}</small><div class="dr">${vaz}${torre}${d ? `<section class="dica"><h3>Dica</h3><p>${d.dica}</p></section>` : ''}</div><div class="bt">${S.coracoes > 0 ? `<button id="rev">✚ Ressuscitar (${S.coracoes})</button>` : ''}${d && d.bloco ? `<button id="bloco">↻ Tentar de novo da horda ${d.bloco}</button>` : ''}${sv ? `<button id="fvolta">📂 Voltar à salva (horda ${sv.horda})</button>` : ''}<button id="novo">Jogo novo</button></div>`;
   if (vaz) f.querySelectorAll('[data-v]').forEach(i => { const v = d.vazaram[+i.dataset.v]; i.append(fotoB(v.lote, v.bi, v.especie)); });
@@ -887,9 +887,9 @@ inicio.then(({ horda, torres, dia }) => {
 });
 window.LAB = { C, fx, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=a7a7325ab5'); // botão de detalhes da horda
+import('./previsao.js?v=efe728f94e'); // botão de detalhes da horda
 
-import('./recolher.js?v=a7a7325ab5'); // celular deitado: recolher os painéis
-import('./camera.js?v=a7a7325ab5'); // câmera no bicho da frente
-import('./cardhorda.js?v=a7a7325ab5'); // card da horda no celular em pé
-import('./tutorial.js?v=a7a7325ab5'); // primeira partida: três flechas e o play
+import('./recolher.js?v=efe728f94e'); // celular deitado: recolher os painéis
+import('./camera.js?v=efe728f94e'); // câmera no bicho da frente
+import('./cardhorda.js?v=efe728f94e'); // card da horda no celular em pé
+import('./tutorial.js?v=efe728f94e'); // primeira partida: três flechas e o play

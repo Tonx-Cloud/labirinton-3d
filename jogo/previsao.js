@@ -28,18 +28,18 @@ async function abre() {
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=a7a7325ab5').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=efe728f94e').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
     if (!r.res?.length) { alvo.textContent = r.error || 'não deu para calcular'; return; }
     const venceu = r.res.filter(x => x.venceu).length, limpo = r.res.filter(x => x.venceu && !x.perdeu).length, vidas = r.res.reduce((s, x) => s + x.perdeu, 0) / r.res.length, pct = Math.round(100 * venceu / r.res.length);
     alvo.innerHTML = `<div class="chance" style="color:${pct >= 80 ? '#51ff7a' : pct >= 40 ? '#ffd43b' : '#ff6b6b'}">${pct}%</div>
-      venceu ${venceu} de ${r.res.length} simulações · sem perder vida em ${limpo}<br>perde ${vidas.toFixed(vidas % 1 ? 1 : 0).replace('.', ',')} de ${r.res[0].vidas} vidas em média`;
+      venceu ${venceu} de ${r.res.length} simulações · sem perder vida em ${limpo}<br>perde ${window.TABULEIROS.perdidas(vidas)} de ${window.TABULEIROS.vidas(r.res[0].vidas)} vidas em média`;
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  sim = new Worker(new URL('../motor.js?v=a7a7325ab5', import.meta.url), { type: 'module' });
+  sim = new Worker(new URL('../motor.js?v=efe728f94e', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -47,7 +47,7 @@ async function abre() {
     res.push(data.r); const venceu = res.filter(r => r.venceu), limpo = res.filter(r => r.venceu && !r.perdeu).length, vidas = res.reduce((s, r) => s + r.perdeu, 0) / res.length;
     const acabou = res.length >= TOTAL || performance.now() - inicio > 9000, pct = Math.round(100 * venceu.length / res.length);
     alvo.innerHTML = `<div class="chance" style="color:${pct >= 80 ? '#51ff7a' : pct >= 40 ? '#ffd43b' : '#ff6b6b'}">${pct}%</div>
-      venceu ${venceu.length} de ${res.length} simulações · sem perder vida em ${limpo}<br>perde ${vidas.toFixed(vidas % 1 ? 1 : 0).replace('.', ',')} de ${data.r.vidas} vidas em média${acabou ? '' : '<br><small>ainda simulando…</small>'}`;
+      venceu ${venceu.length} de ${res.length} simulações · sem perder vida em ${limpo}<br>perde ${window.TABULEIROS.perdidas(vidas)} de ${window.TABULEIROS.vidas(data.r.vidas)} vidas em média${acabou ? '' : '<br><small>ainda simulando…</small>'}`;
     if (acabou) { sim.terminate(); sim = null; } else sim.postMessage({ n: res.length, q: 'preve', d: partida });
   };
   sim.onerror = () => { alvo.textContent = 'não deu para calcular neste aparelho'; };
@@ -61,4 +61,4 @@ document.addEventListener('labirinton-nivel', async e => {
   const q = document.getElementById('info'); if (!q || minha !== vez) return; const rolou = q.scrollTop; abre(); document.getElementById('info').scrollTop = rolou;
 });
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=a7a7325ab5').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=efe728f94e').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

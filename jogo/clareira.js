@@ -1,6 +1,6 @@
 // Bichos mutantes da Clareira (hordas 1 a 25): só o corpo, o andar e a morte. Raio, poder, vida e marcas continuam vindo do lotes.js.
 // Medidas em raios do bicho. O rosto olha para (0, .52, .85), onde fica a câmera; "para cima" na tela é y e -z juntos, por isso orelha e chifre deitam para trás.
-import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=a7a7325ab5';
+import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=efe728f94e';
 const S = Math.sin, C = Math.cos, lim = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const F = (c, e = .2) => mat(c, .55, 0, e), PRETO = mat('#14101a', .35), SEIVA = luz('#b4ff3a', 1.5); // a seiva que brilha é o que todo mutante da Clareira tem em comum
 const pinho = [0, .52, .85];

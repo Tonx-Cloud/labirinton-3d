@@ -76,5 +76,13 @@
   const padrao = id => id === 'classico' ? 'cresce' : 'g', tamanhos = id => id === 'classico' ? ['cresce', 'p', 'm', 'g'] : [...Object.keys(TIRA[id] || {}).reverse(), 'g'];
   // a chave do recorde: o tamanho padrão usa o nome do tabuleiro, como nos recordes antigos
   const chave = (id, tam) => tam === padrao(id) ? id : id + ':' + tam;
-  raiz.TABULEIROS = { trio, TAMANHOS, padrao, tamanhos, chave, LISTA, GRUPOS, POR, pedra, vazio, aberto, META: 100 };
+  // quantas casas o tabuleiro tem de ponta a ponta, medidas no desenho: [de comprido, de largo, total]. O Cresce mede o tamanho final
+  const medidas = (id, tam) => {
+    if (id === 'classico') { const { c, r } = TAMANHOS[tam] || TAMANHOS.g, a = COLS - 2 - 2 * c, b = ROWS - 2 - 2 * r; return [a, b, a * b]; }
+    const m = POR[id + ':' + tam] || POR[id], cs = [], rs = []; m.casa.forEach((l, r) => l.forEach((x, c) => { if (x) { cs.push(c); rs.push(r); } }));
+    return [Math.max(...cs) - Math.min(...cs) + 1, Math.max(...rs) - Math.min(...rs) + 1, m.casas];
+  };
+  // a conta usa pedaço de vida (cada bicho pequeno tira um pouquinho); na tela o que resta sobe para o inteiro: 0,3 ainda é 1 vida
+  const vidas = v => Math.ceil(v - 1e-6), perdidas = v => v > 0 && v < 1 ? 'menos de 1' : String(Math.round(v));
+  raiz.TABULEIROS = { medidas, vidas, perdidas, trio, TAMANHOS, padrao, tamanhos, chave, LISTA, GRUPOS, POR, pedra, vazio, aberto, META: 100 };
 })(globalThis);

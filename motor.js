@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=a7a7325ab5';
-import './lotes.js?v=a7a7325ab5';
-import './antidotos.js?v=a7a7325ab5';
-import './carac.js?v=a7a7325ab5';
-import './caminhos.js?v=a7a7325ab5';
-import './guia.js?v=a7a7325ab5';
-import './mapas.js?v=a7a7325ab5';
-import { reorganiza } from './magia.js?v=a7a7325ab5';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=a7a7325ab5';
-import { caminho as rota } from './improvisa.js?v=a7a7325ab5';
+import './torres.js?v=efe728f94e';
+import './lotes.js?v=efe728f94e';
+import './antidotos.js?v=efe728f94e';
+import './carac.js?v=efe728f94e';
+import './caminhos.js?v=efe728f94e';
+import './guia.js?v=efe728f94e';
+import './mapas.js?v=efe728f94e';
+import { reorganiza } from './magia.js?v=efe728f94e';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=efe728f94e';
+import { caminho as rota } from './improvisa.js?v=efe728f94e';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -594,7 +594,7 @@ function escapou(z) {
 const PORTAO_CONSERTA = 3;
 function consertaPortao() {
   if (G.wave < MUNDO_DE || !G.vazou || G.lives >= vidaCheia()) return;
-  const v = Math.min(PORTAO_CONSERTA, G.vazou, vidaCheia() - G.lives); G.lives = +(G.lives + v).toFixed(2); say('sistema', `o portão foi consertado: +${String(+v.toFixed(1)).replace('.', ',')} ♥`);
+  const v = Math.min(PORTAO_CONSERTA, G.vazou, vidaCheia() - G.lives); G.lives = +(G.lives + v).toFixed(2); say('sistema', `o portão foi consertado: agora ${TABULEIROS.vidas(G.lives)} ♥`);
 }
 // dificuldade escolhida no menu: só muda entre hordas
 const NIVEIS = { facil: .7, normal: 1, dificil: 1.4 };
@@ -1829,7 +1829,7 @@ function colhe(z) {
   const cheias = almasPrecisa(); G.almas = Math.min(cheias, (G.almas || 0) + 1);
   if (G.almas < cheias || G.lives <= 0 || G.lives >= vidaCheia() || (G.vidasMago || 0) >= vidasMax()) return;
   G.almas = 0; G.vidasMago = (G.vidasMago || 0) + 1; G.lives = Math.min(vidaCheia(), +(G.lives + 1).toFixed(2));
-  ev({ type: 'coracao', x: Math.round(z.x), y: Math.round(z.y) }); say('sistema', `o Mago roubou uma vida: +1 ♥ (agora ${G.lives})`);
+  ev({ type: 'coracao', x: Math.round(z.x), y: Math.round(z.y) }); say('sistema', `o Mago roubou uma vida: +1 ♥ (agora ${TABULEIROS.vidas(G.lives)})`);
 }
 // Maldição: o comum mais adiantado dá meia-volta e morde os amigos. Chefe, subchefe, Ressuscitador e voador nunca; cada bicho uma vez só
 const amaldicoavel = (z, t) => (z.kind === 'normal' || z.sub && t && t.cam === 'hipnose' && t.grau >= 5 && !G.subEnfeiticado) && !temTraco(z, 'amuleto') && !z.semMagia && !z.voa && !z.necro && !z.morto && !z.invis && !z.imune && !z.amaldicoado && z.rastro.length >= 2;
