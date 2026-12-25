@@ -10,7 +10,7 @@ const bonito = v => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v
 const PAGA = { comum: [.06, .1, .16], miudo: [.05, .08, .12], agoureiro: [.1, .2, .3], voador: [.1, .2, .3], guardiao: [.35], chefao: [.6], chefe: [.5] };
 const META = { comum: [100, 300, 600], miudo: [1000, 2500, 5000], agoureiro: [1, 4, 10], voador: [1, 5, 15], guardiao: [1], chefao: [1], chefe: [1] };
 // a chave de um bicho na contagem; sombra, filhote, subchefe e ressuscitado não contam
-const chave = z => z.filho || z.eco || z.sub ? null : z.necro ? (z.kind === 'chefe' ? 'necro' : null) : z.bonus ? 'dourado' : z.bicho ? z.bicho : z.voa ? 'voador' : 'l' + z.lote + 'b' + z.bi;
+const chave = z => z.especie && !z.filho ? z.especie : z.filho || z.eco || z.sub ? null : z.necro ? (z.kind === 'chefe' ? 'necro' : null) : z.bonus ? 'dourado' : z.bicho ? z.bicho : z.voa ? 'voador' : 'l' + z.lote + 'b' + z.bi;
 let prontas = null;
 function fichas() {
   if (prontas) return prontas;
@@ -22,6 +22,8 @@ function fichas() {
     if (i < 19) poe({ id: 'l' + i + 'b2', nome: l[4][0], texto: l[4][6], lote: i, bi: 2, grupo: 'antes', cl: 'chefe', n: h + 4, ate: h + 4 });
   });
   poe({ id: 'necro', nome: 'Ressuscitador', texto: 'Traz bichos mortos de volta e cospe os que já caíram.', lote: 19, bi: 2, necro: 1, grupo: 'antes', cl: 'chefe', n: 100, ate: 100 });
+  poe({ id: 'mola', nome: 'Barão Mola', texto: 'Com escudo só anda. Quebrou, voa para trás. Sem escudo, pula e esmaga torre: olhe a marca no chão.', lote: 7, bi: 2, especie: 'mola', grupo: 'antes', cl: 'chefe', n: 40 });
+  poe({ id: 'rainha', nome: 'Rainha Zum-Zum', texto: 'Voa por cima de tudo e solta vespas e formigas. A vespa vai reto para a saída.', lote: 9, bi: 2, especie: 'rainha', grupo: 'antes', cl: 'chefe', n: 50 });
   poe({ id: 'voador', nome: 'Voador', texto: 'Muita vida e um bando veloz junto. Torre que o alcança só atira nele. Derrubado, dá um booster.', lote: 0, bi: 0, voa: 1, grupo: 'antes', cl: 'voador', n: 8 });
   poe({ id: 'dourado', nome: 'Passarinho dourado', texto: 'Dá voltas no mapa e foge. Derrubado, dá três boosters.', lote: 7, bi: 1, voa: 1, grupo: 'antes', cl: 'voador', n: 37 });
   const pri = {}, vem = {};

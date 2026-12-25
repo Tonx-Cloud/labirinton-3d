@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=238d6fcbae';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=238d6fcbae';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=9dd7832903';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=9dd7832903';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -312,13 +312,25 @@ export function criaCena(canvas, emPe = false) {
   // ---------- retratos: desenha um modelo num quadrinho, para a loja, a tabela e a legenda ----------
   const cenaR = new T.Scene(), s2 = new T.DirectionalLight('#fff0d8', 2.6); s2.position.set(-3, 6, 5); cenaR.add(s2, new T.HemisphereLight('#cfe0ff', '#3a3230', .9));
   const camR = new T.PerspectiveCamera(24, 1, .1, 20), tons = v => { const c = Math.min(1, v * 1.15 / (1 + Math.max(0, v - .75) * .75)); return 255 * Math.pow(Math.max(0, c), 1 / 2.2); };
-  function retrato(partes, N = 144, { alto = 0, dist = 2.9, elev = 42, brilho = 1 } = {}) {
+  function pintaRetrato(cv, partes, N, { alto = 0, dist = 2.9, elev = 42, brilho = 1 } = {}) {
     const rt = new T.WebGLRenderTarget(N, N, { type: T.UnsignedByteType, colorSpace: T.SRGBColorSpace, samples: 4 }), ms = partes.map(([g, m]) => { const ge = g.clone().setAttribute('inst', vazio), i = new T.InstancedMesh(ge, unico, 1); i.setMatrixAt(0, m || new T.Matrix4()); i.frustumCulled = false; cenaR.add(i); return i; });
     const e = elev * PI / 180; camR.position.set(0, alto + Math.sin(e) * dist, Math.cos(e) * dist); camR.lookAt(0, alto, 0); renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(cenaR, camR);
     const b = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, b); renderer.setRenderTarget(null); rt.dispose(); ms.forEach(i => { cenaR.remove(i); i.geometry.dispose(); i.dispose(); });
-    const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N);
+    let tem = false; for (let i = 3; i < b.length && !tem; i += 4) tem = b[i] > 0; if (!tem) return false;
+    const g = cv.getContext('2d'), im = g.createImageData(N, N);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = ((N - 1 - y) * N + x) * 4, d = (y * N + x) * 4, al = b[a + 3] / 255 || 1; for (let k = 0; k < 3; k++) im.data[d + k] = tons((b[a + k] / 255) ** 2.2 / al * brilho); im.data[d + 3] = b[a + 3]; }
-    g.putImageData(im, 0, 0); return cv;
+    g.putImageData(im, 0, 0); return true;
+  }
+  // na primeira página de um navegador recém-aberto a placa pode devolver o quadrinho vazio. Guardado assim, o ícone ficava em branco a partida toda:
+  // o vazio entra na fila, é pedido de novo até sair, e então pinta também as cópias que já estão na tela
+  const vazios = []; let relogioR = 0;
+  function tentaDeNovo() {
+    relogioR = 0; let n = 0; for (; vazios.length; n++) { const v = vazios[0]; if (!pintaRetrato(v.cv, ...v.pedido)) break; vazios.shift(); for (const c of v.cv.copias) c.getContext('2d').drawImage(v.cv, 0, 0); v.cv.copias = null; }
+    if (vazios.length && (n || ++vazios[0].vezes < 60)) relogioR = setTimeout(tentaDeNovo, 500);
+  }
+  function retrato(partes, N = 144, o) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; if (pintaRetrato(cv, partes, N, o)) return cv;
+    cv.copias = []; vazios.push({ cv, pedido: [partes, N, o], vezes: 0 }); relogioR = relogioR || setTimeout(tentaDeNovo, 300); return cv;
   }
   // chão da cor do mundo, da horda 101 em diante; sem mundo, volta à laje de sempre
   const lajes = corPiso.map(c => c.clone()); let chaoDe = null; const COR_DO_MUNDO = .22; // no cenário de cada faixa, a cor do mundo só dá o tom: forte demais brigava com o chão

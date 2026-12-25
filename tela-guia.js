@@ -65,7 +65,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
   const abas = [['⚒ Reforços', 'extras', '#ffd43b'], ['Loja', 'loja', '#38d9a9'], ['Evoluções', 'evos', '#38d9a9'], ['Hordas 1 a 50', f => f.grupo === 'antes' && f.n <= 50, '#8ce99a'], ['Hordas 51 a 100', f => f.grupo === 'antes' && f.n > 50, '#ffd43b'], ...MUNDOS.map((m, i) => [m.nome, f => f.grupo === i, m.cor]), ['Torres', null, '#38d9a9']];
   const g = () => L.estado().guia || {}, inteiro = v => v.toLocaleString('pt-BR'), ouro = v => '$' + GRANA(v), quando = f => f.ate === f.n ? 'horda ' + f.n : f.ate ? `hordas ${f.n} a ${f.ate}` : `a partir da horda ${f.n}`;
   const passou = f => f.ate && L.estado().wave > f.ate;
-  function foto(f) { const k = f.id; if (!fotos[k]) fotos[k] = L.retrato(f); const c = document.createElement('canvas'); c.width = fotos[k].width; c.height = fotos[k].height; c.getContext('2d').drawImage(fotos[k], 0, 0); return c; }
+  function foto(f) { const k = f.id; if (!fotos[k]) fotos[k] = L.retrato(f); const c = document.createElement('canvas'); c.width = fotos[k].width; c.height = fotos[k].height; c.getContext('2d').drawImage(fotos[k], 0, 0); if (fotos[k].copias) fotos[k].copias.push(c); return c; }
   function resumo(f) {
     const s = situacao(f, g()[f.id]);
     return { s, html: `<span class="g-tem">Já pegou <i>${inteiro(s.tem)}</i></span><span class="g-barra"><i style="width:${Math.min(100, 100 * s.tem / s.meta)}%"></i></span><span class="g-falta ${s.falta && passou(f) ? 'nao' : ''}">${!s.falta ? '★ Completo' : passou(f) ? 'Já passou nesta partida' : `${s.falta === 1 ? 'Falta' : 'Faltam'} ${inteiro(s.falta)} para ${ouro(s.ouro)}`}</span>` };
@@ -139,7 +139,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
     if (!serve) for (const m of TORRES) {
       const tem = (g()['t-' + m.id] || []).length, fim = m.meta || m.vezes, d = document.createElement('div'); d.className = 'g-card' + (tem >= fim ? ' feito' : '');
       d.innerHTML = `<b>${m.nome}</b><span class="g-tem"><i>${tem}</i> de ${fim}</span><span class="g-barra"><i style="width:${100 * tem / fim}%"></i></span><span class="g-falta">${tem >= fim ? '★ Completo' : ouro(ouroT(m, L.estado().wave)) + (m.vezes > 1 ? ' cada' : '')}</span>`; grade.append(d);
-    } else for (const f of l.filter(serve)) {
+    } else for (const f of l.filter(serve).filter(f => !f.especie || L.estado().chefes)) {
       const { s, html } = resumo(f), b = document.createElement('button'); b.className = 'g-card' + (s.falta ? '' : ' feito'); b.dataset.id = f.id; b.innerHTML = `<div class="g-foto"></div><b>${f.nome}</b>${html}`; b.onclick = () => abreFicha(f); grade.append(b);
       const q = b.firstChild; q.f = f; if (fotos[f.id] || !olho) q.append(foto(f)); else olho.observe(q);
     }

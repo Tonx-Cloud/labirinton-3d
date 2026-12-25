@@ -124,9 +124,9 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
     const S = pega(), lista = [S.proxima, ...(S.seguintes || [])], k = JSON.stringify([lista.map(p => [p.horda, p.vida_cada, p.vida_chefe]), S.phase]); if (k === kHordas) return; kHordas = k; const q = el('hordas'); q.textContent = '';
     lista.forEach((p, i) => {
       const h = no('div', '', 'hz ' + (i ? 'dep' : 'ja')), vem = p.bichos.filter(b => b.qtd).reverse(), ic = no('span', '', 'ic'); h.style.setProperty('--l', LOTES[p.lote - 1][2]); h.title = p.lote_nome + '\n' + vem.map(b => b.nome + ': ' + b.poder).join('\n');
-      const l = no('div', `<b>${p.chefao ? '👑' : ''}${p.horda}</b>${i ? '' : `<em>${S.phase === 'running' ? 'AGORA' : 'A SEGUIR'}</em><span class="nm">${p.lote_nome}</span>`}`, 'l1'); for (const b of vem) ic.append(fotoB(b.lote ?? p.lote - 1, b.i));
+      const l = no('div', `<b>${p.chefao ? '👑' : ''}${p.horda}</b>${i ? '' : `<em>${S.phase === 'running' ? 'AGORA' : 'A SEGUIR'}</em><span class="nm">${p.lote_nome}</span>`}`, 'l1'); for (const b of vem) ic.append(fotoB(b.lote ?? p.lote - 1, b.i, b.especie));
       l.append(ic); l.insertAdjacentHTML('beforeend', `<span class="q">${p.micro}× ♥${curto(p.vida_cada)}${p.vida_chefe ? ' 👑' + curto(p.vida_chefe) : ''}${p.sub ? ' ⭐' : ''}${p.voador ? ' 🕊' : ''}</span><span class="tat">⚔ ${p.tatica.replace(' do chefe', '')}</span><span class="ant">${p.antidotos.map(id => `<b style="background:${ANTIDOTOS[id].cor}">${p.antidotos.length > (emPe() && i ? 1 : 2) || emPe() && i && p.chefao ? ANTIDOTOS[id].letra : ANTIDOTOS[id].nome}</b>`).join('')}</span>`); h.append(l);
-      if (!i) for (const b of vem) { const d = no('div', '', 'bx'); d.append(fotoB(b.lote ?? p.lote - 1, b.i), no('div', `<b style="color:${b.i === 2 ? '#ffd43b' : modeloBicho(b.lote ?? p.lote - 1, b.i).cor}">${b.i === 2 ? '👑 ' : b.qtd + ' '}${b.nome}</b> <span>${b.curto}</span>`)); h.append(d); }
+      if (!i) for (const b of vem) { const d = no('div', '', 'bx'); d.append(fotoB(b.lote ?? p.lote - 1, b.i, b.especie), no('div', `<b style="color:${b.i === 2 ? '#ffd43b' : modeloBicho(b.lote ?? p.lote - 1, b.i).cor}">${b.i === 2 ? '👑 ' : b.qtd + ' '}${b.nome}</b> <span>${b.curto}</span>`)); h.append(d); }
       if (!i && p.sub) h.append(no('div', '<div><b style="color:#ffd43b">⭐ Subchefe</b> <span>quem o derruba dá XP às torres vizinhas</span></div>', 'bx')); if (!i && p.anti) h.append(no('div', '<div><b style="color:#9fe8ff">❄ Antigelo e Purificador</b> <span>correm e não congelam; o Purificador limpa gelo e vento de quem está perto</span></div>', 'bx')); if (!i && p.sem_magia) h.append(no('div', `<div><b style="color:#b197fc">🛡 ${p.sem_magia} à prova de magia</b> <span>o Mago não os fere nem enfeitiça: use as outras torres</span></div>`, 'bx')); if (!i && p.voador) h.append(no('div', '<div><b style="color:#ffd43b">🕊 Voador</b> <span>derrube antes da saída e ganhe um booster</span></div>', 'bx'));
       q.append(h);
     });
@@ -139,7 +139,9 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
   }
   // na tela em pé cabe um poder por vez: eles se revezam
   const deitado = () => document.documentElement.classList.contains('deitado');
-  const reveza = () => { if (!emPe() && !deitado()) return; const p = [...el('hordas').querySelectorAll('.bx')], i = Math.floor(Date.now() / 4000) % (p.length || 1); p.forEach((e, j) => { e.style.display = j === i ? 'flex' : 'none'; }); }; setInterval(reveza, 400);
+  // horda nova começa pelo primeiro da lista, que é o chefão quando ele vem
+  let hordaDoPoder = 0, desde = 0;
+  const reveza = () => { if (!emPe() && !deitado()) return; const p = [...el('hordas').querySelectorAll('.bx')], h = pega()?.wave; if (h !== hordaDoPoder) { hordaDoPoder = h; desde = Date.now(); } const i = Math.floor((Date.now() - desde) / 4000) % (p.length || 1); p.forEach((e, j) => { e.style.display = j === i ? 'flex' : 'none'; }); }; setInterval(reveza, 400);
 
   // ---------- famílias e evoluções ----------
   function abre(tipo) {

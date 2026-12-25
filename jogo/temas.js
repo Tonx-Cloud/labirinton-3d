@@ -1,5 +1,5 @@
 // Cenários: só cores, luz e um enfeite nos cantos. O tamanho das casas, a câmera e as regras não mudam.
-import { mat, luz, M, PI, PI2 } from './kit.js?v=238d6fcbae';
+import { mat, luz, M, PI, PI2 } from './kit.js?v=9dd7832903';
 const C = Math.cos, S = Math.sin;
 
 // pedido do Ton: o cenário troca a cada tantas hordas, nesta ordem, e depois o ciclo se repete

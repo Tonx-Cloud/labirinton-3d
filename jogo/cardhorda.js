@@ -1,6 +1,6 @@
 // Card da horda no celular em pé. Parado: o caminho até o chefe (as cinco hordas do lote).
 // Com a horda andando: uma linha do tempo, da entrada à saída, com cada bicho no ponto em que está. Toque: detalhes.
-import './portoes.js?v=238d6fcbae';
+import './portoes.js?v=9dd7832903';
 const raiz = document.documentElement, el = id => document.getElementById(id);
 const cria = (classe, html = '', tag = 'div') => { const n = document.createElement(tag); n.className = classe; n.innerHTML = html; return n; };
 const estilo = document.createElement('style');
@@ -19,16 +19,16 @@ estilo.textContent = `
 #cardh-mais.rei{border-color:var(--ouro)}#cardh-mais canvas{flex:none;width:88px;height:88px}#cardh-mais b{font-size:25px}#cardh-mais .vida{height:12px;margin:5px 0;border-radius:9px;background:#ffffff26;overflow:hidden}#cardh-mais .vida i{display:block;height:100%;background:#e03131}`;
 document.head.append(estilo);
 const vem = p => p.bichos.filter(b => b.qtd && b.i !== 2).reverse(); // o chefão é desenhado à parte
-const chefeDe = p => p.bichos.find(b => b.i === 2)?.nome || globalThis.LOTES?.[p.lote - 1]?.[4]?.[0] || 'Chefão';
-const caras = {}, cara = (lote, bi) => caras[lote * 3 + bi] || (caras[lote * 3 + bi] = window.LAB.fotoB(lote, bi));
+const chefeDe = p => p.chefe_nome || p.bichos.find(b => b.i === 2)?.nome || globalThis.LOTES?.[p.lote - 1]?.[4]?.[0] || 'Chefão';
+const caras = {}, cara = (lote, bi, novo) => caras[novo || lote * 3 + bi] || (caras[novo || lote * 3 + bi] = window.LAB.fotoB(lote, bi, novo));
 let chave = '', postos = [], aberto = null; // aberto: o bicho ou a horda que o toque abriu
 
 function caminhoAteOChefe(p) {
   const ini = Math.floor((p.horda - 1) / 5) * 5 + 1, t = cria('trilho');
   for (let h = ini; h < ini + 5; h++) {
     const chefe = h === ini + 4, agora = h === p.horda, n = cria('no' + (agora ? ' agora' : h < p.horda ? ' foi' : '') + (chefe ? ' rei' : ''), '', 'span'); n.dataset.h = h;
-    if (agora) { if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2)); else for (const b of vem(p).slice(p.mundo ? -3 : 0)) n.append(window.LAB.fotoB(b.lote ?? p.lote - 1, b.i)); n.append(cria('', chefe ? chefeDe(p) : p.micro, 'b')); }
-    else if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2)); else n.textContent = h < p.horda ? '✓' : h;
+    if (agora) { if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2, p.chefe_especie)); else for (const b of vem(p).slice(p.mundo ? -3 : 0)) n.append(window.LAB.fotoB(b.lote ?? p.lote - 1, b.i)); n.append(cria('', chefe ? chefeDe(p) : p.micro, 'b')); }
+    else if (chefe) n.append(window.LAB.fotoB(p.lote - 1, 2, p.chefe_especie)); else n.textContent = h < p.horda ? '✓' : h;
     t.append(n);
   }
   return t;
@@ -44,7 +44,7 @@ function linhaDoTempo(S, c) {
   for (const z of [...S.zombies].sort((a, b) => (a.kind === 'chefe') - (b.kind === 'chefe') || andou(a) - andou(b))) {
     const chefe = z.kind === 'chefe', d = chefe ? 54 : z.sub ? 46 : 38, x = d / 2 + andou(z) * (w - d), y = meio + (chefe || z.sub ? 0 : (z.id % 3 - 1) * 7); postos.push({ id: z.id, x, d });
     if (chefe) { g.beginPath(); g.arc(x, y, d / 2 - 1, 0, 7); g.fillStyle = '#05080d'; g.fill(); g.strokeStyle = '#ffd43b'; g.lineWidth = 3; g.stroke(); }
-    g.drawImage(cara(z.lote, z.bi), x - d / 2, y - d / 2, d, d);
+    g.drawImage(cara(z.lote, z.bi, z.especie), x - d / 2, y - d / 2, d, d);
   }
 }
 
@@ -53,16 +53,16 @@ function mostraMais(S) {
   let q = el('cardh-mais'); if (!aberto) { q?.remove(); return; }
   const p = S.proxima, z = aberto.id && S.zombies.find(v => v.id === aberto.id); if (aberto.id && !z) { aberto = null; q?.remove(); return; }
   if (!q) { q = cria(''); q.id = 'cardh-mais'; q.onclick = () => { aberto = null; q.remove(); }; document.body.append(q); }
-  let lote, bi, html, chave;
+  let lote, bi, html, chave, novo = null;
   if (z) {
-    const b = p.bichos.find(v => v.i === z.bi && (v.lote ?? p.lote - 1) === z.lote), pct = Math.round(100 * z.hp / z.maxhp); lote = z.lote; bi = z.bi;
+    const b = p.bichos.find(v => v.i === z.bi && (v.lote ?? p.lote - 1) === z.lote && (v.especie || null) === z.especie), pct = Math.round(100 * z.hp / z.maxhp); lote = z.lote; bi = z.bi; novo = z.especie;
     html = `<b>${z.nome}</b><div class="vida"><i style="width:${pct}%"></i></div>vida ${pct}% · faltam ${Math.ceil(z.resto_px / 40)} passos${b ? '<br>' + b.curto : ''}`; chave = 'z' + z.id;
   } else {
-    const h = aberto.h, ficha = [p, ...(S.seguintes || [])].find(v => v.horda === h), chefe = h % 5 === 0; lote = p.lote - 1; bi = chefe ? 2 : 0; chave = 'h' + h;
+    const h = aberto.h, ficha = [p, ...(S.seguintes || [])].find(v => v.horda === h), chefe = h % 5 === 0; lote = p.lote - 1; bi = chefe ? 2 : 0; novo = chefe ? p.chefe_especie : null; chave = 'h' + h;
     html = h < p.horda ? `<b>Horda ${h}</b><br>já passou` : ficha ? `<b>Horda ${h}</b>: ${chefe ? chefeDe(ficha) : ficha.micro + ' bichos'}<br>${ficha.tatica}${ficha.antidotos.length ? ' · use ' + ficha.antidotos.map(a => ANTIDOTOS[a].nome).join(', ') : ''}` : `<b>Horda ${h}</b>: ${chefeDe(p)}<br>é o chefão do lote`;
   }
   q.classList.toggle('rei', !!z && z.kind === 'chefe' || !z && aberto.h % 5 === 0);
-  if (q.dataset.k !== chave) { q.dataset.k = chave; q.replaceChildren(window.LAB.fotoB(lote, bi), cria('')); q.lastChild.style.flex = '1'; q.html = ''; }
+  if (q.dataset.k !== chave) { q.dataset.k = chave; q.replaceChildren(window.LAB.fotoB(lote, bi, novo), cria('')); q.lastChild.style.flex = '1'; q.html = ''; }
   if (q.html !== html) q.lastChild.innerHTML = q.html = html;
 }
 

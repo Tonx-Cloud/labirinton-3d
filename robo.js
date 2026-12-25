@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, mae: true, grupo: '', base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=238d6fcbae';
-import './antidotos.js?v=238d6fcbae';
-import './caminhos.js?v=238d6fcbae';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=9dd7832903';
+import './antidotos.js?v=9dd7832903';
+import './caminhos.js?v=9dd7832903';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 // a loja abre por XP: quem sabe o que está aberto é o motor
 const abriu = (J, tipo) => J.G.abertas ? J.G.abertas.includes(tipo) : J.G.wave >= J.TOWERS[tipo].unlock;
@@ -39,6 +39,7 @@ async function troca(J, a) {
   return true;
 }
 async function gasta(J, o = PLANO) {
+  await J.act({ type: 'reconstroi', todas: 1 }); // torre que o Barão Mola esmagou volta antes de qualquer compra: custa uma parte do que valia
   // folego devolve o controle à tela de tempos em tempos; parar encerra a rodada quando o tempo de pensar acabou
   const folego = J.folego || (async () => {}), parar = J.parar || (() => false);
   // cobertura de cada casa fica guardada enquanto o caminho não muda: sem isso, cada ação refazia a conta para todas as torres e casas
