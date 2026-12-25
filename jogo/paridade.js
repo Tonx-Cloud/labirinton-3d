@@ -1,12 +1,12 @@
 // O que a tela 2D tinha e a 3D não: passarinho dourado, quarentena, aliado enfeitiçado, defesa quebrada,
 // Bombatom e os especiais da torre mãe.
-import { X, Z } from './cena.js?v=072a12facb';
-import { PI } from './kit.js?v=072a12facb';
+import { X, Z } from './cena.js?v=56b09f6a81';
+import { PI } from './kit.js?v=56b09f6a81';
 
 const NOMES = { flechas: ['Chuva de flechas', '#8ce99a'], misseis: ['Salva de mísseis', '#ffa94d'], gelo: ['Raio de gelo', '#a5d8ff'], meteoro: ['Bombardeio', '#ffc078'], laser: ['Laser perfurante', '#d0bfff'], tornado: ['Tornado', '#fcc2d7'], tudo: ['TUDO DE UMA VEZ!', '#ffd43b'] };
 const DUR = 1.1;
 
-export function criaParidade({ fx, texto, epico, som, C, el, chance }) {
+export function criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, chance }) {
   let especiais = [];
   const camada = el('textos'), falas = new Map(), vistas = new Set(), feitico = new Map();
 
@@ -98,9 +98,11 @@ export function criaParidade({ fx, texto, epico, som, C, el, chance }) {
     especiais = especiais.filter(e => t - e.t0 < DUR);
     for (const e of especiais) {
       const k = (t - e.t0) / DUR;
-      if (e.qual === 'tudo' && !e.anel) { e.anel = 1; fx.chao.onda(X(e.x), Z(e.y), .7, 7, '#ffd43b', 1, { esp: .35 }); fx.chao.onda(X(e.x), Z(e.y), .7, 5, '#ffffff', .9, { atraso: .08, esp: .14 }); }
+      if (e.qual === 'tudo' && !e.anel) { e.anel = 1; ondaFina(X(e.x), Z(e.y), e.alc / 40, '#ffd43b'); }
+      corta({ x: X(e.x), z: Z(e.y) }, e.alc / 40);
       for (const p of e.partes) golpe(p, e, k, t);
     }
+    corta();
   }
   // no fim do quadro: some quem não apareceu
   function limpa() { for (const [k, n] of falas) if (!vistas.has(k)) { n.remove(); falas.delete(k); } vistas.clear(); }

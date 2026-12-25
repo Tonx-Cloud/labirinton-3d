@@ -27,16 +27,30 @@ for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => dedo
 cv.addEventListener('wheel', larga, { passive: true });
 // no celular, boosters e zoom formam uma coluna de bolinhas na esquerda; a primeira recolhe os boosters
 let coluna = null, abre = null, cargas = -1, fechado = false;
-// com zoom, em pé, os boosters somem de cima das casas; o lugar deles fica, para a lupa não fugir do dedo, e o botão de cima mostra de novo
-function guarda(sim) { coluna.classList.toggle('guardado', sim); abre.firstChild.innerHTML = sim || fechado ? '🚀' : SETA; }
+// com zoom, em pé, os boosters somem de cima das casas; o lugar deles fica, para a lupa não fugir do dedo, e o botão de cima mostra de novo.
+// Com o robô jogando a coluna fica recolhida: abre sozinha quando ele usa um booster e recolhe de novo. Na mão, quem joga abre e fecha
+const VER = 4500, ESPIA = 8000; let guardado = false, mostraAte = 0, ultimo = null, aberta = null;
+const robo = () => !!LAB.S && !LAB.S.humano, vendo = () => robo() ? performance.now() < mostraAte : !fechado && !guardado;
+function guarda(sim) { guardado = sim; pintaColuna(); }
+function pintaColuna() {
+  const v = vendo(), pe = raiz.classList.contains('pe'), vago = !v && pe && (robo() || guardado && !fechado); // vago = some mas segura o lugar
+  const k = v + '|' + vago; if (k === aberta) return; aberta = k;
+  coluna.classList.toggle('guardado', vago); coluna.classList.toggle('fechado', !v && !vago); abre.firstChild.innerHTML = v ? SETA : '🚀';
+}
+function olhaUso() {
+  let n = 0; for (const e of LAB.S?.events || []) if (e.type === 'boost') n = Math.max(n, e.seq);
+  if (ultimo !== null && n > ultimo && robo()) mostraAte = performance.now() + VER; ultimo = LAB.S ? n : null;
+}
 const SETA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4 21.5 18.5h-19z"/></svg>'; // desenhada, e não letra: a letra ▲ vem fora do meio e muda de aparelho para aparelho
 function montaColuna() {
   coluna = document.createElement('div'); coluna.id = 'bolas';
   abre = document.createElement('button'); abre.id = 'b-bst'; abre.title = 'mostrar ou recolher os boosters'; abre.innerHTML = '<span></span><kbd></kbd>';
   coluna.append(abre, document.getElementById('boosters'), b); document.body.append(coluna);
-  const poe = f => { coluna.classList.toggle('fechado', f); abre.firstChild.innerHTML = f ? '🚀' : SETA; };
   try { fechado = localStorage.getItem('labirinton-bolas') === 'fechado'; } catch (e) {}
-  poe(fechado); abre.onclick = () => { if (coluna.classList.contains('guardado')) return guarda(false); fechado = !fechado; poe(fechado); try { localStorage.setItem('labirinton-bolas', fechado ? 'fechado' : 'aberto'); } catch (e) {} };
+  aberta = null; pintaColuna(); abre.onclick = () => {
+    if (robo()) { mostraAte = vendo() ? 0 : performance.now() + ESPIA; return pintaColuna(); }
+    if (guardado) { fechado = false; return guarda(false); } fechado = !fechado; pintaColuna(); try { localStorage.setItem('labirinton-bolas', fechado ? 'fechado' : 'aberto'); } catch (e) {}
+  };
 }
 function contaCargas() { // recolhido, o número diz quantas cargas há para usar
   const S = LAB.S, n = S ? S.boosters.reduce((t, x) => t + (S.wave >= x.unlock ? x.cargas : 0), 0) : 0;
@@ -45,7 +59,7 @@ function contaCargas() { // recolhido, o número diz quantas cargas há para usa
 (function segue(agora) {
   requestAnimationFrame(segue); const k = 1 - Math.exp(-Math.min(.1, (agora - antes) / 1000) * 3.5); antes = agora;
   if (!coluna && raiz.classList.contains('movel') && document.getElementById('boosters')) montaColuna();
-  if (coluna) contaCargas();
+  if (coluna) { contaCargas(); olhaUso(); pintaColuna(); }
   pintaLupa();
   const C = LAB.C; if (!on || !C.regiao) return;
   const f = LAB.lider, [cx, cy] = meio();

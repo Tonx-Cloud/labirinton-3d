@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, mae: true, grupo: '', base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=072a12facb';
-import './antidotos.js?v=072a12facb';
-import './caminhos.js?v=072a12facb';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=56b09f6a81';
+import './antidotos.js?v=56b09f6a81';
+import './caminhos.js?v=56b09f6a81';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 // a loja abre por XP: quem sabe o que está aberto é o motor
 const abriu = (J, tipo) => J.G.abertas ? J.G.abertas.includes(tipo) : J.G.wave >= J.TOWERS[tipo].unlock;

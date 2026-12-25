@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=072a12facb';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=072a12facb';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=56b09f6a81';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=56b09f6a81';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -157,9 +157,12 @@ export function criaCena(canvas, emPe = false) {
     pts.forEach((v, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; if (i) L += Math.hypot(v[0] - pts[i - 1][0], v[1] - pts[i - 1][1]); for (const s of [-1, 1]) { pos.push(v[0] - dz / l * w * s, 0, v[1] + dx / l * w * s); uv.push(s, 0); ao.push(L); } if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('ao', new T.Float32BufferAttribute(ao, 1)); g.setIndex(idx); faixa.geometry.dispose(); faixa.geometry = g; matCam.side = T.DoubleSide;
     uCam.uTam.value = L; uCam.uNovo.value = primeira ? 1 : 0;
-    const dentro = new Set(p.map(([c, r]) => r * COLS + c)); alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (dentro.has(i)) a.lerp(c0.set(K.trilha[0]), K.trilha[1] * ROTA ** 1.5); });
-    pisoVivo = 60;
+    trilha = new Set(p.map(([c, r]) => r * COLS + c)); tinge();
   }
+  // casa com torre fica escura, a livre fica clara: dá para ver de relance onde ainda cabe
+  let trilha = new Set(), cheias = new Set(), kCheias = '';
+  function tinge() { alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (trilha.has(i)) a.lerp(c0.set(K.trilha[0]), K.trilha[1] * ROTA ** 1.5); if (cheias.has(i)) a.multiplyScalar(.42); }); pisoVivo = 60; }
+  function ocupa(casas) { const k = casas.join(); if (k === kCheias) return; kCheias = k; cheias = new Set(casas); tinge(); }
   let pisoVivo = 0, indo = null;
   function anda(dt) {
     if (indo) { indo.t = Math.min(1, indo.t + dt / 1.4); const q = indo.t, k = q * q * (3 - 2 * q); hx = indo.hx + (indo.ax - indo.hx) * k; hz = indo.hz + (indo.az - indo.hz) * k; medeCantos(); if (regiao) enquadra(regiao); pedraArena.position.y = -.7 * (1 - k) ** 2; renderer.shadowMap.needsUpdate = true; if (q === 1) indo = null; }
@@ -290,6 +293,15 @@ export function criaCena(canvas, emPe = false) {
     }
     uFim.t.value = alvo.texture; uFim.b.value = Q.brilho && ritmo.brilho ? niveis[0].texture : null; uFim.fb.value = Q.brilho ? .3 * ritmo.brilho : 0; desenha(fim, null); if (p) perto(p);
   }
+  // recorte do tabuleiro de agora em outra qualidade, copiado para um quadrinho; a vista volta, a qualidade quem chama devolve
+  function amostra(nome, x, z, cv) {
+    const antes = { ...vista }, treme0 = tremor; tremor = 0; if (QUALIDADES[nome] !== Q) qualidade(nome); if (Q.sombra) renderer.shadowMap.needsUpdate = true;
+    vista.z = 2.4; vista.x = vista.y = 0; lente(); let [px, py] = projeta(x, .3, z); const larg = Math.min(regiao.w, regiao.h) * .62, alto = larg * cv.height / cv.width;
+    vista.x += (px - L / 2) / vista.z; vista.y += (py - A / 2) / vista.z; lente(); render(0);
+    const e = renderer.domElement.width / L; cv.getContext('2d').drawImage(renderer.domElement, (L - larg) / 2 * e, (A - alto) / 2 * e, larg * e, alto * e, 0, 0, cv.width, cv.height);
+    Object.assign(vista, antes); lente(); tremor = treme0;
+  }
+  const eixos = v => { placas.visible = v; };
   // ponto do mundo -> posição na página
   const projeta = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * L, (1 - v3.y) / 2 * A]; };
   const raio = new T.Raycaster(), chao = new T.Plane(new T.Vector3(0, 1, 0), 0), nd = new T.Vector2();
@@ -333,5 +345,5 @@ export function criaCena(canvas, emPe = false) {
     const ax = (c1 - c0 + 1) / 2, az = (r1 - r0 + 1) / 2; if (anima) indo = { t: 0, hx, hz, ax, az }; else { indo = null; hx = ax; hz = az; medeCantos(); if (regiao) enquadra(regiao); }
   }
   const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); gravaCoordenadas(); renderer.shadowMap.needsUpdate = true; };
-  return { vira, renderer, cena, cam, ritmo, unico, horda, area, jan, dentro: (c, r) => c > jan.c0 && c < jan.c1 && r > jan.r0 && r < jan.r1, get chama() { return K.chama; }, get cenario() { return cenario; }, caminho, anda, tamanho, enquadra, inclina, get elev() { return elev(); }, mexida, vista, zoom, move, gira, foto, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; }, mundo };
+  return { vira, renderer, cena, cam, amostra, eixos, ocupa, ritmo, unico, horda, area, jan, dentro: (c, r) => c > jan.c0 && c < jan.c1 && r > jan.r0 && r < jan.r1, get chama() { return K.chama; }, get cenario() { return cenario; }, caminho, anda, tamanho, enquadra, inclina, get elev() { return elev(); }, mexida, vista, zoom, move, gira, foto, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; }, mundo };
 }

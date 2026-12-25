@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=072a12facb';
+import { T, uni, PI2 } from './kit.js?v=56b09f6a81';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };
@@ -9,16 +9,18 @@ const envia = (g, attrs, n) => { g.instanceCount = n; for (const a of attrs) { a
 // ---------- partículas: o processador só diz onde nasce; o movimento é conta da placa de vídeo ----------
 // no quadro de perto os efeitos quase somem: o bicho é que importa
 export const forca = { value: 1 };
+// corte = [x, z, raio] do alcance de quem soltou o efeito, ou null: o que cairia fora desse círculo não aparece (partícula, risco e marca)
+const SEM = [0, 0, 0], FORA = 'if(vK.z>0.&&distance(vQ,vK.xy)>vK.z)discard;';
 export class Particulas {
   constructor(cena, max = 7000) {
     this.max = max; this.i = 0; this.taxa = 1; this.k = 1; this.dose = 1; // k = força da luz, dose = quantidade: caem quando há muito tiro
     const g = this.g = new T.BufferGeometry(), at = (n, k) => { const a = new T.BufferAttribute(new Float32Array(max * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
-    this.p = at('position', 3); this.v = at('vel', 3); this.c = at('cor', 4); this.d = at('dado', 4); this.e = at('jeito', 2); this.u = { uT: uni.uT, uEsc: { value: 900 }, uF: forca };
+    this.p = at('position', 3); this.v = at('vel', 3); this.c = at('cor', 4); this.d = at('dado', 4); this.e = at('jeito', 2); this.q = at('corte', 3); this.corte = null; this.u = { uT: uni.uT, uEsc: { value: 900 }, uF: forca };
     this.d.array.fill(-99); this.sujo = [max, 0];
     const m = new T.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-      vertexShader: `attribute vec3 vel;attribute vec4 cor,dado;attribute vec2 jeito;uniform float uT,uEsc,uF;varying vec4 vC;varying float vA;
+      vertexShader: `attribute vec3 vel,corte;attribute vec4 cor,dado;attribute vec2 jeito;uniform float uT,uEsc,uF;varying vec4 vC;varying float vA;
        void main(){float t=uT-dado.x,k=t/dado.y;if(t<0.||k>1.||dado.y<=0.){gl_Position=vec4(9.);gl_PointSize=0.;return;}
-       vec3 p=position+vel*(1.-exp(-jeito.y*t))/jeito.y+vec3(0.,.5*dado.w*t*t,0.);if(p.y<.03&&dado.w<0.)p.y=.03;
+       vec3 p=position+vel*(1.-exp(-jeito.y*t))/jeito.y+vec3(0.,.5*dado.w*t*t,0.);if(p.y<.03&&dado.w<0.)p.y=.03;if(corte.z>0.&&distance(p.xz,corte.xy)>corte.z){gl_Position=vec4(9.);gl_PointSize=0.;return;}
        vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(dado.z*(jeito.x>.5?1.-k*.75:1.+k*1.6)*uEsc/-m.z,160.);vC=vec4(cor.rgb,cor.a*(1.-k*k)*smoothstep(0.,.06,k)*uF);vA=jeito.x;}`,
       fragmentShader: `varying vec4 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=vC.a*(vA>.5?pow(1.-d,1.6):(1.-d)*.8);vec3 c=vC.rgb*(vA>.5?1.+1.4*(1.-d):1.);gl_FragColor=vec4(c*a,a*(1.-vA));}` });
     const o = new T.Points(g, m); o.frustumCulled = false; o.renderOrder = 6; cena.add(o);
@@ -27,51 +29,53 @@ export class Particulas {
   uma(...a) { if (this.dose < 1 && Math.random() > this.dose) return; this.nasce(...a); }
   nasce(x, y, z, vx, vy, vz, c, { vida = .6, tam = .12, grav = -3, brilho = 1, freio = 2.5, alfa = 1, atraso = 0, forca = 1.5 } = {}) {
     const i = this.i, k = cor(c); this.i = (i + 1) % this.max; this.sujo[0] = Math.min(this.sujo[0], i); this.sujo[1] = Math.max(this.sujo[1], i + 1);
-    this.p.setXYZ(i, x, y, z); this.v.setXYZ(i, vx, vy, vz); const f = brilho ? forca : 1; this.c.setXYZW(i, k.r * f, k.g * f, k.b * f, alfa * this.k); this.d.setXYZW(i, uni.uT.value + atraso, vida, tam, grav); this.e.setXY(i, brilho, freio);
+    this.p.setXYZ(i, x, y, z); this.v.setXYZ(i, vx, vy, vz); const f = brilho ? forca : 1; this.c.setXYZW(i, k.r * f, k.g * f, k.b * f, alfa * this.k); this.d.setXYZW(i, uni.uT.value + atraso, vida, tam, grav); this.e.setXY(i, brilho, freio); this.q.setXYZ(i, ...(this.corte || SEM));
   }
   estouro(x, y, z, n, c, o = {}) {
     n = Math.ceil(n * this.taxa * this.dose); const f = o.vel ?? 2.4, cs = Array.isArray(c) ? c : [c];
     for (let i = 0; i < n; i++) { const a = Math.random() * PI2, s = Math.random() * (o.chato ? .35 : 1.4) - (o.chato ? 0 : .3), q = f * (.35 + Math.random() * .65), r = o.raio || 0; this.nasce(x + Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a) * q, s * q + (o.sobe || 0), Math.sin(a) * q, cs[i % cs.length], { ...o, vida: (o.vida || .6) * (.6 + Math.random() * .6), tam: (o.tam || .12) * (.6 + Math.random() * .7) }); }
   }
-  envia() { if (this.sujo[1] <= this.sujo[0]) return; const [a, b] = this.sujo; for (const t of [this.p, this.v, this.c, this.d, this.e]) { t.clearUpdateRanges(); t.addUpdateRange(a * t.itemSize, (b - a) * t.itemSize); t.needsUpdate = true; } this.sujo = [this.max, 0]; }
+  envia() { if (this.sujo[1] <= this.sujo[0]) return; const [a, b] = this.sujo; for (const t of [this.p, this.v, this.c, this.d, this.e, this.q]) { t.clearUpdateRanges(); t.addUpdateRange(a * t.itemSize, (b - a) * t.itemSize); t.needsUpdate = true; } this.sujo = [this.max, 0]; }
 }
 
 // ---------- riscos: faixas de A até B sempre viradas para a câmera ----------
 export class Riscos {
   constructor(cena, max = 900) {
-    this.max = max; this.n = 0; this.k = 1; const g = this.g = plano(); this.a = instAttr(g, 'pa', max, 3); this.b = instAttr(g, 'pb', max, 3); this.c = instAttr(g, 'cor', max, 4); this.l = instAttr(g, 'larg', max, 2);
+    this.max = max; this.n = 0; this.k = 1; const g = this.g = plano(); this.a = instAttr(g, 'pa', max, 3); this.b = instAttr(g, 'pb', max, 3); this.c = instAttr(g, 'cor', max, 4); this.l = instAttr(g, 'larg', max, 2); this.q = instAttr(g, 'corte', max, 3); this.corte = null;
     const m = new T.ShaderMaterial({ uniforms: { uF: forca }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-      vertexShader: `uniform float uF;attribute vec3 pa,pb;attribute vec4 cor;attribute vec2 larg;varying vec4 vC;varying vec2 vUv;varying float vB;void main(){vec4 a=viewMatrix*vec4(pa,1.),b=viewMatrix*vec4(pb,1.);vec2 d=normalize(b.xy-a.xy+vec2(1e-5));vec4 p=mix(a,b,uv.x);p.xy+=vec2(-d.y,d.x)*(uv.y-.5)*larg.x+d*(uv.x-.5)*larg.x*.5;gl_Position=projectionMatrix*p;vC=vec4(cor.rgb,cor.a*uF);vUv=uv;vB=larg.y;}`,
-      fragmentShader: `varying vec4 vC;varying vec2 vUv;varying float vB;void main(){float d=abs(vUv.y-.5)*2.;float q=pow(max(0.,1.-d),1.5);float cauda=mix(1.,vUv.x*vUv.x,vB);vec3 c=mix(vC.rgb,vec3(1.)*max(vC.r,max(vC.g,vC.b)),smoothstep(.62,.95,1.-d));gl_FragColor=vec4(c*q*cauda*vC.a,1.);}` });
+      vertexShader: `uniform float uF;attribute vec3 pa,pb,corte;attribute vec4 cor;attribute vec2 larg;varying vec4 vC;varying vec2 vUv,vQ;varying vec3 vK;varying float vB;void main(){vQ=mix(pa.xz,pb.xz,uv.x);vK=corte;vec4 a=viewMatrix*vec4(pa,1.),b=viewMatrix*vec4(pb,1.);vec2 d=normalize(b.xy-a.xy+vec2(1e-5));vec4 p=mix(a,b,uv.x);p.xy+=vec2(-d.y,d.x)*(uv.y-.5)*larg.x+d*(uv.x-.5)*larg.x*.5;gl_Position=projectionMatrix*p;vC=vec4(cor.rgb,cor.a*uF);vUv=uv;vB=larg.y;}`,
+      fragmentShader: `varying vec4 vC;varying vec2 vUv,vQ;varying vec3 vK;varying float vB;void main(){${FORA}float d=abs(vUv.y-.5)*2.;float q=pow(max(0.,1.-d),1.5);float cauda=mix(1.,vUv.x*vUv.x,vB);vec3 c=mix(vC.rgb,vec3(1.)*max(vC.r,max(vC.g,vC.b)),smoothstep(.62,.95,1.-d));gl_FragColor=vec4(c*q*cauda*vC.a,1.);}` });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 7; cena.add(o);
   }
   zera() { this.n = 0; }
   // cauda 1 = some na direção de A (rastro); 0 = feixe inteiro
-  poe(ax, ay, az, bx, by, bz, c, larg = .1, alfa = 1, forca = 2, cauda = 0) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.a.setXYZ(i, ax, ay, az); this.b.setXYZ(i, bx, by, bz); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa * this.k); this.l.setXY(i, larg, cauda); }
+  poe(ax, ay, az, bx, by, bz, c, larg = .1, alfa = 1, forca = 2, cauda = 0) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.a.setXYZ(i, ax, ay, az); this.b.setXYZ(i, bx, by, bz); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa * this.k); this.l.setXY(i, larg, cauda); this.q.setXYZ(i, ...(this.corte || SEM)); }
   raio(ax, ay, az, bx, by, bz, c, larg = .09, alfa = 1, treme = .22, n = 5) { let x = ax, y = ay, z = az; for (let i = 1; i <= n; i++) { const p = i / n, t = i < n ? treme : 0, X = ax + (bx - ax) * p + (Math.random() - .5) * t, Y = ay + (by - ay) * p + (Math.random() - .5) * t, Z = az + (bz - az) * p + (Math.random() - .5) * t; this.poe(x, y, z, X, Y, Z, c, larg, alfa, 2.4); x = X; y = Y; z = Z; } }
-  envia() { envia(this.g, [this.a, this.b, this.c, this.l], this.n); }
+  envia() { envia(this.g, [this.a, this.b, this.c, this.l, this.q], this.n); }
 }
 
-// ---------- marcas deitadas no chão: 0 anel, 1 mancha de luz, 2 quadrado tracejado, 3 alcance da torre ----------
+// ---------- marcas deitadas no chão: 0 anel, 1 mancha de luz, 2 quadrado tracejado, 3 alcance da torre, 4 casa cheia, 5 anel fino sem miolo ----------
 export class Marcas {
   constructor(cena, max = 800, porCima = false) {
-    this.max = max; this.n = 0; const g = this.g = plano(); this.p = instAttr(g, 'onde', max, 4); this.c = instAttr(g, 'cor', max, 4); this.t = instAttr(g, 'tipo', max, 2);
+    this.max = max; this.n = 0; const g = this.g = plano(); this.p = instAttr(g, 'onde', max, 4); this.c = instAttr(g, 'cor', max, 4); this.t = instAttr(g, 'tipo', max, 2); this.q = instAttr(g, 'corte', max, 3); this.corte = null;
     const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT, uF: forca }, transparent: true, depthWrite: false, depthTest: !porCima, blending: T.AdditiveBlending, side: T.DoubleSide,
-      vertexShader: `uniform float uF;attribute vec4 onde,cor;attribute vec2 tipo;varying vec4 vC;varying vec2 vP,vT;varying float vR;void main(){vP=(uv-.5)*2.;vC=vec4(cor.rgb,cor.a*(.4+.6*uF));vT=tipo;vR=onde.w;gl_Position=projectionMatrix*viewMatrix*vec4(onde.x+vP.x*onde.w,onde.y,onde.z+vP.y*onde.w,1.);}`,
-      fragmentShader: `uniform float uT;varying vec4 vC;varying vec2 vP,vT;varying float vR;void main(){float d=length(vP),a=0.;
+      vertexShader: `uniform float uF;attribute vec4 onde,cor;attribute vec2 tipo;attribute vec3 corte;varying vec4 vC;varying vec2 vP,vT,vQ;varying vec3 vK;varying float vR;void main(){vP=(uv-.5)*2.;vK=corte;vQ=onde.xz+vP*onde.w;vC=vec4(cor.rgb,cor.a*(.4+.6*uF));vT=tipo;vR=onde.w;gl_Position=projectionMatrix*viewMatrix*vec4(onde.x+vP.x*onde.w,onde.y,onde.z+vP.y*onde.w,1.);}`,
+      fragmentShader: `uniform float uT;varying vec4 vC;varying vec2 vP,vT,vQ;varying vec3 vK;varying float vR;void main(){${FORA}float d=length(vP),a=0.;
        if(vT.x<.5){float w=min(.45,vT.y/vR);a=smoothstep(1.,1.-w*.4,d)*smoothstep(1.-w*2.2,1.-w*.6,d)+.14*smoothstep(.3,1.,d)*step(d,1.);}
        else if(vT.x<1.5)a=pow(max(0.,1.-d),vT.y);
        else if(vT.x<2.5){vec2 q=abs(vP);float m=max(q.x,q.y);a=step(.86,m)*step(.5,fract((q.x>q.y?vP.y:vP.x)*3.+uT*2.));}
+       else if(vT.x<4.5&&vT.x>3.5)a=step(max(abs(vP.x),abs(vP.y)),.94);
+       else if(vT.x>4.5)a=1.-smoothstep(vT.y*.5,vT.y,abs(d-1.+vT.y/vR)*vR);
        else{float w=.05/vR;a=smoothstep(1.,1.-w,d)*smoothstep(1.-w*2.4,1.-w,d)+.022*step(d,1.);}
        gl_FragColor=vec4(vC.rgb*a*vC.a,1.);}` });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = porCima ? 8 : 2; cena.add(o); this.vivas = []; this.k = 1; this.luz = this.grande = 1; // k = força da onda que nasce, luz = da marca posta agora, grande = dos arcos que varrem o tabuleiro
   }
   zera() { this.n = 0; }
-  poe(x, y, z, raio, c, alfa = 1, tipo = 0, esp = .1, forca = 1.6) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.p.setXYZW(i, x, y, z, raio); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa * this.luz); this.t.setXY(i, tipo, esp); }
+  poe(x, y, z, raio, c, alfa = 1, tipo = 0, esp = .1, forca = 1.6) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.p.setXYZW(i, x, y, z, raio); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa * this.luz); this.t.setXY(i, tipo, esp); this.q.setXYZ(i, ...(this.corte || SEM)); }
   // onda que cresce e some sozinha
-  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: (o.forca ?? 2) * this.k * (r1 > 2.6 ? this.grande : 1) }); if (this.vivas.length > 160) this.vivas.shift(); }
-  vive(t) { this.vivas = this.vivas.filter(v => t - v.t0 < v.dur); for (const v of this.vivas) { const k = (t - v.t0) / v.dur; if (k < 0) continue; const e = 1 - (1 - k) ** 3; this.poe(v.x, v.y, v.z, v.r0 + (v.r1 - v.r0) * e, v.c, 1 - k, v.tipo, v.tipo === 1 ? v.esp : v.esp * (1 - k * .6), v.forca); } }
-  envia() { envia(this.g, [this.p, this.c, this.t], this.n); }
+  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: (o.forca ?? 2) * this.k * (r1 > 2.6 && o.tipo !== 5 ? this.grande : 1), corte: this.corte }); if (this.vivas.length > 160) this.vivas.shift(); }
+  vive(t) { this.vivas = this.vivas.filter(v => t - v.t0 < v.dur); for (const v of this.vivas) { const k = (t - v.t0) / v.dur; if (k < 0) continue; const e = 1 - (1 - k) ** 3; this.corte = v.corte; this.poe(v.x, v.y, v.z, v.r0 + (v.r1 - v.r0) * e, v.c, 1 - k, v.tipo, v.tipo === 1 ? v.esp : v.esp * (1 - k * .6), v.forca); } this.corte = null; }
+  envia() { envia(this.g, [this.p, this.c, this.t, this.q], this.n); }
 }
 
 // ---------- barras de vida e de XP: sempre de frente e por cima de tudo ----------
@@ -170,25 +174,6 @@ export const matRedemoinho = alfa => new T.MeshBasicMaterial({ color: '#ffd9e6',
 // ---------- 8º estágio ----------
 const RUIDO = `float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ruido(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,per),b=mod(i.x+1.,per);return mix(mix(h2(vec2(a,i.y)),h2(vec2(b,i.y)),f.x),mix(h2(vec2(a,i.y+1.)),h2(vec2(b,i.y+1.)),f.x),f.y);}`;
-
-// onda de gelo: uma crista que corre pelo chão como onda na água, deixando marolas atrás
-export class OndasGelo {
-  constructor(cena) {
-    const geo = new T.RingGeometry(.02, 1, 96, 40).rotateX(-Math.PI / 2);
-    this.l = Array.from({ length: 6 }, () => {
-      const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { R: { value: 4 }, k: { value: 0 }, luz: { value: 1 } }, transparent: true, depthWrite: false, side: T.DoubleSide,
-        vertexShader: `uniform float R,k;varying float vA,vH,vD;void main(){vD=length(position.xz);float d=vD*R,f=(1.-pow(1.-min(1.,k*1.15),2.2))*R,atras=f-d;
-          float crista=exp(-pow(atras/.24,2.)),marola=atras>0.?sin(atras*9.)*exp(-atras*.85):0.;vH=crista+marola*.5;
-          vA=(crista+max(0.,marola)*.75+(atras>0.?.16:0.))*(1.-smoothstep(.72,1.,k))*(1.-smoothstep(.96,1.,vD));
-          vec3 p=vec3(position.x*R,max(.015,crista*.5*(1.-k*.45)+marola*.19),position.z*R);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-        fragmentShader: `uniform float luz;varying float vA,vH,vD;void main(){vec3 c=mix(vec3(.12,.42,.95),vec3(.86,.97,1.),smoothstep(.15,.95,vH));gl_FragColor=vec4(c,clamp(vA,0.,.9)*.5*luz);} // meia força: os bichos aparecem debaixo da onda` }));
-      m.visible = false; m.frustumCulled = false; m.renderOrder = 4; cena.add(m); return m;
-    }); this.i = 0;
-  }
-  ativas() { return this.l.filter(m => m.visible).length; }
-  nova(x, z, raio, dur = 1.1, luz = 1) { const m = this.l[this.i++ % this.l.length]; m.position.set(x, .06, z); m.material.uniforms.R.value = raio; m.material.uniforms.luz.value = luz; m.userData = { t0: uni.uT.value, dur }; m.visible = true; }
-  anda(t) { for (const m of this.l) if (m.visible) { const k = (t - m.userData.t0) / m.userData.dur; if (k >= 1) m.visible = false; else m.material.uniforms.k.value = k; } }
-}
 
 // bicho preso num cubo de gelo: vidro azulado com as arestas claras, dá para ver o bicho dentro
 export class CubosGelo {
