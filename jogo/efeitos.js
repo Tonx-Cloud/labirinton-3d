@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=043d7da3b8';
+import { T, uni, PI2 } from './kit.js?v=4fbc28d821';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };
@@ -165,3 +165,69 @@ export function malhaRedemoinho() {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
 }
 export const matRedemoinho = alfa => new T.MeshBasicMaterial({ color: '#ffd9e6', transparent: true, opacity: alfa, depthWrite: false, side: T.DoubleSide });
+
+// ---------- 8º estágio ----------
+const RUIDO = `float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ruido(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,per),b=mod(i.x+1.,per);return mix(mix(h2(vec2(a,i.y)),h2(vec2(b,i.y)),f.x),mix(h2(vec2(a,i.y+1.)),h2(vec2(b,i.y+1.)),f.x),f.y);}`;
+
+// onda de gelo: uma crista que corre pelo chão como onda na água, deixando marolas atrás
+export class OndasGelo {
+  constructor(cena) {
+    const geo = new T.RingGeometry(.02, 1, 96, 40).rotateX(-Math.PI / 2);
+    this.l = Array.from({ length: 6 }, () => {
+      const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { R: { value: 4 }, k: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide,
+        vertexShader: `uniform float R,k;varying float vA,vH,vD;void main(){vD=length(position.xz);float d=vD*R,f=(1.-pow(1.-min(1.,k*1.15),2.2))*R,atras=f-d;
+          float crista=exp(-pow(atras/.24,2.)),marola=atras>0.?sin(atras*9.)*exp(-atras*.85):0.;vH=crista+marola*.5;
+          vA=(crista+max(0.,marola)*.75+(atras>0.?.16:0.))*(1.-smoothstep(.72,1.,k))*(1.-smoothstep(.96,1.,vD));
+          vec3 p=vec3(position.x*R,max(.015,crista*.5*(1.-k*.45)+marola*.19),position.z*R);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+        fragmentShader: `varying float vA,vH,vD;void main(){vec3 c=mix(vec3(.12,.42,.95),vec3(.86,.97,1.),smoothstep(.15,.95,vH));gl_FragColor=vec4(c,clamp(vA,0.,.9));}` }));
+      m.visible = false; m.frustumCulled = false; m.renderOrder = 4; cena.add(m); return m;
+    }); this.i = 0;
+  }
+  nova(x, z, raio, dur = 1.1) { const m = this.l[this.i++ % this.l.length]; m.position.set(x, .06, z); m.material.uniforms.R.value = raio; m.userData = { t0: uni.uT.value, dur }; m.visible = true; }
+  anda(t) { for (const m of this.l) if (m.visible) { const k = (t - m.userData.t0) / m.userData.dur; if (k >= 1) m.visible = false; else m.material.uniforms.k.value = k; } }
+}
+
+// bicho preso num cubo de gelo: vidro azulado com as arestas claras, dá para ver o bicho dentro
+export class CubosGelo {
+  constructor(cena, max = 220) {
+    this.max = max; this.n = 0;
+    const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT }, transparent: true, depthWrite: false,
+      vertexShader: `varying vec2 vUv;varying vec3 vN,vV,vP;void main(){vUv=uv;vP=position;vec4 w=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);vN=normalize((viewMatrix*modelMatrix*instanceMatrix*vec4(normal,0.)).xyz);vV=normalize(-w.xyz);gl_Position=projectionMatrix*w;}`,
+      fragmentShader: `uniform float uT;varying vec2 vUv;varying vec3 vN,vV,vP;void main(){vec2 q=abs(vUv-.5)*2.;float aresta=smoothstep(.8,.97,max(q.x,q.y));float f=pow(1.-abs(dot(normalize(vN),vV)),2.);
+        float brilho=smoothstep(.06,0.,abs(vUv.x+vUv.y-.62))+.6*smoothstep(.03,0.,abs(vUv.x+vUv.y-.84));vec3 c=mix(vec3(.3,.66,1.),vec3(.93,.99,1.),clamp(aresta+brilho+f*.6,0.,1.));
+        gl_FragColor=vec4(c,clamp(.3+f*.25+aresta*.68+brilho*.34,0.,.95));}` });
+    this.m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), m, max); this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.m.frustumCulled = false; this.m.renderOrder = 13; this.m.count = 0; cena.add(this.m);
+  }
+  zera() { this.n = 0; }
+  poe(matriz) { if (this.n < this.max) this.m.setMatrixAt(this.n++, matriz); }
+  envia() { this.m.count = this.n; this.m.visible = this.n > 0; this.m.instanceMatrix.needsUpdate = true; }
+}
+
+// tornado: três funis de vento, um dentro do outro, do chão até a nuvem; o eixo balança como um tubo de verdade
+const ALTO_T = 6.2;
+const VENTO_V = `uniform float uT,larg,fase;varying vec2 vUv;void main(){vUv=uv;float h=uv.y;float r=(.13+1.32*pow(h,2.1))*larg*(1.+.09*sin(h*23.-uT*14.+fase));
+  vec3 p=vec3(position.x*r,h*${ALTO_T.toFixed(1)},position.z*r);p.x+=sin(h*4.2+uT*3.1)*.42*h+sin(h*9.-uT*5.)*.07;p.z+=cos(h*3.4+uT*2.3)*.3*h;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
+const VENTO_F = `uniform float uT,larg,fase,forca,volta;uniform vec3 clara,escura;varying vec2 vUv;${RUIDO}
+  void main(){float h=vUv.y;float u=vUv.x*10.+h*volta-uT*11.;float n=ruido(vec2(u,h*7.-uT*.8+fase),10.)*.65+ruido(vec2(u*2.,h*21.-uT*2.),20.)*.35;
+    float faixa=smoothstep(.3,.72,n);vec3 c=mix(escura,clara,faixa);float a=(.34+.66*faixa)*forca*smoothstep(0.,.03,h)*(1.-smoothstep(.86,1.,h));gl_FragColor=vec4(c,a);}`;
+const NUVEM_F = `uniform float uT,forca;varying vec2 vUv;${RUIDO}
+  void main(){vec2 p=(vUv-.5)*2.;float d=length(p),a=atan(p.y,p.x);float u=(a/6.2832+.5)*12.+d*5.-uT*2.4;float n=ruido(vec2(u,d*5.-uT*.6),12.)*.6+ruido(vec2(u*2.,d*11.),24.)*.4;
+    float alfa=(1.-smoothstep(.45,1.,d+.3*(.5-n)))*(.45+.55*n)*forca;gl_FragColor=vec4(mix(vec3(.16,.18,.25),vec3(.56,.6,.7),n),alfa);}`;
+export class Tornados {
+  constructor(cena, max = 8) {
+    const tubo = new T.CylinderGeometry(1, 1, 1, 40, 48, true), nuvem = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+    this.l = Array.from({ length: max }, () => {
+      const g = new T.Group(), mats = [];
+      [[1, 0, .9, 16, '#eef3fa', '#8d98ad'], [.68, 2.1, .85, 22, '#c6cedc', '#525c74'], [1.34, 4.4, .4, 10, '#ffffff', '#b9a9c4']].forEach(([larg, fase, forca, volta, clara, escura], i) => {
+        const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT, larg: { value: larg }, fase: { value: fase }, forca: { value: forca }, volta: { value: volta }, clara: { value: new T.Color(clara) }, escura: { value: new T.Color(escura) } }, vertexShader: VENTO_V, fragmentShader: VENTO_F, transparent: true, depthWrite: false, side: T.DoubleSide });
+        m.userData.cheio = forca; mats.push(m); const o = new T.Mesh(tubo, m); o.frustumCulled = false; o.renderOrder = [15, 14, 16][i]; g.add(o);
+      });
+      for (const [r, y, forca] of [[2.5, ALTO_T * .93, .95], [1.8, ALTO_T * 1.02, .8]]) { const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT, forca: { value: forca } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: NUVEM_F, transparent: true, depthWrite: false, side: T.DoubleSide }); m.userData.cheio = forca; mats.push(m); const o = new T.Mesh(nuvem, m); o.scale.setScalar(r); o.position.y = y; o.frustumCulled = false; o.renderOrder = 17; g.add(o); }
+      g.visible = false; cena.add(g); return { g, mats };
+    });
+  }
+  // i = qual dos tornados, forca de 0 a 1 (nasce e morre), tamanho
+  poe(i, x, z, forca, tam = 1) { const v = this.l[i]; if (!v) return; v.g.visible = forca > .01; v.g.position.set(x, 0, z); v.g.scale.set(tam * (.4 + .6 * forca), tam * (.3 + .7 * forca), tam * (.4 + .6 * forca)); for (const m of v.mats) m.uniforms.forca.value = m.userData.cheio * forca; }
+  zera() { for (const v of this.l) v.g.visible = false; }
+}

@@ -1,22 +1,22 @@
-// Página evolucao.html: retrato 3D das 57 torres e de todos os inimigos, com os números de cada estágio.
-import { T } from './kit.js?v=043d7da3b8';
-import { criaCena } from './cena.js?v=043d7da3b8';
-import { modeloTorre, COR } from './torres3d.js?v=043d7da3b8';
-import { evolucao } from './timbres.js?v=043d7da3b8';
-import { modeloBicho, fichaBicho } from './bichos3d.js?v=043d7da3b8';
+// Página evolucao.html: retrato 3D das 64 torres e de todos os inimigos, com os números de cada estágio.
+import { T } from './kit.js?v=4fbc28d821';
+import { criaCena } from './cena.js?v=4fbc28d821';
+import { modeloTorre, COR } from './torres3d.js?v=4fbc28d821';
+import { evolucao } from './timbres.js?v=4fbc28d821';
+import { modeloBicho, fichaBicho } from './bichos3d.js?v=4fbc28d821';
 const C = criaCena(document.getElementById('oficina')), M4 = () => new T.Matrix4(), el = id => document.getElementById(id);
 const partes = (tipo, i, x = 0, z = 0) => { const m = modeloTorre(tipo, i), g = tipo === 'mage' ? -.95 : m.vira ? .45 : 0; return [[m.base, M4().setPosition(x, 0, z)], [m.cabeca, M4().makeRotationY(g).setPosition(x, m.altura, z)]]; };
 const num = v => (v < 100 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('pt-BR'), respira = () => new Promise(r => setTimeout(r));
 let ac = null, ruido = null;
 function toca(tipo, i) { if (!ac) { ac = new AudioContext(); ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruido.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; } ac.resume(); evolucao(ac, ac.destination, ruido, tipo, i); }
-const PODER = { suga: v => `suga ${(v * 100).toFixed(2).replace('.', ',')}% da vida por segundo`, fraco: v => `quem é sugado leva +${Math.round(v * 100)}% de todas as torres`, maldDura: v => `Maldição: um comum vira aliado por ${String(v).replace('.', ',')} s`, maldDef: v => `quem o aliado toca perde ${Math.round(v * 100)}% da defesa`, plasma: () => 'deixa bola de plasma que queima quem passa', empurra: v => `empurra ${(v / 40).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} casa`, alvos: v => `atira em ${v} alvos`, fura: () => 'fura casca e escudo', quente: () => 'fere e segura os que resistem ao frio', cristal: v => `cristal: ${(v * 100).toFixed(2).replace('.', ',')}% da vida por segundo` }, pct = v => '+' + Math.round(v * 100) + '%';
+const PODER = { suga: v => `suga ${(v * 100).toFixed(2).replace('.', ',')}% da vida por segundo`, fraco: v => `quem é sugado leva +${Math.round(v * 100)}% de todas as torres`, maldDura: v => `Maldição: um comum vira aliado por ${String(v).replace('.', ',')} s`, maldDef: v => `quem o aliado toca perde ${Math.round(v * 100)}% da defesa`, plasma: () => 'deixa bola de plasma que queima quem passa', empurra: v => `empurra ${(v / 40).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} casa`, alvos: v => `atira em ${v} alvos`, fura: () => 'fura casca e escudo', quente: () => 'fere e segura os que resistem ao frio', cristal: v => `cristal: ${(v * 100).toFixed(2).replace('.', ',')}% da vida por segundo`, mata: v => `a cada ${v} tiros, flecha mata-dragão no mais forte`, leque: v => `rajada em leque a cada ${v} s`, congela: v => `onda que prende os comuns em cubo de gelo por ${v} s`, sol: v => `o tiro deixa o chão em brasa por ${v} s`, tornado: v => `tornado a cada ${v} s`, brado: v => `chamado de ${v} s: mais força, alcance e dinheiro`, maldAlvos: v => `amaldiçoa ${v} de uma vez`, onda: v => `libera na horda ${v}` }, pct = v => '+' + Math.round(v * 100) + '%';
 for (const [tipo, d] of Object.entries(TOWERS)) {
   const h = document.createElement('h2'); h.textContent = `${d.nome} · liberada na horda ${d.unlock}`; h.style.color = COR[tipo];
   const fila = document.createElement('div'); fila.className = 'fila'; el('familias').append(h, fila);
   const s = { ...d };
   for (let i = 0; i < ESTAGIOS[tipo].length; i++) {
     const u = i ? d.up[i - 1] : null; if (u) Object.assign(s, u);
-    const card = document.createElement('div'); card.className = 'card'; card.appendChild(C.retrato(partes(tipo, i), 300, ['push', 'support', 'mage'].includes(tipo) ? { alto: .6, dist: 5, elev: 36 } : { alto: .44, dist: 4, elev: 36 }));
+    const card = document.createElement('div'); card.className = 'card'; card.appendChild(C.retrato(partes(tipo, i), 300, i === 7 && ['arrow', 'push', 'support', 'mage'].includes(tipo) ? { alto: .72, dist: 5.6, elev: 36 } : ['push', 'support', 'mage'].includes(tipo) ? { alto: .6, dist: 5, elev: 36 } : { alto: .44, dist: 4, elev: 36 }));
     const poderes = Object.keys(PODER).filter(k => (u || d)[k]).map(k => PODER[k]((u || d)[k]));
     card.insertAdjacentHTML('beforeend', `<div class="nome">${i + 1}. ${ESTAGIOS[tipo][i]}</div>${d.apoio ? `<small>rapidez ${pct(s.vel)} · alcance ${pct(s.alc)}</small><small>fura ${Math.round(s.perf * 100)}% da casca · dinheiro ${pct(s.ouro)}</small>` : `<small>força ${num(s.dmg)} · alcance ${num(s.range)}</small><small>${(1 / s.rate).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} tiros por segundo</small>`}<small class="ouro">${u ? `$${num(u.cost)} + ${num(u.xp)} XP` : `comprar: $${d.cost}`}</small>${[...poderes, ...(tipo === 'cannon' && !i ? ['estilhaços ferem quem está em volta'] : [])].map(p => `<small>✦ ${p}</small>`).join('')}`);
     if (i) { const b = document.createElement('button'); b.textContent = '♪ ouvir'; b.onclick = () => toca(tipo, i); card.append(b); }

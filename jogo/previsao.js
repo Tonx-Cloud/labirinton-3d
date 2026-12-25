@@ -27,7 +27,7 @@ async function abre() {
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=043d7da3b8').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=4fbc28d821').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -38,7 +38,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  sim = new Worker(new URL('../motor.js?v=043d7da3b8', import.meta.url), { type: 'module' });
+  sim = new Worker(new URL('../motor.js?v=4fbc28d821', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -54,4 +54,4 @@ async function abre() {
 }
 botao.onclick = abre;
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=043d7da3b8').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=4fbc28d821').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

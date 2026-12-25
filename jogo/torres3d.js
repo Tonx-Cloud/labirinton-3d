@@ -1,6 +1,6 @@
 // As 57 torres (8 famílias x 7 estágios, e um oitavo do Atirador) em 3D. Medidas em pixels do mapa antigo (uma casa = 40), x = frente da arma, y = altura.
 // Cada modelo sai em duas geometrias: base (parada, é a parede do labirinto) e cabeça (gira e mira).
-import { T, Obra, M, mat, luz, gelo, PI, PI2 } from './kit.js?v=043d7da3b8';
+import { T, Obra, M, mat, luz, gelo, PI, PI2 } from './kit.js?v=4fbc28d821';
 export const COR = { arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac', support: '#38d9a9', mage: '#e0315f' };
 export const BORDA = [null, '#ff8a2e', '#f4f7fb', '#ffc91f', '#22d3f5', '#d23bff', '#ff3535', '#a06bff'];
 const TOPO = { arrow: '#3f8a50', gun: '#7d8a99', ice: '#3577b0', cannon: '#a85a24', sniper: '#6a51b5', push: '#b0567c', support: '#23997a', mage: '#7a1f45' };
@@ -240,6 +240,91 @@ CABECA.mage = [
     bruxo(o, '#f1f3f5', '#c2255c', '#ffd43b', true); estrela(o, 5.4, 27.6, 3.8); cajado(o, 24, M.ouro); caveira(o, 29.6, 4.6); o.toro(7, .6, luz('#ffd43b', 1.9), { pos: [10, 29.6, -9], rot: [PI / 2 + .3, 0, 0] }, 24); almas(o, 5, 18, 11, '#8ce99a', 2.2);
   },
 ];
+// ---------- 8º estágio das sete famílias que não tinham (o Atirador já tem a Lua de Plasma) ----------
+// flecha mata-dragão, deitada no eixo X: rabo em x0, ponta em x0 + 44*k
+function mataDragao(o, x0, y, z, k = 1) {
+  const em = x => x0 + x * k, lamina = mat('#dbe4ee', .22, .92, .08), ferro = mat('#48515c', .35, .9), pluma = mat('#e03131', .6, 0, .28);
+  o.barra([em(0), y, z], [em(34), y, z], 1.25 * k, mat('#6b3d1c', .7), {}, 8);
+  for (const x of [1, 12, 24, 31]) o.cil(1.9 * k, 1.9 * k, 1.6 * k, x === 1 ? M.ouro : ferro, { pos: [em(x), y, z], rot: [0, 0, PI / 2] }, 8);
+  for (const x of [15, 18, 21]) o.toro(1.5 * k, .45 * k, luz('#8cffb0', 2.2), { pos: [em(x), y, z], rot: [0, PI / 2, 0] }, 10);
+  // ponta farpada em cruz, para aparecer de qualquer lado
+  const ponta = [[45, 0], [29, 9], [33, 2.4], [28, 1.4], [28, -1.4], [33, -2.4], [29, -9]].map(([x, w]) => [em(x), w * k]);
+  o.chapa(ponta, 1.5 * k, lamina, { pos: [0, y - .75 * k, z] }, .35); o.chapa(ponta, 1.5 * k, lamina, { pos: [0, y, z - .75 * k], rot: [PI / 2, 0, 0] }, .35);
+  for (let i = 0; i < 3; i++) o.chapa([[1, .9], [3, 6.4], [13, 4.6], [11, .9]].map(([x, w]) => [em(x), w * k]), .8 * k, pluma, { pos: [0, y, z], rot: [i * PI2 / 3 + .3, 0, 0] }, .2);
+}
+CABECA.arrow.push(o => { // Constelação: arco celeste armado com a mata-dragão e um céu de estrelas girando
+  const noite = mat('#22347a', .45, .5, .12), fio = luz('#5aa8ff', 1.1);
+  o.torno([[9, 0], [8, 2.5], [4.6, 5], [4, 12], [7, 14.5]], noite, {}, 12); o.toro(8.6, 1, M.ouro, { pos: [0, 2.6, 0], rot: [PI / 2, 0, 0] }, 24);
+  arco(o, -4, 17, 19, M.ouro, 1.28, 2.2); arco(o, -4, 17, 15.5, luz('#7fe8ff', 1.5), 1.2, .9, false); o.bola(3.4, luz('#eaf6ff', 2.4), { pos: [14.6, 14.6, 0] }, 12);
+  mataDragao(o, -17, 19, 0, .98);
+  const ceu = [[0, 30, 19], [.75, 37, 17], [1.5, 31, 20], [2.3, 40, 15], [3.1, 33, 19], [3.9, 39, 17], [4.6, 29, 20], [5.45, 36, 18]].map(([a, y, r]) => [Math.cos(a) * r, y, Math.sin(a) * r]), gira = { fx: [0, 0, .55, 0] };
+  ceu.forEach((p, i) => { o.barra(p, ceu[(i + 1) % ceu.length], .28, fio, gira, 4); o.bola(i % 3 ? 1.8 : 2.7, luz(i % 2 ? '#fff3bf' : '#ffffff', 2.6), { pos: p, ...gira }, 8); if (!(i % 3)) for (const d of [[5, 0, 0], [0, 5, 0], [0, 0, 5]]) o.barra([p[0] - d[0], p[1] - d[1], p[2] - d[2]], [p[0] + d[0], p[1] + d[1], p[2] + d[2]], .35, luz('#fff3bf', 2), gira, 4, .1); });
+});
+CABECA.gun.push(o => { // Chuva de Aço: tambor de oito canos no meio e canos abertos em leque
+  const chapaF = mat('#3f4854', .38, .85), brasa = luz('#ff922b', 2.1);
+  coluna(o, 7, 6, M.preto);
+  o.chapa([[-13, -12], [-2, -17], [8, -12], [12, -4], [12, 4], [8, 12], [-2, 17], [-13, 12]], 4, chapaF, { pos: [0, 7, 0] }, 1);
+  o.caixa(15, 11, 15, mat('#59636f', .35, .85), { pos: [-9, 16, 0] }, 3); o.caixa(3.4, 12, 16, M.ouro, { pos: [-5, 16, 0] }, .8);
+  o.bola(5.2, brasa, { pos: [-10, 24, 0] }, 14); o.toro(6, .9, M.ouro, { pos: [-10, 22.6, 0], rot: [PI / 2, 0, 0] }, 20);
+  gatling(o, 17, 0, 8, 5.6, 1.55, 23, M.aco, 9); o.toro(7.6, 1.1, brasa, { pos: [8, 17, 0], rot: [0, PI / 2, 0] }, 26);
+  for (const s of [-1, 1]) for (const [a, y, c] of [[.42, 13.5, 21], [.82, 12.5, 19]]) {
+    o.cano(1, y, 0, c, 2.1, M.acoEsc, mat('#c9791f', .35, .8, .25), { rot: [0, s * a, 0] }); o.cano(1, y + 4.6, 0, c - 4, 1.6, M.aco, M.preto, { rot: [0, s * a, 0] });
+    o.caixa(3, 8.5, 5.4, chapaF, { pos: [Math.cos(a) * 13, y + 2.2, -Math.sin(s * a) * 13], rot: [0, s * a, 0] }, .5);
+  }
+  for (const s of [-1, 1]) { o.cil(6.4, 6.4, 7, chapaF, { pos: [-9, 12, s * 12.5], rot: [PI / 2, 0, 0] }, 14); o.toro(4.6, .8, M.ouro, { pos: [-9, 12, s * 16.2] }, 18);
+    for (let i = 0; i < 6; i++) { const k = i / 5; o.cil(.9, .9, 4.4, M.ouro, { pos: [-8 + 9 * k, 17 + Math.sin(k * PI) * 7 - k * 3, s * (12 - 6 * k)], rot: [PI / 2 + s * .25, 0, 0] }, 5); } }
+});
+CABECA.ice.push(o => { // Zero Absoluto: prisma no meio de ondas congeladas, floco no alto e cubos de gelo em órbita
+  o.cil(18, 19.4, 2.2, gelo('#1f7fd1', .45), { pos: [0, 1.1, 0] }, 30);
+  for (const [r, y, g, c] of [[9.5, 3.6, 1.7, '#e2f3ff'], [13.6, 3, 1.35, '#a5d8ff'], [17.6, 2.5, 1.05, '#e2f3ff']]) o.toro(r, g, gelo(c, .8), { pos: [0, y, 0], rot: [PI / 2, 0, 0] }, 36);
+  o.cristal(7.6, 35, gelo('#bfe2ff', .65), { pos: [0, 2, 0] }, 6); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .5; o.cristal(2.9, 14 + (i % 2) * 6, gelo(i % 2 ? '#74c0fc' : '#eaf6ff', .55), { pos: [Math.cos(a) * 7.4, 2, Math.sin(a) * 7.4], rot: [Math.sin(a) * .42, 0, -Math.cos(a) * .42] }, 5); }
+  floco(o, 41, 15, gelo('#ffffff', .95), 1.5, { fx: [0, 0, .7, 0] }); o.bola(3.4, luz('#2b8fff', 2.6), { pos: [0, 42, 0] }, 12);
+  o.toro(12.5, .75, luz('#9cecff', 1.8), { pos: [0, 30, 0], rot: [PI / 2 + .24, 0, 0], fx: [0, 0, -1.5, 0] }, 32);
+  for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .3, p = [Math.cos(a) * 17, 17 + (i % 2) * 6, Math.sin(a) * 17], ex = { fx: [0, 0, .8, 0] }; o.caixa(7.4, 7.4, 7.4, gelo('#8fd0ff', .5), { pos: p, rot: [.3, a, .2], ...ex }, 1.1); o.bola(1.5, M.preto, { pos: [p[0] * 1.24, p[1] + 1.6, p[2] * 1.24], ...ex }, 7); }
+});
+CABECA.cannon.push(o => { // Sol de Bolso: morteiro curto segurando um sol pequeno na boca
+  const casco = mat('#2b303a', .4, .8), chama = luz('#ff6b22', 2), sol = luz('#ffb703', 2.1);
+  for (const s of [-1, 1]) roda(o, -7, 8, s * 13.5, 8); o.caixa(19, 7, 20, mat('#7a3b14', .6, .3), { pos: [-7, 9.5, 0] }, 2); for (const s of [-1, 1]) o.caixa(20, 2, 2.4, M.ouro, { pos: [-7, 13.4, s * 9] }, .5);
+  o.bola(9.6, casco, { pos: [-10, 18, 0] }, 18); o.cano(-9, 18, 0, 17, 8, casco, M.ouro); o.toro(11, 1.3, M.ouro, { pos: [-12, 18, 0], rot: [0, PI / 2, 0] }, 26);
+  for (let i = 0; i < 10; i++) { const a = i * PI2 / 10; o.cone(1.7, 6, M.ouro, { pos: [-12, 18 + Math.cos(a) * 13.4, Math.sin(a) * 13.4], rot: [a, 0, 0] }, 4); }
+  for (const [y, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) o.tubo([[4, 18 + y * 9, z * 9], [13, 18 + y * 12.5, z * 12.5], [20, 18 + y * 9, z * 9]], 1.4, M.ouro, {}, 10, 5);
+  o.bola(8.4, sol, { pos: [17, 18, 0], fx: [.035, 0, 0, 0] }, 18); for (const [x, y, z, r] of [[20, 24, 3, 3.2], [13, 25, -3, 2.6], [23, 19, -3, 2.4], [16, 22, 6, 2.2]]) o.bola(r, luz('#fff3bf', 2.6), { pos: [x, y, z], fx: [.05, 0, 0, 0] }, 9);
+  for (let i = 0; i < 12; i++) { const a = i * PI2 / 12 + .13, g = i % 2, r = g ? 11.6 : 13.2; o.cone(g ? 1.8 : 2.4, g ? 7 : 10, g ? sol : chama, { pos: [17, 18 + Math.cos(a) * r, Math.sin(a) * r], rot: [a, 0, 0], fx: [.02, .03, 0, 0] }, 5); }
+  o.toro(14, .6, chama, { pos: [-2, 9.4, 0], rot: [PI / 2, 0, 0], fx: [0, 0, 1.4, 0] }, 34, 4.4);
+});
+CABECA.push.push(o => { // Olho do Furacão: um tornado preso no alto da torre, do chão até a nuvem
+  const gira = v => ({ fx: [0, 0, v, 0] });
+  o.torno([[15, 0], [14, 2.4], [9, 4], [3.4, 4.6]], mat('#4a2036', .5, .4), {}, 18); o.toro(14.6, .9, luz('#8eeaff', 1.4), { pos: [0, 2.4, 0], rot: [PI / 2, 0, 0] }, 34);
+  o.torno([[1.4, 4], [2.2, 12], [3.8, 22], [6.4, 32], [9.6, 40], [11, 43]], mat('#7d8499', .9, 0, .1), {}, 18);
+  for (let k = 0; k < 6; k++) { const grossa = k % 2 === 0, pts = []; for (let i = 0; i <= 26; i++) { const t = i / 26, r = 2.4 + 14.5 * Math.pow(t, 1.55) + (grossa ? 1.2 : .4), a = k * PI / 3 + t * PI2 * (grossa ? 1.7 : 2.3); pts.push([Math.cos(a) * r, 4.5 + 39 * t + (grossa ? 0 : 1.2), Math.sin(a) * r]); } o.tubo(pts, grossa ? 1.35 : .7, mat(grossa ? '#dfe6f2' : (k % 3 ? '#ff9ec4' : '#9fb4cc'), .8, 0, grossa ? .24 : .45), gira(5.5), 46, 5); }
+  for (let i = 0; i < 16; i++) { const a = i * PI2 / 16, r = 12.5 + (i % 3) * 1.3; o.bola(3.1 + (i % 3) * .7, mat(i % 2 ? '#8b93a8' : '#565d73', .95, 0, .08), { pos: [Math.cos(a) * r, 44.5 + (i % 2) * 1.4, Math.sin(a) * r], esc: [1.25, .55, 1.25], ...gira(1.4) }, 8); }
+  o.toro(7.6, 1.3, luz('#8eeaff', 2), { pos: [0, 47, 0], rot: [PI / 2, 0, 0] }, 26); o.bola(4.6, luz('#d8fbff', 2.4), { pos: [0, 46, 0] }, 14); o.bola(2.2, mat('#0b2540', .2, .3), { pos: [0, 50.2, 0] }, 10);
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, t = .2 + (i % 5) * .16, r = 6 + 15 * Math.pow(t, 1.4); o.caixa(2.3, 2.3, 2.3, i % 3 ? M.ouro : M.madeira, { pos: [Math.cos(a) * r, 5 + 34 * t, Math.sin(a) * r], rot: [a, a * .7, 0], ...gira(4.2) }, .4); }
+});
+CABECA.support.push(o => { // Cidadela: muralha com portão, quatro torres de telhado verde e a torre de menagem no meio
+  const pedra = mat('#e3e9ee', .6), telha = mat('#1fa97f', .5, .1, .18), bandeira = mat('#ffd43b', .5, 0, .4);
+  o.caixa(34, 3, 34, mat('#b9c3cc', .7), { pos: [0, 1.5, 0] }, .6);
+  for (const s of [-1, 1]) { o.caixa(24, 9, 3, pedra, { pos: [0, 7.5, s * 13.5], ao: 10 }, .4); o.caixa(3, 9, 24, pedra, { pos: [s * 13.5, 7.5, 0], ao: 10 }, .4); for (let i = -2; i <= 2; i++) { o.caixa(2.6, 2.6, 3.2, pedra, { pos: [i * 4.8, 13.2, s * 13.5] }, .3); o.caixa(3.2, 2.6, 2.6, pedra, { pos: [s * 13.5, 13.2, i * 4.8] }, .3); } }
+  o.caixa(8.4, 7, 1.4, M.madeiraEsc, { pos: [0, 6.4, 15.2] }, .3); o.toro(4.2, 1.1, M.ouro, { pos: [0, 9.8, 15.4] }, 18, PI); for (const x of [-2, 2]) o.caixa(.7, 7.4, .5, M.preto, { pos: [x, 6.4, 16] }, .1);
+  for (const [x, z] of QUINAS) { o.cil(4.2, 4.8, 19, pedra, { pos: [x * 14, 11, z * 14], ao: 9 }, 10); o.toro(4.5, .8, M.ouro, { pos: [x * 14, 20.4, z * 14], rot: [PI / 2, 0, 0] }, 16); o.cone(5.8, 10, telha, { pos: [x * 14, 25.6, z * 14] }, 10); o.bola(1.3, M.ouro, { pos: [x * 14, 31.2, z * 14] }, 8); o.caixa(1.6, 3.6, 1, luz('#ffd43b', 2), { pos: [x * 14, 15, z * 14 + 4.4] }, .2); }
+  o.cil(7, 7.8, 24, pedra, { pos: [0, 15, 0], ao: 12 }, 14); o.cil(9, 8, 3, M.ouro, { pos: [0, 27, 0] }, 14); for (let i = 0; i < 8; i++) { const a = i * PI / 4; o.caixa(2.4, 3, 2.4, pedra, { pos: [Math.cos(a) * 8.2, 29.8, Math.sin(a) * 8.2], rot: [0, -a, 0] }, .3); }
+  o.cone(7.8, 13, telha, { pos: [0, 35, 0] }, 14); for (const a of [.9, 2.3]) o.caixa(2, 4, 1, luz('#ffd43b', 2.2), { pos: [Math.cos(a) * 7.4, 19, Math.sin(a) * 7.4], rot: [0, -a + PI / 2, 0] }, .2);
+  o.barra([0, 41, 0], [0, 49, 0], .6, M.madeiraEsc); o.chapa([[0, -3], [10, 0], [0, 3]], .8, bandeira, { pos: [0, 46, 0], rot: [PI / 2, 0, 0], fx: [0, .035, 0, 0] });
+  o.toro(20, .9, luz('#ffd43b', 1.8), { pos: [0, 30, 0], rot: [PI / 2 + .12, 0, 0], fx: [0, 0, .8, 0] }, 48);
+  for (let i = 0; i < 3; i++) { const a = i * PI2 / 3; moeda(o, Math.cos(a) * 20, 30, Math.sin(a) * 20, 4.2, [PI / 2, 0, 0], { fx: [0, 0, .8, 0] }); }
+});
+CABECA.mage.push(o => { // Senhor do Eclipse: sol tapado com coroa de fogo atrás do mago
+  const coroa = luz('#ffd43b', 2.1), X0 = -10.5, Y0 = 27;
+  runas(o, 17.5, '#b197fc', -.9);
+  bruxo(o, '#2b1159', '#150a30', '#ffc63a', true); estrela(o, 5.4, 27.6, 3.8);
+  o.cil(15, 15, 1.6, mat('#05040a', .95), { pos: [X0, Y0, 0], rot: [0, 0, PI / 2] }, 36); o.toro(15.6, 1.35, coroa, { pos: [X0, Y0, 0], rot: [0, PI / 2, 0] }, 44); o.toro(17.6, .55, luz('#ff922b', 2), { pos: [X0 - .5, Y0, 0], rot: [0, PI / 2, 0] }, 44);
+  for (let i = 0; i < 18; i++) { const a = i * PI2 / 18, g = i % 2, r = g ? 20 : 22; o.cone(g ? 1 : 1.6, g ? 5 : 10, coroa, { pos: [X0, Y0 + Math.cos(a) * r, Math.sin(a) * r], rot: [a, 0, 0], fx: [.02, 0, 0, 0] }, 4); }
+  o.bola(2.6, luz('#ffffff', 3), { pos: [X0 + .6, Y0 + 11.4, 10.6] }, 10);
+  cajado(o, 25, M.ouro); o.bola(4.6, luz('#b266ff', 2.4), { pos: [10, 31, -9], fx: [.02, 0, 0, 0] }, 14); o.toro(6.6, .55, coroa, { pos: [10, 31, -9], rot: [PI / 2 + .35, 0, 0] }, 24);
+  for (const [a, b] of [[.3, 1], [2.4, -1], [4.4, 1]]) { const p = k => [10 + Math.cos(a) * k, 31 + Math.sin(a) * k + (k % 2 ? 1.8 * b : -1.2 * b), -9 + Math.sin(a * 2) * k * .4]; for (let k = 4; k < 12; k += 2) o.barra(p(k), p(k + 2), .5, luz('#eadcff', 2.6), {}, 4); }
+  almas(o, 4, 18, 9, '#b197fc', 1.8);
+});
+export const modeloMataDragao = () => { const o = new Obra(); mataDragao(o, -22, 0, 0, 1); const g = o.fim(1 / 40); g.rotateZ(-PI / 2); return g; }; // ponta para baixo, centrada
 // hélice em pé, de frente para o alvo; giro (radianos/s) feito na placa de vídeo
 function helice(o, x, y, raio, n, mt, giro, larg = .55) { for (let i = 0; i < n; i++) { const a = i * PI2 / n; o.caixa(1.1, raio * .86, raio * larg, mt, { pos: [x, y + Math.cos(a) * raio * .55, Math.sin(a) * raio * .55], rot: [a, .5, 0], fx: [0, 0, 0, giro], hx: y }, .3); } }
 // corneta deitada no eixo X, aberta para a frente
@@ -256,7 +341,8 @@ function luneta(o, y, cor) { o.cil(2.5, 2.5, 13, M.preto, { pos: [-1, y, 0], rot
 const cache = {}, C7 = Math.cos, S7 = Math.sin;
 // altura = onde a cabeça assenta; boca = [frente, altura] de onde sai o tiro, em casas
 // quanto a arma é maior que o desenho original: dá para ler o que ela é sem fechar a vista do corredor de trás
-const TAM = { arrow: 1.42, gun: 1.4, ice: 1.34, cannon: 1.4, sniper: 1.36, push: 1.3, support: 1.16, mage: 1.12 }, tamanho = (tipo, lvl) => tipo === 'push' && lvl >= 5 ? 1.12 : tipo === 'sniper' && lvl >= 6 ? 1.12 : tipo === 'ice' && lvl === 5 ? 1.2 : tipo === 'arrow' && lvl === 6 ? 1.25 : TAM[tipo];
+const TAM8 = { arrow: 1.25, gun: 1.34, ice: 1.2, cannon: 1.32, push: 1.08, support: 1.14, mage: 1.1 };
+const TAM = { arrow: 1.42, gun: 1.4, ice: 1.34, cannon: 1.4, sniper: 1.36, push: 1.3, support: 1.16, mage: 1.12 }, tamanho = (tipo, lvl) => tipo === 'push' && lvl >= 5 ? 1.12 : tipo === 'sniper' && lvl >= 6 ? 1.12 : tipo === 'ice' && lvl === 5 ? 1.2 : tipo === 'arrow' && lvl === 6 ? 1.25 : lvl === 7 && TAM8[tipo] ? TAM8[tipo] : TAM[tipo];
 const FRENTE = { arrow: 15, gun: 17, ice: 0, cannon: 18, sniper: 21, push: 14, support: 0, mage: 9 }, ALTO = { arrow: 13, gun: 13, ice: 19, cannon: 14, sniper: 17, push: 15, support: 15, mage: 29 };
 export function modeloTorre(tipo, lvl) {
   const k = tipo + lvl; if (cache[k]) return cache[k];

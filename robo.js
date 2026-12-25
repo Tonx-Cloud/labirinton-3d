@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=043d7da3b8';
-import './antidotos.js?v=043d7da3b8';
-import './caminhos.js?v=043d7da3b8';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=4fbc28d821';
+import './antidotos.js?v=4fbc28d821';
+import './caminhos.js?v=4fbc28d821';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 const PASSOS_META = 100; // caminho mínimo: abaixo disso, parede antes de qualquer melhoria
 const MAXIMO = 128; // torres no mapa; acima disso o labirinto fica sem corredor
@@ -46,7 +46,7 @@ async function gasta(J, o = PLANO) {
   const passadas = (c, r, alc) => guardado(pas, c, r, alc, (rota, q) => { let n = 0, ult = -99; for (let i = 0; i < rota.length; i++) { const x = rota[i][0] - c, y = rota[i][1] - r; if (x * x + y * y <= q) { if (i - ult > 5) n++; ult = i; } } return n; });
   const alonga = async (...a) => { const passos = alongaPassos(...a); for (;;) { const x = passos.next(); if (x.done) return x.value; await folego(); } };
   const quente = t => o.dupla && passadas(t.c, t.r, t.range || J.TOWERS[t.type].range) >= 2 ? 1 : 0;
-  const pode = t => { const u = J.TOWERS[t.type].up[t.lvl]; return u && t.xp >= u.xp && J.G.money >= u.cost; };
+  const pode = t => { const u = J.TOWERS[t.type].up[t.lvl]; return u && !(u.onda > J.G.wave) && t.xp >= u.xp && J.G.money >= u.cost; };
   const evolui = async filtro => {
     const e = J.G.towers.filter(t => pode(t) && filtro(t)).sort((a, b) => quente(b) - quente(a) || PESO[b.type] - PESO[a.type] || b.dano - a.dano)[0];
     return !!e && (await J.act({ type: 'upgrade', id: e.id })).ok;
@@ -60,7 +60,7 @@ async function gasta(J, o = PLANO) {
     for (const tipo of ['sniper', 'arrow']) {
       const d = J.TOWERS[tipo], s = J.G.towers;
       if (J.absorveu === J.G.wave || J.G.wave < d.unlock || J.G.money < cheia(d) + LABIRINTO_NOVO) continue;
-      const vets = s.filter(t => t.type === tipo && !t.spec && t.fundidas < 24 && t.xp >= d.up[d.up.length - 1].xp).sort((a, b) => quente(b) - quente(a) || b.fundidas - a.fundidas || b.dano - a.dano);
+      const vets = s.filter(t => t.type === tipo && !t.spec && t.fundidas < 24 && t.xp >= d.up.filter(u => !(u.onda > J.G.wave)).at(-1).xp).sort((a, b) => quente(b) - quente(a) || b.fundidas - a.fundidas || b.dano - a.dano);
       for (const v of vets) {
         let par = s.filter(t => t.type === tipo && perto(t, v) && !v.spec && 1 + v.fundidas <= 24 - t.fundidas).sort((a, b) => a.fundidas - b.fundidas || a.lvl - b.lvl)[0];
         if (!par) {
@@ -73,7 +73,7 @@ async function gasta(J, o = PLANO) {
         const passos = J.caminho().length - 1;
         if (!(await daParaRefazer(par)) || !(await J.act({ type: 'merge', id: par.id })).ok) continue;
         J.absorveu = J.G.wave; await refaz(passos);
-        for (let u; (u = J.G.towers.find(t => t.id === par.id)) && d.up[u.lvl] && u.xp >= d.up[u.lvl].xp && J.G.money >= d.up[u.lvl].cost;) if (!(await J.act({ type: 'upgrade', id: u.id })).ok) break;
+        for (let u; (u = J.G.towers.find(t => t.id === par.id)) && d.up[u.lvl] && !(d.up[u.lvl].onda > J.G.wave) && u.xp >= d.up[u.lvl].xp && J.G.money >= d.up[u.lvl].cost;) if (!(await J.act({ type: 'upgrade', id: u.id })).ok) break;
         return true;
       }
     }
@@ -93,7 +93,7 @@ async function gasta(J, o = PLANO) {
     }
     return false;
   };
-  const noTeto = t => t.type !== 'support' && !J.TOWERS[t.type].up[t.lvl];
+  const noTeto = t => { const u = J.TOWERS[t.type].up[t.lvl]; return t.type !== 'support' && (!u || u.onda > J.G.wave); };
   const posiciona = async () => {
     const s = J.G.towers;
     const apoios = s.filter(f => f.type === 'support' && !f.mae).map(f => ({ c: f.c, r: f.r, alc: f.alc || 0, q: ((f.range || J.TOWERS.support.range) / 40) ** 2 + 1e-9 }));
@@ -327,7 +327,7 @@ const CAMINHO_DE = { arrow: ['caca', 'fogo'], gun: ['febril', 'furadeira'], ice:
 async function sobeCaminhos(J, max = 400) {
   let n = 0; const feitos = new Set();
   while (n < max) {
-    const teto = CAM.grauMax(J.G.wave), l = J.G.towers.filter(t => !t.mae && t.lvl >= J.TOWERS[t.type].up.length && (t.grau || 0) < teto && !feitos.has(t.id)).map(t => {
+    const teto = CAM.grauMax(J.G.wave), l = J.G.towers.filter(t => !t.mae && t.lvl >= J.TOWERS[t.type].up.filter(u => !u.onda).length && (t.grau || 0) < teto && !feitos.has(t.id)).map(t => {
       const op = CAMINHO_DE[t.type], conta = c => J.G.towers.filter(v => v.cam === c).length, cam = t.cam || op.reduce((a, b) => conta(b) < conta(a) ? b : a);
       return { t, cam, preco: CAM.precoGrau(cam, (t.grau || 0) + 1) };
     }).filter(x => x.preco <= J.G.money).sort((a, b) => (a.t.grau || 0) - (b.t.grau || 0) || (b.t.type === 'support') - (a.t.type === 'support') || b.t.dano - a.t.dano);
