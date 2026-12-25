@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=4fbc28d821';
+import { T, uni, PI2 } from './kit.js?v=390697224a';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };
@@ -180,7 +180,7 @@ export class OndasGelo {
           float crista=exp(-pow(atras/.24,2.)),marola=atras>0.?sin(atras*9.)*exp(-atras*.85):0.;vH=crista+marola*.5;
           vA=(crista+max(0.,marola)*.75+(atras>0.?.16:0.))*(1.-smoothstep(.72,1.,k))*(1.-smoothstep(.96,1.,vD));
           vec3 p=vec3(position.x*R,max(.015,crista*.5*(1.-k*.45)+marola*.19),position.z*R);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-        fragmentShader: `varying float vA,vH,vD;void main(){vec3 c=mix(vec3(.12,.42,.95),vec3(.86,.97,1.),smoothstep(.15,.95,vH));gl_FragColor=vec4(c,clamp(vA,0.,.9));}` }));
+        fragmentShader: `varying float vA,vH,vD;void main(){vec3 c=mix(vec3(.12,.42,.95),vec3(.86,.97,1.),smoothstep(.15,.95,vH));gl_FragColor=vec4(c,clamp(vA,0.,.9)*.5);} // meia força: os bichos aparecem debaixo da onda` }));
       m.visible = false; m.frustumCulled = false; m.renderOrder = 4; cena.add(m); return m;
     }); this.i = 0;
   }
@@ -219,11 +219,11 @@ export class Tornados {
     const tubo = new T.CylinderGeometry(1, 1, 1, 40, 48, true), nuvem = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
     this.l = Array.from({ length: max }, () => {
       const g = new T.Group(), mats = [];
-      [[1, 0, .9, 16, '#eef3fa', '#8d98ad'], [.68, 2.1, .85, 22, '#c6cedc', '#525c74'], [1.34, 4.4, .4, 10, '#ffffff', '#b9a9c4']].forEach(([larg, fase, forca, volta, clara, escura], i) => {
+      [[1, 0, .5, 16, '#eef3fa', '#8d98ad'], [.68, 2.1, .45, 22, '#c6cedc', '#525c74'], [1.34, 4.4, .18, 10, '#ffffff', '#b9a9c4']].forEach(([larg, fase, forca, volta, clara, escura], i) => {
         const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT, larg: { value: larg }, fase: { value: fase }, forca: { value: forca }, volta: { value: volta }, clara: { value: new T.Color(clara) }, escura: { value: new T.Color(escura) } }, vertexShader: VENTO_V, fragmentShader: VENTO_F, transparent: true, depthWrite: false, side: T.DoubleSide });
         m.userData.cheio = forca; mats.push(m); const o = new T.Mesh(tubo, m); o.frustumCulled = false; o.renderOrder = [15, 14, 16][i]; g.add(o);
       });
-      for (const [r, y, forca] of [[2.5, ALTO_T * .93, .95], [1.8, ALTO_T * 1.02, .8]]) { const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT, forca: { value: forca } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: NUVEM_F, transparent: true, depthWrite: false, side: T.DoubleSide }); m.userData.cheio = forca; mats.push(m); const o = new T.Mesh(nuvem, m); o.scale.setScalar(r); o.position.y = y; o.frustumCulled = false; o.renderOrder = 17; g.add(o); }
+      for (const [r, y, forca] of [[1.7, ALTO_T * .93, .42], [1.2, ALTO_T * 1.02, .34]]) { const m = new T.ShaderMaterial({ uniforms: { uT: uni.uT, forca: { value: forca } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: NUVEM_F, transparent: true, depthWrite: false, side: T.DoubleSide }); m.userData.cheio = forca; mats.push(m); const o = new T.Mesh(nuvem, m); o.scale.setScalar(r); o.position.y = y; o.frustumCulled = false; o.renderOrder = 17; g.add(o); }
       g.visible = false; cena.add(g); return { g, mats };
     });
   }

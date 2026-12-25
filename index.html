@@ -116,7 +116,7 @@ html.vertical{overflow:hidden;background:#05070b}
 html.movel{overflow:hidden;background:#05070b;overscroll-behavior:none}canvas#c{touch-action:none}
 .movel body{position:fixed;left:0;top:0;padding:0;display:block;overflow:hidden;transform-origin:0 0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.movel #esq,.movel #lado{display:contents}
 .movel #mapa{position:absolute;inset:0;border-radius:0;aspect-ratio:auto}.movel .card{position:absolute;overflow:hidden;z-index:2;border-radius:12px;box-shadow:none}
-.movel :is(.so-normal,#registro,#carta,#b-live,#s-rec,.marca,#torres h3,#botoes i,.bst div,.fam kbd){display:none!important}.movel button:hover:not(:disabled){filter:none}
+.movel :is(.so-normal,#registro,#carta,#b-live,.marca,#torres h3,#botoes i,.bst div,.fam kbd){display:none!important}.movel button:hover:not(:disabled){filter:none}
 .movel .stats{flex-wrap:nowrap;gap:5px}.movel .stats span{font-size:24px;padding:3px 11px}.movel #s-money{min-width:96px}
 .movel #botoes{flex-wrap:nowrap;gap:5px}.movel #botoes button{height:56px;min-width:52px;padding:0;font-size:25px;border-radius:14px;flex:1}.movel #botoes #b-start{font-size:30px;flex:1.3}.movel #botoes #b-vel{justify-content:center;min-width:62px;font-size:19px}.movel #botoes #b-menu{font-size:32px}.movel #vel-ico{font-size:21px}.movel #vel-txt{font-size:20px}.movel #botoes #b-desf,.movel #botoes #b-mao{font-size:22px;min-width:44px}.movel #botoes #b-desf small,.movel #botoes #b-mao small{font-size:10px}.movel #vel-txt{font-size:18px}
 .movel #boosters{gap:4px}.movel .bst button{width:56px;height:56px}.movel .bst em{font-size:25px}.movel .bst kbd{min-width:23px;height:22px;font-size:15px;line-height:21px}
@@ -125,6 +125,8 @@ html.movel{overflow:hidden;background:#05070b;overscroll-behavior:none}canvas#c{
 .movel #textos .voa{font-size:20px}.movel #textos .voa.gde{font-size:23px}.movel #textos .voa.epico{font-size:38px}
 .movel #aviso{font-size:20px;border-radius:16px;z-index:12}.movel #chefe{width:190px;font-size:15px}.movel #chefe span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.movel #chefe div{height:calc(18px * var(--k,.7))}.movel #fim{font-size:32px;padding:0 20px}.movel #fim small{font-size:21px}.movel #fim button{font-size:25px;padding:14px 22px}
 .pe #topo{left:3px;right:3px;top:3px;height:108px;padding:4px 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}.pe #botoes button{min-width:0!important}.pe #topo{grid-template-columns:216px minmax(0,1fr)!important}.pe .bst button{width:51px;height:51px}.pe #topo .stats span{padding:3px 8px}.pe #topo .stats{grid-column:1/-1;justify-content:space-between}
+/* o recorde cabe no topo: deitado faz par com os passos; em pé as pílulas apertam um pouco */
+.pe #topo .stats{gap:3px}.pe #topo .stats span{padding:3px 6px}.pe #s-money{min-width:92px}.movel #s-rec{font-size:19px;color:var(--ouro);white-space:nowrap}
 .pe #hordas{left:3px;right:3px;top:114px;height:56px}.pe .hz{padding:1px 9px;height:56px;overflow:hidden}.pe .hz .l1{flex-wrap:nowrap;font-size:17px}.pe .hz .nm{font-size:18px}.pe .bx{height:28px;margin:0;font-size:17px;white-space:nowrap}.pe .bx canvas{width:30px;height:30px}
 .pe #torres{left:3px;right:3px;bottom:3px;height:108px}.pe #tw{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.pe .fam b{font-size:21px}.pe .fam span{font-size:14px;letter-spacing:-.4px}.pe #aviso{bottom:118px}.pe #chefe{top:174px}.pe #fps{bottom:114px}
 .deitado #topo{left:3px;top:3px;width:184px;padding:5px;display:flex;flex-flow:column nowrap;align-items:stretch;gap:6px}.deitado .stats{flex-wrap:wrap}.deitado .stats span{flex:1 1 auto;padding:2px 6px;font-size:23px}
@@ -153,7 +155,14 @@ html.movel{overflow:hidden;background:#05070b;overscroll-behavior:none}canvas#c{
 html.movel.movel #bolas{position:fixed;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;--bola:58px}
 html.movel.movel.pe #bolas{left:4px;top:176px}
 html.movel.movel.deitado #bolas{left:194px;top:5px;gap:4px;--bola:50px}
+/* deitado, o tabuleiro sobra na altura: as bolinhas viram uma fileira embaixo dele, fora das casas; com os menus recolhidos, uma coluna numa faixa reservada */
+html.movel.movel.deitado:not(.recolhido) #bolas{left:190px;right:208px;top:auto;bottom:5px;flex-direction:row;justify-content:center;pointer-events:none}
+html.movel.movel.deitado:not(.recolhido) #bolas #boosters{flex-direction:row}
+html.movel.movel.deitado:not(.recolhido) #bolas button{pointer-events:auto}
 html.movel.movel.deitado.recolhido #bolas{left:44px}
+.deitado:not(.recolhido) :is(#aviso,#trocas p,#b-tudo){bottom:64px}
+.deitado #hordas{overflow:hidden auto;touch-action:pan-y}
+.deitado .hz{padding:3px 7px 4px}.deitado .hz .l1{gap:1px 6px}.deitado .hz .nm{flex:0 1 auto;white-space:normal;max-width:96px;font-size:19px;line-height:1.05}.deitado .hz .q{flex:1 1 100%}.deitado .bx{margin-top:2px;line-height:1.14}
 html.movel.movel #bolas #boosters,html.movel.movel #bolas #boosters.muitos{position:static;display:flex;flex-direction:column;gap:inherit;width:auto}
 html.movel.movel #bolas.fechado #boosters{display:none!important}
 html.movel.movel #bolas #boosters .bst{width:auto;min-width:0;flex-direction:column;gap:0}
@@ -163,6 +172,8 @@ html.movel.movel #bolas #boosters .bst em{font-size:calc(var(--bola) * .5)}
 html.movel.movel #bolas kbd{position:absolute;right:-3px;bottom:-3px;min-width:24px;height:23px;border-radius:13px;background:#33445a;color:#fff;font:800 16px/22px 'Segoe UI',system-ui,sans-serif;text-align:center;padding:0 5px;border:1px solid #05080d}
 html.movel.movel #bolas #boosters .bst.tem kbd{background:var(--c);color:#0b1015}
 html.movel.movel #bolas #boosters .bst:not(.tem):not(.ativo) button{opacity:.62}
+html.movel.movel #bolas #boosters .bst.trancado kbd{right:auto;left:50%;transform:translateX(-50%);height:auto;padding:1px 4px 2px;border-radius:9px;line-height:1;color:#ffd43b;font-size:17px}html.movel.movel #bolas #boosters .bst.trancado kbd small{display:block;font-size:11px;color:#f4f8fc}
+html.movel.movel #bolas #boosters .bst.trancado:not(.tem) button{opacity:1}html.movel.movel #bolas #boosters .bst.trancado button :is(svg,em){opacity:.5}
 html.movel.movel #bolas #b-bst{border:3px solid #66809e;color:#f4f8fc;font-size:calc(var(--bola) * .46)}
 html.movel.movel #bolas #b-bst kbd{display:none}
 html.movel.movel #bolas.fechado #b-bst kbd{display:block;background:#ffd43b;color:#111}
@@ -204,6 +215,6 @@ html.movel.movel.pe #sel.on:not(.baixo){top:126px}
  <div class="grade"><button id="b-guarda">💾 Salvar agora</button><button id="b-volta"></button><button id="b-novo">🆕 Jogo novo</button><button id="b-som">🔇 Som</button><button id="b-virar" title="virar a tela: em pé ou deitado"></button><a class="bt" id="m-galeria" href="evolucao.html" target="_blank">🏰 Torres e inimigos</a><button data-guia="1">📖 Guia dos inimigos</button><button id="b-q" title="qualidade do 3D (tecla G)"></button><button id="b-live" title="enquadramento 16:9 (tecla L)">📺 Quadro 16:9</button><button id="b-auto">🔁 Hordas seguidas</button><button id="b-falas">🗯 Falas</button><button id="b-opina">💬 Mandar opinião</button></div>
  <div id="volumes"><label><span>🔊 Efeitos</span><input id="vol" type="range" min="0" max="100" step="5" value="50"><output></output></label><label id="l-musica" hidden><span>🎵 Música</span><input id="vol-musica" type="range" min="0" max="100" step="5" value="30"><output></output></label></div></div></div>
 <div id="pergunta"></div>
-<script src="lotes.js?v=4fbc28d821"></script><script src="torres.js?v=4fbc28d821"></script><script src="antidotos.js?v=4fbc28d821"></script><script src="carac.js?v=4fbc28d821"></script><script src="caminhos.js?v=4fbc28d821"></script><script src="guia.js?v=4fbc28d821"></script><script src="tela-caminhos.js?v=4fbc28d821"></script><script src="tela-guia.js?v=4fbc28d821"></script>
-<script type="module" src="jogo/main.js?v=4fbc28d821"></script>
+<script src="lotes.js?v=390697224a"></script><script src="torres.js?v=390697224a"></script><script src="antidotos.js?v=390697224a"></script><script src="carac.js?v=390697224a"></script><script src="caminhos.js?v=390697224a"></script><script src="guia.js?v=390697224a"></script><script src="tela-caminhos.js?v=390697224a"></script><script src="tela-guia.js?v=390697224a"></script>
+<script type="module" src="jogo/main.js?v=390697224a"></script>
 </body></html>

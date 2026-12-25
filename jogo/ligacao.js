@@ -1,6 +1,6 @@
 // Fala com a simulação (motor.js), que roda num worker, e guarda a partida no aparelho.
-import { comEspera } from './pensador.js?v=4fbc28d821';
-const w = new Worker(new URL('../motor.js?v=4fbc28d821', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
+import { comEspera } from './pensador.js?v=390697224a';
+const w = new Worker(new URL('../motor.js?v=390697224a', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
 export const guarda = { le(k) { try { return localStorage.getItem('labirinton-' + k); } catch (e) { return null; } }, poe(k, v) { try { localStorage.setItem('labirinton-' + k, v); } catch (e) {} } };
 w.onmessage = ({ data }) => { if (data.salva) { guarda.poe('partida', data.salva); return; } if (data.ponto) { guarda.poe('guardada', data.ponto); return; } const f = espera.get(data.n); espera.delete(data.n); if (f) f(data.r); };
 w.onerror = e => { document.getElementById('falha').textContent = 'O jogo não conseguiu começar neste navegador. Atualize o navegador e tente de novo. (' + (e.message || 'worker') + ')'; };
