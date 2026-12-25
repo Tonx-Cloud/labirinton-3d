@@ -6,7 +6,8 @@ const estilo = el('style', `
 .pe #b-info{right:3px;top:114px;width:44px;height:56px}.pe #hordas{right:51px!important}
 .vertical #b-info{right:8px;top:154px;width:66px;height:72px;font-size:42px}.vertical #hordas{width:990px!important;grid-template-columns:516px 466px!important}
 .deitado #b-info{left:143px;top:304px;width:42px;height:42px}
-.live #b-info{left:1598px;top:388px;width:44px;height:44px}
+/* dentro da moldura de 1600: no canto do quadro da horda atual, cuja primeira linha abre espaço para ele */
+.live #b-info{left:1550px;top:391px;width:40px;height:32px;font-size:24px}.live .escolheu #b-info{top:485px}.live .hz.ja .l1{padding-right:46px}
 #info{position:fixed;inset:4% 3%;z-index:60;overflow:auto;background:#111a26f7;border:2px solid #ffd43b;border-radius:18px;padding:16px;color:#eef4fb;font:600 clamp(17px,2.6vmin,32px)/1.35 system-ui,sans-serif;box-shadow:0 10px 50px #000}
 #info h2{margin:0 0 8px;font-size:1.35em;color:#ffd43b}#info h3{margin:14px 0 4px;font-size:1em;color:#9fc4ff;text-transform:uppercase}
 #info ul{margin:0;padding-left:1.1em}#info li{margin:4px 0}#info .chance{font-size:2.6em;font-weight:900;line-height:1.1}
@@ -27,7 +28,7 @@ async function abre() {
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=04d1867baf').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=9e8d0f8d96').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -38,7 +39,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  sim = new Worker(new URL('../motor.js?v=04d1867baf', import.meta.url), { type: 'module' });
+  sim = new Worker(new URL('../motor.js?v=9e8d0f8d96', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -60,4 +61,4 @@ document.addEventListener('labirinton-nivel', async e => {
   const q = document.getElementById('info'); if (!q || minha !== vez) return; const rolou = q.scrollTop; abre(); document.getElementById('info').scrollTop = rolou;
 });
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=04d1867baf').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=9e8d0f8d96').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

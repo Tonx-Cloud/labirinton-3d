@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=04d1867baf';
-import './antidotos.js?v=04d1867baf';
-import './caminhos.js?v=04d1867baf';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=9e8d0f8d96';
+import './antidotos.js?v=9e8d0f8d96';
+import './caminhos.js?v=9e8d0f8d96';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 const PASSOS_META = 100; // caminho mínimo: abaixo disso, parede antes de qualquer melhoria
 const MAXIMO = 128; // torres no mapa; acima disso o labirinto fica sem corredor
@@ -46,12 +46,17 @@ async function gasta(J, o = PLANO) {
   const passadas = (c, r, alc) => guardado(pas, c, r, alc, (rota, q) => { let n = 0, ult = -99; for (let i = 0; i < rota.length; i++) { const x = rota[i][0] - c, y = rota[i][1] - r; if (x * x + y * y <= q) { if (i - ult > 5) n++; ult = i; } } return n; });
   const alonga = async (...a) => { const passos = alongaPassos(...a); for (;;) { const x = passos.next(); if (x.done) return x.value; await folego(); } };
   const quente = t => o.dupla && passadas(t.c, t.r, t.range || J.TOWERS[t.type].range) >= 2 ? 1 : 0;
-  const pode = t => { const u = J.TOWERS[t.type].up[t.lvl]; return u && !(u.onda > J.G.wave) && t.xp >= u.xp && J.G.money >= u.cost; };
+  // loja: cada torre se compra uma vez por partida, e as evoluções do 5º estágio em diante também (J.G.loja traz o que já foi comprado)
+  const tem = tipo => !J.G.loja || tipo === 'arrow' || J.G.loja.includes(tipo);
+  const preco = tipo => J.TOWERS[tipo].cost + (tem(tipo) ? 0 : J.TOWERS[tipo].libera);
+  const tranca = t => !J.G.loja || t.mae || t.lvl < 3 || J.G.loja.includes(t.type + '+') ? 0 : J.TOWERS[t.type].liberaEvo;
+  const solta = async t => !tranca(t) || (await J.act({ type: 'libera', tower: t.type, evo: true })).ok;
+  const pode = t => { const u = J.TOWERS[t.type].up[t.lvl]; return u && !(u.onda > J.G.wave) && t.xp >= u.xp && J.G.money >= u.cost + tranca(t); };
   const evolui = async filtro => {
     const e = J.G.towers.filter(t => pode(t) && filtro(t)).sort((a, b) => quente(b) - quente(a) || PESO[b.type] - PESO[a.type] || b.dano - a.dano)[0];
-    return !!e && (await J.act({ type: 'upgrade', id: e.id })).ok;
+    return !!e && await solta(e) && (await J.act({ type: 'upgrade', id: e.id })).ok;
   };
-  const poe = async (tipo, [col, row]) => (await J.act({ type: 'place', tower: tipo, col, row })).ok;
+  const poe = async (tipo, [col, row]) => (tem(tipo) || (await J.act({ type: 'libera', tower: tipo })).ok) && (await J.act({ type: 'place', tower: tipo, col, row })).ok;
   // forja: uma torre nova ao lado de uma veterana absorve a veterana, herda o XP dela e já evolui até o máximo.
   // É como o dinheiro parado vira força, porque o XP não se gasta ao evoluir.
   const cheia = d => d.cost + d.up.reduce((n, u) => n + u.cost, 0);
@@ -73,7 +78,7 @@ async function gasta(J, o = PLANO) {
         const passos = J.caminho().length - 1;
         if (!(await daParaRefazer(par)) || !(await J.act({ type: 'merge', id: par.id })).ok) continue;
         J.absorveu = J.G.wave; await refaz(passos);
-        for (let u; (u = J.G.towers.find(t => t.id === par.id)) && d.up[u.lvl] && !(d.up[u.lvl].onda > J.G.wave) && u.xp >= d.up[u.lvl].xp && J.G.money >= d.up[u.lvl].cost;) if (!(await J.act({ type: 'upgrade', id: u.id })).ok) break;
+        for (let u; (u = J.G.towers.find(t => t.id === par.id)) && d.up[u.lvl] && !(d.up[u.lvl].onda > J.G.wave) && u.xp >= d.up[u.lvl].xp && J.G.money >= d.up[u.lvl].cost + tranca(u);) if (!(await solta(u)) || !(await J.act({ type: 'upgrade', id: u.id })).ok) break;
         return true;
       }
     }
@@ -195,8 +200,8 @@ async function gasta(J, o = PLANO) {
     if (est && buracos().length) {
       const vagas = buracos(), fortes = s.filter(t => t.type !== 'arrow').length, ordem = o.ordem.filter(t => G.wave >= J.TOWERS[t].unlock);
       let tipo = fortes < o.teto && ordem.length ? ordem[fortes % ordem.length] : 'arrow';
-      if (G.money < J.TOWERS[tipo].cost + (vagas.length - 1) * J.TOWERS.arrow.cost) tipo = 'arrow';
-      if (G.money < J.TOWERS[tipo].cost) return forjas;
+      if (G.money < preco(tipo) + (vagas.length - 1) * J.TOWERS.arrow.cost) tipo = 'arrow';
+      if (G.money < preco(tipo)) return forjas;
       if (await poe(tipo, vagas[0])) continue;
     }
     if (J.caminho().length - 1 < PASSOS_META && !est && await refaz(PASSOS_META)) continue;
@@ -207,7 +212,7 @@ async function gasta(J, o = PLANO) {
     const apoiada = (c, r) => tendas.some(f => Math.hypot(c - f.c, r - f.r) * 40 <= (f.range || sd.range));
     if (G.wave >= sd.unlock && s.length >= 30) {
       if (await evolui(t => t.type === 'support')) continue;
-      if (G.money >= sd.cost && tendas.length < (o.apoios ?? 10)) {
+      if (G.money >= preco('support') && tendas.length < (o.apoios ?? 10)) {
         const vale = ([c, r]) => s.reduce((n, t) => n + (t.type !== 'support' && !apoiada(t.c, t.r) && Math.hypot(t.c - c, t.r - r) * 40 <= sd.range ? 1 + t.lvl / 2 + t.fundidas / 6 + (t.type === 'arrow' ? 0 : 1) + (noTeto(t) ? 2 : 0) : 0), 0);
         const opcoes = [];
         if (s.length < MAXIMO && !est) for (let r = 1; r < G.occ.length - 1; r++) for (let c = 1; c < G.occ[r].length - 1; c++)
@@ -226,7 +231,7 @@ async function gasta(J, o = PLANO) {
     const md = J.TOWERS.mage;
     if (md && G.wave >= md.unlock && s.length >= 20) {
       if (await evolui(t => t.type === 'mage' && t.lvl < 3 && G.money >= 2 * md.up[t.lvl].cost)) continue;
-      if (s.filter(t => t.type === 'mage').length < (o.magos ?? Math.min(4, 1 + Math.floor((G.wave - md.unlock) / 8))) && G.money >= 2 * md.cost) {
+      if (s.filter(t => t.type === 'mage').length < (o.magos ?? Math.min(4, 1 + Math.floor((G.wave - md.unlock) / 8))) && G.money >= md.cost + preco('mage')) {
         const opcoes = [];
         if (s.length < MAXIMO && !est) for (let r = 1; r < G.occ.length - 1; r++) for (let c = 1; c < G.occ[r].length - 1; c++)
           if (!G.occ[r][c] && !(J.vagas && J.vagas.has(c + ',' + r))) opcoes.push({ casa: [c, r] });
@@ -259,7 +264,7 @@ async function gasta(J, o = PLANO) {
     // dinheiro sobrando com o labirinto pronto: toda flecha simples pode virar torre forte, sem teto
     const sobra = G.money >= 2000 && !falta;
     // mapa cheio e sem vento: a flecha simples que mais vê o caminho dá lugar a uma torre de vento
-    if (!falta && G.wave >= J.TOWERS.push.unlock && G.money >= J.TOWERS.push.cost && s.filter(t => t.type === 'push').length < 4) {
+    if (!falta && G.wave >= J.TOWERS.push.unlock && G.money >= preco('push') && s.filter(t => t.type === 'push').length < 4) {
       const sai = s.filter(t => t.type === 'arrow' && !t.spec && !t.fundidas).sort((a, b) => a.lvl - b.lvl || cobre([b.c, b.r], J.TOWERS.push.range) - cobre([a.c, a.r], J.TOWERS.push.range))[0];
       if (sai) { const onde = [sai.c, sai.r]; if ((await J.act({ type: 'sell', id: sai.id })).ok && await poe('push', onde)) continue; }
     }
@@ -270,14 +275,14 @@ async function gasta(J, o = PLANO) {
       if (alvo) {
         const semGelo = !s.some(v => v.type === 'ice' && Math.max(Math.abs(v.c - alvo.c), Math.abs(v.r - alvo.r)) <= 2);
         const tipo = semGelo ? 'ice' : ['cannon', 'sniper', 'cannon', 'gun'][fortes % 4], d = J.TOWERS[tipo];
-        if (G.wave >= d.unlock && G.money >= d.cost) { const onde = [alvo.c, alvo.r]; if ((await J.act({ type: 'sell', id: alvo.id })).ok && await poe(tipo, onde)) continue; }
+        if (G.wave >= d.unlock && G.money >= preco(tipo)) { const onde = [alvo.c, alvo.r]; if ((await J.act({ type: 'sell', id: alvo.id })).ok && await poe(tipo, onde)) continue; }
       }
     }
     if (o.evoluiAntes && (feitos >= meta || !falta) && await evolui(t => t.type !== 'arrow')) continue;
     if (G.wave >= 3 && feitos >= Math.min(meta, 14) && fortes < (sobra ? MAXIMO : Math.min(o.teto, Math.floor(G.wave * o.fortes)))) {
-      const ordem = o.ordem.filter(t => G.wave >= J.TOWERS[t].unlock), tipo = ordem[fortes % ordem.length], d = J.TOWERS[tipo];
+      const ordem = o.ordem.filter(t => G.wave >= J.TOWERS[t].unlock), tipo = (J.G.loja && ordem.find(t => !s.some(v => v.type === t))) || ordem[fortes % ordem.length], d = J.TOWERS[tipo]; // na loja a compra atrasa: primeiro uma de cada
       if (G.wave >= d.unlock) {
-        if (G.money < d.cost) return forjas;
+        if (G.money < preco(tipo)) return forjas;
         const vale = t => cobre([t.c, t.r], d.range) + (apoiada(t.c, t.r) ? 4 : 0) + (o.agrupa || 0) * s.filter(v => v.type === tipo && Math.max(Math.abs(v.c - t.c), Math.abs(v.r - t.r)) === 1).length;
         const troca = s.filter(t => t.type === 'arrow' && !t.spec && !t.fundidas && t.lvl <= 1).sort((a, b) => vale(b) - vale(a))[0];
         const onde = feitos < meta && falta ? falta : troca ? [troca.c, troca.r] : falta;

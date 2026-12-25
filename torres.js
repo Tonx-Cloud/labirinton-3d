@@ -62,5 +62,7 @@
     mage: ['Aprendiz', 'Feiticeiro', 'Bruxo', 'Amaldiçoador', 'Ceifador de almas', 'Arquimago', 'Grão-mago', 'Senhor do Eclipse'],
     sniper: ['Rifle', 'Rifle com luneta', 'Rifle pesado', 'Fuzil de trilho', 'Laser', 'Feixe iônico', 'Olho cósmico', 'Lua de Plasma'],
   };
+  // loja: libera = preço de comprar a torre uma vez na partida; liberaEvo = preço para soltar do 5º estágio em diante
+  for (const [k, [libera, liberaEvo]] of Object.entries({ arrow: [0, 20], gun: [20, 30], ice: [15, 25], cannon: [30, 50], sniper: [45, 60], push: [20, 35], support: [40, 70], mage: [60, 100] })) Object.assign(TOWERS[k], { libera, liberaEvo });
   Object.assign(raiz, { TOWERS, ESTAGIOS });
 })(globalThis);

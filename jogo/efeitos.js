@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=04d1867baf';
+import { T, uni, PI2 } from './kit.js?v=9e8d0f8d96';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };
@@ -184,6 +184,7 @@ export class OndasGelo {
       m.visible = false; m.frustumCulled = false; m.renderOrder = 4; cena.add(m); return m;
     }); this.i = 0;
   }
+  ativas() { return this.l.filter(m => m.visible).length; }
   nova(x, z, raio, dur = 1.1) { const m = this.l[this.i++ % this.l.length]; m.position.set(x, .06, z); m.material.uniforms.R.value = raio; m.userData = { t0: uni.uT.value, dur }; m.visible = true; }
   anda(t) { for (const m of this.l) if (m.visible) { const k = (t - m.userData.t0) / m.userData.dur; if (k >= 1) m.visible = false; else m.material.uniforms.k.value = k; } }
 }
