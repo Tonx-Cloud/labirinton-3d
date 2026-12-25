@@ -1,20 +1,20 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=9dfe70b629';
-import { criaCena, QUALIDADES, X, Z } from './cena.js?v=9dfe70b629';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=9dfe70b629';
-import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=9dfe70b629';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=9dfe70b629';
-import { som, somEvolucao, ligarSom } from './som.js?v=9dfe70b629';
-import { motor, act, inicio, guarda } from './ligacao.js?v=9dfe70b629';
-import { materialUnico } from './kit.js?v=9dfe70b629';
-import { POSES } from './pensador.js?v=9dfe70b629';
-import { comEspera } from './pensador.js?v=9dfe70b629';
-import { criaEstatua } from './estatua.js?v=9dfe70b629';
-import { criaPainel } from './painel.js?v=9dfe70b629';
-import { criaParidade } from './paridade.js?v=9dfe70b629';
-import './falas.js?v=9dfe70b629';
-import { vibra } from './aparelho.js?v=9dfe70b629';
-import { volumeFala, abaixa } from './som.js?v=9dfe70b629';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=4a5fbf01bd';
+import { criaCena, QUALIDADES, X, Z } from './cena.js?v=4a5fbf01bd';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=4a5fbf01bd';
+import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=4a5fbf01bd';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=4a5fbf01bd';
+import { som, somEvolucao, ligarSom } from './som.js?v=4a5fbf01bd';
+import { motor, act, inicio, guarda } from './ligacao.js?v=4a5fbf01bd';
+import { materialUnico } from './kit.js?v=4a5fbf01bd';
+import { POSES } from './pensador.js?v=4a5fbf01bd';
+import { comEspera } from './pensador.js?v=4a5fbf01bd';
+import { criaEstatua } from './estatua.js?v=4a5fbf01bd';
+import { criaPainel } from './painel.js?v=4a5fbf01bd';
+import { criaParidade } from './paridade.js?v=4a5fbf01bd';
+import './falas.js?v=4a5fbf01bd';
+import { vibra } from './aparelho.js?v=4a5fbf01bd';
+import { volumeFala, abaixa } from './som.js?v=4a5fbf01bd';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -731,9 +731,9 @@ inicio.then(({ horda, torres }) => {
 });
 window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=9dfe70b629'); // botão de detalhes da horda
+import('./previsao.js?v=4a5fbf01bd'); // botão de detalhes da horda
 
-import('./recolher.js?v=9dfe70b629'); // celular deitado: recolher os painéis
-import('./camera.js?v=9dfe70b629'); // câmera no bicho da frente
-import('./cardhorda.js?v=9dfe70b629'); // card da horda no celular em pé
-import('./tutorial.js?v=9dfe70b629'); // primeira partida: três flechas e o play
+import('./recolher.js?v=4a5fbf01bd'); // celular deitado: recolher os painéis
+import('./camera.js?v=4a5fbf01bd'); // câmera no bicho da frente
+import('./cardhorda.js?v=4a5fbf01bd'); // card da horda no celular em pé
+import('./tutorial.js?v=4a5fbf01bd'); // primeira partida: três flechas e o play
