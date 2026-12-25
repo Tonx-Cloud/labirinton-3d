@@ -60,3 +60,15 @@ let atual=-1,ate=0,parado=false;
 export function pose(agora,comeca){if(!comeca&&agora<ate)return null;if(comeca||!parado){parado=true;ate=agora+(comeca?2500:4000)+Math.random()*4000;return PENSADOR}
  parado=false;let i;do{i=Math.floor(Math.random()*POSES.length)}while(i===atual);atual=i;ate=agora+5200;return POSES[i]}
 export{PENSADOR,POSES};
+// ---------- botões: todo toque responde na hora; se a resposta demora, o botão fica em "aguarde" e não aceita outro ----------
+// usa atributos, e não classes, porque a tela reescreve as classes dos botões várias vezes por segundo
+document.head.insertAdjacentHTML('beforeend', `<style>button:active{scale:.9;filter:brightness(1.5)}button[data-tocou]{animation:toque .3s ease-out}@keyframes toque{35%{scale:.88;filter:brightness(1.8)}}
+button[data-aguarde]{pointer-events:none;animation:aguarda .8s ease-in-out infinite}@keyframes aguarda{50%{filter:brightness(.55)}}
+button[data-aguarde]::after{content:'';position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-15px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:gira-aguarde .7s linear infinite;pointer-events:none}@keyframes gira-aguarde{to{rotate:360deg}}
+button[data-calculando]{animation:calcula 1s ease-in-out infinite}@keyframes calcula{0%,100%{box-shadow:0 0 0 0 #ffd43bee;scale:1}50%{box-shadow:0 0 0 7px #ffd43b00;scale:1.1}}</style>`);
+let tocado = null, quando = 0;
+addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button'); if (!b) return; tocado = b; quando = performance.now(); delete b.dataset.tocou; void b.offsetWidth; b.dataset.tocou = 1; setTimeout(() => delete b.dataset.tocou, 300); }, true);
+addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b._espera) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+export function comEspera(promessa) { const b = performance.now() - quando < 800 ? tocado : null; if (!b || b.id === 'b-start') return promessa; quando = 0; // o play fica livre: o segundo toque liga o contínuo
+  b._espera = true; const t = setTimeout(() => { if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.dataset.aguarde = 1; }, 200);
+  return promessa.finally(() => { b._espera = false; clearTimeout(t); delete b.dataset.aguarde; }); }

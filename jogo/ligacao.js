@@ -1,10 +1,11 @@
 // Fala com a simulação (motor.js), que roda num worker, e guarda a partida no aparelho.
-const w = new Worker(new URL('../motor.js?v=cd3e939715', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
+import { comEspera } from './pensador.js?v=043d7da3b8';
+const w = new Worker(new URL('../motor.js?v=043d7da3b8', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
 export const guarda = { le(k) { try { return localStorage.getItem('labirinton-' + k); } catch (e) { return null; } }, poe(k, v) { try { localStorage.setItem('labirinton-' + k, v); } catch (e) {} } };
 w.onmessage = ({ data }) => { if (data.salva) { guarda.poe('partida', data.salva); return; } if (data.ponto) { guarda.poe('guardada', data.ponto); return; } const f = espera.get(data.n); espera.delete(data.n); if (f) f(data.r); };
 w.onerror = e => { document.getElementById('falha').textContent = 'O jogo não conseguiu começar neste navegador. Atualize o navegador e tente de novo. (' + (e.message || 'worker') + ')'; };
 export const motor = (q, d) => new Promise(r => { espera.set(++n, r); w.postMessage({ n, q, d }); });
-export const act = a => motor('act', { who: 'voce', ...a }).then(r => { if (a.type === 'start_wave' && r.ok) motor('foto').then(f => guarda.poe('partida', f)); return r; });
+export const act = a => comEspera(motor('act', { who: 'voce', ...a })).then(r => { if (a.type === 'start_wave' && r.ok) motor('foto').then(f => guarda.poe('partida', f)); return r; });
 // a partida de antes da escala nova é convertida ao abrir; a original fica guardada para poder voltar
 const velha = guarda.le('partida'); if (velha && !velha.includes('"escala":') && !guarda.le('antes-escala')) guarda.poe('antes-escala', velha);
 export const inicio = motor('inicio', { partida: guarda.le('partida'), guardada: guarda.le('guardada') });

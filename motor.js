@@ -1,15 +1,15 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=cd3e939715';
-import './lotes.js?v=cd3e939715';
-import './antidotos.js?v=cd3e939715';
-import './carac.js?v=cd3e939715';
-import './caminhos.js?v=cd3e939715';
-import './guia.js?v=cd3e939715';
-import { reorganiza } from './magia.js?v=cd3e939715';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=cd3e939715';
-import { caminho as rota } from './improvisa.js?v=cd3e939715';
+import './torres.js?v=043d7da3b8';
+import './lotes.js?v=043d7da3b8';
+import './antidotos.js?v=043d7da3b8';
+import './carac.js?v=043d7da3b8';
+import './caminhos.js?v=043d7da3b8';
+import './guia.js?v=043d7da3b8';
+import { reorganiza } from './magia.js?v=043d7da3b8';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=043d7da3b8';
+import { caminho as rota } from './improvisa.js?v=043d7da3b8';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -186,7 +186,6 @@ function fundeEEvolui(who, fundir) {
   const forca = t => t.rate ? t.dmg / t.rate * (t.alvos || 1) : 0, ordem = () => [...G.towers].sort((a, b) => forca(b) - forca(a) || b.dano - a.dano);
   const antes = pathCells().length - 1; let fundidas = 0, evoluidas = 0, gasto = 0;
   if (fundir) for (const t of ordem()) if (G.towers.includes(t)) fundidas += funde(t);
-  // cada torre fundida deixa uma casa vazia: o preço da mais barata para cada uma fica guardado, para refazer o caminho
   const guardado = 0; // fundir não gasta nada
   for (const t of fundir ? [] : ordem()) {
     let subiu = 0;
@@ -414,6 +413,7 @@ function golpeDoCaminho(z, t) {
 }
 // efeitos que vêm depois do tiro; "bate" fere um vizinho com parte do dano
 function depoisDoTiro(z, t, tg, bate) {
+  if (ehIsca(z) && t.cam !== 'fogo') return; // o que sobra do tiro não passa da isca para o chão
   const g = t.grau || 0, perto = (raio, k) => G.zombies.filter(o => o !== z && !o.voa && !o.morto && Math.abs(o.x - z.x) <= raio && Math.abs(o.y - z.y) <= raio && dist2d(o.x - z.x, o.y - z.y) <= raio).slice(0, k); if (!g) return;
   switch (t.cam) {
     case 'fogo': z.queima = { ate: G.time + FOGO_DURA, dps: t.dmg / t.rate * .35, de: t.id, passa: g >= 5 }; if (g >= 3) z.semCura = G.time + FOGO_DURA; break;
@@ -434,7 +434,7 @@ function caminhosNoTempo(vidaRef) {
     if (z.imune) continue; const tirou = Math.min(z.hp, f.dps * DT * exposto(z) * (z.mt ? z.mt[t.type] : 1)); z.hp -= tirou; t.dano += tirou; G.porTipo[t.type].dano += tirou; t.xp += tirou / vidaRef * 10;
     if (z.hp <= 0) { algum = true; if (f.passa) { const o = G.zombies.find(o => o !== z && !o.morto && !o.voa && !(o.queima && o.queima.ate > G.time) && dist2d(o.x - z.x, o.y - z.y) <= 70); if (o) o.queima = { ...f, ate: G.time + FOGO_DURA }; } abate(z, t); }
   }
-  for (const t of G.towers) if (t.cam === 'geleira' && t.grau >= 5 && t.off <= G.time) { t.nevasca = (t.nevasca ?? 10) - DT; if (t.nevasca <= 0) { t.nevasca = 10; for (const z of G.zombies) if (!z.voa && z.kind !== 'chefe' && dist2d(z.x - t.x, z.y - t.y) <= t.range) z.parado = G.time + 1; ev({ type: 'pulso', x: t.x, y: t.y, r: t.range, gelo: 1 }); } }
+  for (const t of G.towers) if (t.cam === 'geleira' && t.grau >= 5 && !t.isca && t.off <= G.time) { t.nevasca = (t.nevasca ?? 10) - DT; if (t.nevasca <= 0) { t.nevasca = 10; for (const z of G.zombies) if (!z.voa && z.kind !== 'chefe' && dist2d(z.x - t.x, z.y - t.y) <= t.range) z.parado = G.time + 1; ev({ type: 'pulso', x: t.x, y: t.y, r: t.range, gelo: 1 }); } }
   if (algum) G.zombies = G.zombies.filter(z => !z.morto);
 }
 const porTorre = id => G.towers.find(t => t.id === id);
@@ -607,11 +607,51 @@ function finalzinho() {
   const cam = Math.max(1, pathCells().length - 1) * CS;
   return G.zombies.every(z => z.voa || restoAte(z) > cam * .3);
 }
-// voador: passa por cima das torres em linha reta. Abatido antes da saída dá 1 carga do booster que carrega. Um a cada 5 hordas (8, 13, 18...).
+// voador: é a isca. Muita vida, voa por cima do bando veloz e quem o tem no alcance larga tudo para atirar nele.
+// Abatido dá 1 carga do booster que carrega. Um a cada 5 hordas (8, 13, 18...). O dourado e o agoureiro não são isca.
 // O Reorganizar só vem de vez em quando (18, 38, 58...) e só para quem está sem nenhum.
-// a vida dele acompanha o poder das torres: quanto dano elas dão no trajeto reto, vezes uma sorte de 0,75 a 1,2 (os cristais de gelo ainda tiram uns 8% por fora).
-// Acima de 1 ele escapa se ninguém ajudar (Gelo segura, Turbo dobra os tiros).
-const VOADOR_VIDA = 0;
+const ehIsca = z => !!z.voa && !z.bonus && !z.agouro;
+const alcanceDe = t => t.range * (1 + (t.ap ? t.ap.alc : 0));
+// a vida dele acompanha o poder das torres: o maior entre o dano de quem anda o caminho junto com o bando e o de quem cruza o mapa reto
+// (nunca menos do que já aguentava). Defesa que se mantém ainda derruba antes do fim; Gelo (segura) e Turbo (dobra os tiros) adiantam
+const ISCA_VIDA = [.55, .8], ISCA_RETO = [.75, 1.05], ISCA_PISO = 6, BANDO_PARTE = .15, BANDO_MIN = 6, BANDO_MAX = 18, BANDO_GAP = .08;
+function danoNoCaminho(velocidade) {
+  const rota = pathCells(); let total = 0;
+  for (const t of G.towers) {
+    if (soApoia(t) || !t.dmg) continue;
+    const alc = alcanceDe(t); let dentro = 0;
+    for (const [c, r] of rota) if (dist2d(c * CS + CS / 2 - t.x, r * CS + CS / 2 - t.y) <= alc) dentro++;
+    total += t.dmg / t.rate * (1 + (t.ap ? t.ap.vel : 0)) * (1 + (t.ap ? t.ap.dano : 0)) * dentro * CS / velocidade;
+  }
+  return total;
+}
+// os mais velozes da horda saem juntos, logo atrás da isca: é o bando que ela cobre
+function cobertura(q) {
+  const isca = q.find(ehIsca); if (!isca) return;
+  const soltos = q.filter(z => !z.voa && z.kind === 'normal'), n = Math.min(soltos.length, Math.max(BANDO_MIN, Math.min(BANDO_MAX, Math.round(soltos.length * BANDO_PARTE))));
+  const bando = soltos.slice().sort((a, b) => b.speed - a.speed).slice(0, n), dele = new Set(bando), resto = [];
+  for (const z of q) {
+    if (z === isca) continue;
+    if (!dele.has(z)) resto.push(z);
+    else if (z.gap > .5 && resto.length) resto[resto.length - 1].gap = (resto[resto.length - 1].gap || 0) + z.gap - BANDO_GAP; // a pausa entre levas fica
+  }
+  const junto = bando.reduce((v, z) => v + z.speed, 0) / (n || 1); // mesmo passo (a média, ninguém ganha velocidade no total): espalhado, metade ficava fora da cobertura
+  for (const z of bando) { z.coberto = 1; z.gap = BANDO_GAP; z.speed = junto; }
+  if (n) bando[n - 1].gap = 1.5;
+  apoia();
+  const sorte = ([a, b]) => a + Math.random() * (b - a);
+  isca.hp = Math.max(waveInfo(G.wave).hp * ISCA_PISO, n ? danoNoCaminho(junto) * sorte(ISCA_VIDA) : 0, danoNoVoo(isca.speed) * sorte(ISCA_RETO));
+  isca.gap = .4;
+  resto.splice(Math.floor(resto.length * .35), 0, isca, ...bando);
+  q.length = 0; for (const z of resto) q.push(z);
+}
+// a isca paira por cima do meio do bando; sem bando, vai reto para a saída
+function rumoDaIsca(z) {
+  const vivos = G.zombies.filter(o => o.coberto && !o.morto).sort((a, b) => restoAte(a) - restoAte(b)), meio = vivos[vivos.length >> 1];
+  if (meio) return { x: meio.x, y: meio.y, vel: Math.max(z.speed, meio.speed * 1.2) };
+  if (G.queue.some(o => o.coberto)) return { x: z.x, y: z.y, vel: 0 };
+  return { ...cc(EXIT[0], EXIT[1]), vel: z.speed, sai: true };
+}
 function danoNoVoo(velocidade) {
   const a = cc(SPAWN[0], SPAWN[1]), b = cc(EXIT[0], EXIT[1]), tempo = dist2d(b.x - a.x, b.y - a.y) / velocidade;
   let total = 0;
@@ -630,7 +670,7 @@ const premioVoador = n => {
 };
 function voador(n) {
   const w = waveInfo(n);
-  return { lote: loteDe(n), bi: 0, kind: 'voador', voa: 1, premio: premioVoador(n), p: {}, hp: Math.max(w.hp * .2, danoNoVoo(w.speed * .8) * (VOADOR_VIDA || .75 + Math.random() * .45)), speed: w.speed * .8, reward: premioDe(n) * 3, leak: 0 };
+  return { lote: loteDe(n), bi: 0, kind: 'voador', voa: 1, premio: premioVoador(n), p: {}, hp: w.hp * ISCA_PISO, speed: w.speed * .8, reward: premioDe(n) * 3, leak: 0 }; // a vida de verdade sai em cobertura()
 }
 // PASSARINHO DOURADO: mais raro e bem mais duro que o voador comum. Entra, dá 2 voltas e meia sobre o mapa e foge pela saída.
 // Derrubado: 90% de chance de buster triplo (3 unidades sorteadas), senão 1. Comum: hordas terminadas em 1, 3, 4, 6, 8 e 9; dourado: 2 e 7.
@@ -827,7 +867,7 @@ function executa(a) {
     case 'pensa': G.pensaMs = Math.max(0, Math.min(10000, +a.ms || 0)); G.pensaAte = Date.now() + G.pensaMs; return { ok: true };
     case 'start_wave': {
       if (G.phase === 'running') return { ok: false, error: 'horda já em andamento' };
-      if (G.wave >= MUNDO_DE && !G.congela) G.congela = bonusDinheiro(); G.phase = 'running'; G.avanco = 0; G.vidasMago = 0; G.subEnfeiticado = 0; G.queue = buildQueue(G.wave); G.folga = folgaDe(G.queue); if (VOADOR_NAS.includes(G.wave % 5) && G.wave >= 8) G.queue.splice(Math.floor(G.queue.length * .35), 0, voador(G.wave)); if (G.wave % 5 === 2 && G.wave >= DOURADO_DE) G.queue.splice(Math.floor(G.queue.length * .3), 0, dourado(G.wave)); G.cuspidas = []; G.plasmas = []; if (G.wave % 3 === 0 && G.wave % 5 !== 0) G.queue.splice(Math.floor(G.queue.length * .6), 0, subchefe(G.wave)); if (G.wave < MUNDO_DE) espalha(G.queue); G.vazou = 0; G.caidos = []; G.semAntidoto = 0; if (G.wave >= MUNDO_DE && G.wave % 5 === 0 && G.wave % 10 === 0 && G.towers.some(t => t.cam === 'quartel' && t.grau >= 5)) G.turboDoRei = 1; G.spawnT = .7; if (G.wave >= BOOSTERS.tom.unlock) G.boost.cargas.tom = 1; say(who, `chamou a horda ${G.wave} · lote ${LOTES[loteDe(G.wave)][0]} (${G.queue.length} inimigos)`); return { ok: true, wave: G.wave, zumbis: G.queue.length };
+      if (G.wave >= MUNDO_DE && !G.congela) G.congela = bonusDinheiro(); G.phase = 'running'; G.avanco = 0; G.vidasMago = 0; G.subEnfeiticado = 0; G.queue = buildQueue(G.wave); G.folga = folgaDe(G.queue); if (VOADOR_NAS.includes(G.wave % 5) && G.wave >= 8) G.queue.splice(Math.floor(G.queue.length * .35), 0, voador(G.wave)); if (G.wave % 5 === 2 && G.wave >= DOURADO_DE) G.queue.splice(Math.floor(G.queue.length * .3), 0, dourado(G.wave)); G.cuspidas = []; G.plasmas = []; if (G.wave % 3 === 0 && G.wave % 5 !== 0) G.queue.splice(Math.floor(G.queue.length * .6), 0, subchefe(G.wave)); if (G.wave < MUNDO_DE) espalha(G.queue); cobertura(G.queue); G.vazou = 0; G.caidos = []; G.semAntidoto = 0; if (G.wave >= MUNDO_DE && G.wave % 5 === 0 && G.wave % 10 === 0 && G.towers.some(t => t.cam === 'quartel' && t.grau >= 5)) G.turboDoRei = 1; G.spawnT = .7; if (G.wave >= BOOSTERS.tom.unlock) G.boost.cargas.tom = 1; say(who, `chamou a horda ${G.wave} · lote ${LOTES[loteDe(G.wave)][0]} (${G.queue.length} inimigos)`); return { ok: true, wave: G.wave, zumbis: G.queue.length };
     }
     case 'speed': { const v = Number(a.value); if (!(v >= 0 && v <= 20)) return { ok: false, error: 'valor 0..20 (0 = pausa)' }; G.speed = v; say(who, 'velocidade ' + v + 'x'); return { ok: true }; }
     case 'auto': G.auto = !!a.on; say(who, 'auto-hordas ' + (G.auto ? 'ligado' : 'desligado')); return { ok: true };
@@ -930,8 +970,8 @@ const ESPECIAIS = { arrow: 'flechas', gun: 'misseis', ice: 'gelo', cannon: 'mete
 const ESP_DANO = { flechas: .5, misseis: .8, gelo: .4, meteoro: 1, laser: 2, laserResto: .7, tornado: .3 };
 const FLECHAS_RAIO = 70, MISSEIS_MAX = 8, GELO_LARG = 30, METEORO_RAIO = 80, LASER_LARG = 18, TORNADO_RAIO = 70;
 function especial(t, vidaRef, turbo) {
-  if (t.off > G.time && !turbo) return;
-  const alc = t.range * (1 + (t.ap ? t.ap.alc : 0));
+  if (t.isca || t.off > G.time && !turbo) return;
+  const alc = alcanceDe(t);
   const vistos = G.zombies.filter(z => !z.voa && !z.invis && !z.morto && dist2d(z.x - t.x, z.y - t.y) <= alc);
   if (!vistos.length) return; // os relógios só andam com bicho no alcance
   t.esp = (t.esp ?? ESP_CADA) - DT; t.sup = (t.sup ?? SUPER_CADA) - DT;
@@ -1075,7 +1115,7 @@ function tick() {
       if (z.kind === 'chefe' && G.turboDoRei) { G.turboDoRei = 0; G.boost.ate.turbo = Math.max(G.boost.ate.turbo, G.time + 4); }
       if (z.bonus) { ev({ type: 'bonus' }); say('sistema', `PASSARINHO DOURADO no ar! Ele dá voltas por ${DOURADO_T} s: derrube antes que fuja e ganhe o buster triplo`); }
       else if (z.agouro) say('sistema', 'AGOUREIRO no ar! Ele enfraquece as torres por onde passa');
-      else if (z.voa) say('sistema', `VOADOR no ar! Derrube antes da saída para ganhar +1 ${BOOSTERS[z.premio].nome}`);
+      else if (z.voa) say('sistema', `VOADOR no ar! Ele puxa o tiro das torres e cobre o bando veloz. Derrube para ganhar +1 ${BOOSTERS[z.premio].nome}`);
     }
   }
   for (let i = (G.cuspidas || []).length - 1; i >= 0; i--) { // o que o Ressuscitador cuspiu aterrissa
@@ -1097,10 +1137,10 @@ function tick() {
       continue;
     }
     if (z.agouro) { agoureiro(z, gelado ? 0 : DT, i); continue; }
-    if (z.voa) { // voa em linha reta até a saída, sem olhar o labirinto
-      const a = cc(EXIT[0], EXIT[1]), dx = a.x - z.x, dy = a.y - z.y, dist = dist2d(dx, dy);
-      if (dist <= step) { G.zombies.splice(i, 1); ev({ type: 'fugiu', x: z.x, y: z.y }); say('sistema', `o voador escapou levando o ${BOOSTERS[z.premio].nome}`); }
-      else { z.x += dx / dist * step; z.y += dy / dist * step; z.tc = Math.floor(z.x / CS); z.tr = Math.floor(z.y / CS); }
+    if (z.voa) { // voa sem olhar o labirinto: atrás do bando dele e, sem bando, até a saída
+      const a = rumoDaIsca(z), dx = a.x - z.x, dy = a.y - z.y, dist = dist2d(dx, dy), passo = gelado ? 0 : a.vel * DT;
+      if (a.sai && dist <= passo) { G.zombies.splice(i, 1); ev({ type: 'fugiu', x: z.x, y: z.y }); say('sistema', `o voador escapou levando o ${BOOSTERS[z.premio].nome}`); }
+      else { if (dist > 0) { const s = Math.min(1, passo / dist); z.x += dx * s; z.y += dy * s; } z.tc = Math.floor(z.x / CS); z.tr = Math.floor(z.y / CS); }
       continue;
     }
     if (z.maldito > G.time) { empurra(z, step); continue; } // amaldiçoado volta pelo caminho que já fez
@@ -1119,6 +1159,8 @@ function tick() {
   for (const z of G.zombies) { z.falta = restoAte(z); if (!z.voa) G.avanco = Math.max(G.avanco, 1 - z.falta / total); }
   const vidaRef = waveInfo(G.wave).hp * bonusDinheiro() * G.pressao; // 10 XP = a vida de um inimigo comum desta horda
   apoia();
+  const iscas = G.zombies.filter(ehIsca);
+  for (const t of G.towers) { const a = alcanceDe(t); t.isca = !soApoia(t) && iscas.some(z => dist2d(z.x - t.x, z.y - t.y) <= a); }
   purifica(); cristaliza();
   for (const t of G.towers) {
     if (t.down) { const ativo = t.down > G.time; if (ativo !== !!t.caida) { t.caida = ativo; calcula(t); } }
@@ -1166,14 +1208,14 @@ function tick() {
 }
 // os alvos de uma torre: os k mais adiantados que ela vê, sem ordenar a multidão inteira, e tudo o que voa ao alcance
 function mira(t, k) {
-  const alc = t.range * (1 + (t.ap ? t.ap.alc : 0)), a2 = alc * alc, ar = [], top = [], chave = t.cam === 'carrasco' ? z => -z.hp : t.empurra ? z => podeEmpurrar(z) ? 0 : 1 : tem(t, 'rompe') ? () => 0 : z => z.imune ? 1 : 0;
+  const alc = alcanceDe(t), a2 = alc * alc, ar = [], top = [], chave = t.cam === 'carrasco' ? z => -z.hp : t.empurra ? z => podeEmpurrar(z) ? 0 : 1 : tem(t, 'rompe') ? () => 0 : z => z.imune ? 1 : 0;
   for (const z of G.zombies) {
     const x = z.x - t.x, y = z.y - t.y; if (x * x + y * y > a2) continue;
     if (z.voa) { if (!z.morto) ar.push(z); continue; } if (z.invis) continue;
     const c = chave(z), f = z.falta ?? restoAte(z); let i = top.length; while (i > 0 && (top[i - 1].c > c || top[i - 1].c === c && top[i - 1].f > f)) i--;
     if (i < k) { top.splice(i, 0, { c, f, z }); if (top.length > k) top.pop(); }
   }
-  return [top.map(o => o.z), ar];
+  return [ar.some(ehIsca) ? [] : top.map(o => o.z), ar];
 }
 // Febril: acelera enquanto atira, esfria parada
 const calorDe = t => { if (t.cam !== 'febril') return 1; const g = t.grau; t.calor = G.time - (t.ultimo ?? -9) > 1.5 ? 1 : Math.min([1.4, 1.7, 2, 2.5, 3][g - 1], (t.calor || 1) + .05); t.ultimo = G.time; return t.calor; };
@@ -1233,7 +1275,7 @@ function maldicoes(vidaRef) {
   const turbo = G.boost.ate.turbo > G.time;
   let ativos = G.zombies.filter(z => z.maldito > G.time).length;
   for (const t of G.towers) {
-    if (!t.maldDura || ativos >= MALD_MAX || (t.maldPronto || 0) > G.time || (t.off > G.time && !turbo)) continue;
+    if (!t.maldDura || t.isca || ativos >= MALD_MAX || (t.maldPronto || 0) > G.time || (t.off > G.time && !turbo)) continue;
     let alvo = null; for (const z of G.zombies) if (amaldicoavel(z, t) && (!alvo || restoAte(z) < restoAte(alvo))) alvo = z;
     if (!alvo) continue;
     if (alvo.sub) G.subEnfeiticado = 1;
@@ -1280,7 +1322,8 @@ function morreu(z) {
   if (z.p.divide && !z.filho && !z.dissolvido && G.zombies.length < TETO_VIVOS * 1.5) for (let i = 0; i < 2; i++) G.zombies.push(nasce({ ...z, hp: z.maxhp * .35, maxhp: z.maxhp * .35, filho: 1, reward: 1, speed: z.speed * (1 + i * .12) }, { x: z.x, y: z.y, tc: z.tc, tr: z.tr }));
 }
 let ativa = false; // só anda com a página aberta e à vista
-setInterval(() => { if (!ativa || G.over || G.speed <= 0) return; G.acelerado = finalzinho(); for (let i = 0, n = Math.max(Math.round(G.speed), G.acelerado ? 6 : 0); i < n && !G.over; i++) tick(); }, 33);
+// no aparelho fraco, com horda grande em 10x, os passos não cabem no intervalo: o jogo anda um pouco mais devagar em vez de deixar os botões sem resposta
+setInterval(() => { if (!ativa || G.over || G.speed <= 0) return; G.acelerado = finalzinho(); const ate = performance.now() + 60; for (let i = 0, n = Math.max(Math.round(G.speed), G.acelerado ? 6 : 0); i < n && !G.over; i++) { tick(); if (performance.now() > ate) break; } }, 33);
 
 function state() {
   const p = pathCells();
@@ -1288,7 +1331,7 @@ function state() {
     por_tipo: Object.fromEntries(Object.entries(G.porTipo).map(([k, v]) => [k, { ...v, dano: Math.round(v.dano), torres: G.towers.filter(t => t.type === k).length }])),
     grid: { cols: COLS, rows: ROWS, cell: CS, spawn: SPAWN, exit: EXIT }, path: p, path_steps: Math.max(0, p.length - 1), queue_restante: G.queue.length,
     towers: (apoia(), G.towers).map(t => ({ apoio: t.ap ? { vel: t.ap.vel, perf: t.ap.perf, ouro: t.ap.ouro, alc: t.ap.alc } : null, alc: t.alc, vel: t.vel, perf: t.perf, ouro: t.ouro, cristal: t.cristal, cobre: t.cobre || 0, ganhou: t.ganhou || 0, id: t.id, type: t.type, suga: t.suga, fraco: t.fraco, maldDura: t.maldDura, maldDef: t.maldDef, maldCd: t.maldCd, alvos: t.alvos, fura: t.fura, slow: t.slow, col: t.c, row: t.r, lvl: t.lvl, estagio: ESTAGIOS[t.type][t.lvl], xp: Math.floor(t.xp), range: Math.round(t.range * (1 + (t.ap ? t.ap.alc : 0))), empurra: t.empurra, dmg: casa1(t.dmg), rate: t.rate, aoe: t.aoe, fundidas: t.fundidas, spec: t.spec, cam: t.cam || null, grau: t.grau || 0, grau_custo: t.cam && t.grau < 5 ? precoDoGrau(t) : null, grau_trava: t.cam && t.grau < 5 ? motivoCaminho(t, null) : null, cam_troca: t.cam ? Math.round((t.gastoCam || 0) * .5) : null, topo: noTopo(t) && !t.mae, nuvem: t.nuvem > G.time ? t.debuff : null, maestria: t.maestria || 0, perfura: t.perfura || 0, mae: !!t.mae, mae_falta: faltaParaMae(t), mae_leva: faltaParaMae(t)?.length === 0 ? alcanceDaMae(t).length : 0, vizinhas_iguais: cabem(t).length, vizinhas_total: vizinhas(t).length, off: t.off > G.time, down: t.down > G.time, kills: t.kills, venda: Math.floor(t.spent * 0.7), dano: Math.round(t.dano), next_upgrade_cost: (TOWERS[t.type].up[t.lvl] || {}).cost ?? null, next_upgrade_xp: (TOWERS[t.type].up[t.lvl] || {}).xp ?? null })),
-    zombies: G.zombies.map(z => ({ antigelo: !!z.antigelo, purifica: !!z.purifica, limpando: !!(z.purifica && z.limpando), bicho: z.bicho || null, tracos: z.car || null, miudo: !!z.miudo, agouro: !!z.agouro, queima: !!(z.queima && z.queima.ate > G.time), noar: noAr(z), janela: z.janela > G.time, semMagia: !!z.semMagia, cansado: cansaco(z) > 1, id: z.id, kind: z.kind, sub: !!z.sub, necro: !!z.necro, louco: !!z.louco, lote: z.lote, bi: z.bi, nome: z.purifica ? 'Purificador' : z.necro ? 'Ressuscitador' : (z.sub ? 'Sub ' : '') + criatura(z.lote, z.bi)[0], filho: !!z.filho, imune: z.imune, invis: !!z.invis, casca: !!z.p.arm || temTraco(z, 'couraca') || z.p.placas > 0, cristais: z.cristais ? z.cristais.size : 0, lento: z.slowF < 1, soprado: z.vento > G.time + 1.9, maldito: z.maldito > G.time, rachado: z.defAte > G.time, sugado: z.sugado > G.time, res: z.res, hp: vidaNaTela(z.hp), maxhp: vidaNaTela(z.maxhp), x: Math.round(z.x), y: Math.round(z.y), col: Math.floor(z.x / CS), row: Math.floor(z.y / CS), resto_px: Math.round(z.voa ? restoAte(z) : G.D[z.tr][z.tc] * CS), voa: !!z.voa, bonus: !!z.bonus, foge: z.bonus ? +(DOURADO_T - z.voo).toFixed(1) : null, preso: G.boost.ate.quarentena > G.time && isolavel(z), premio: z.premio || null, passo: z.passo || null })),
+    zombies: G.zombies.map(z => ({ antigelo: !!z.antigelo, purifica: !!z.purifica, limpando: !!(z.purifica && z.limpando), bicho: z.bicho || null, tracos: z.car || null, miudo: !!z.miudo, agouro: !!z.agouro, queima: !!(z.queima && z.queima.ate > G.time), noar: noAr(z), janela: z.janela > G.time, semMagia: !!z.semMagia, cansado: cansaco(z) > 1, id: z.id, kind: z.kind, sub: !!z.sub, necro: !!z.necro, louco: !!z.louco, lote: z.lote, bi: z.bi, nome: z.purifica ? 'Purificador' : z.necro ? 'Ressuscitador' : (z.sub ? 'Sub ' : '') + criatura(z.lote, z.bi)[0], filho: !!z.filho, imune: z.imune, invis: !!z.invis, casca: !!z.p.arm || temTraco(z, 'couraca') || z.p.placas > 0, cristais: z.cristais ? z.cristais.size : 0, lento: z.slowF < 1, soprado: z.vento > G.time + 1.9, maldito: z.maldito > G.time, rachado: z.defAte > G.time, sugado: z.sugado > G.time, res: z.res, hp: vidaNaTela(z.hp), maxhp: vidaNaTela(z.maxhp), x: Math.round(z.x), y: Math.round(z.y), col: Math.floor(z.x / CS), row: Math.floor(z.y / CS), resto_px: Math.round(z.voa ? restoAte(z) : G.D[z.tr][z.tc] * CS), voa: !!z.voa, bonus: !!z.bonus, foge: z.bonus ? +(DOURADO_T - z.voo).toFixed(1) : null, preso: G.boost.ate.quarentena > G.time && isolavel(z), premio: z.premio || null, passo: z.passo || null, isca: ehIsca(z), puxando: ehIsca(z) ? G.towers.filter(t => t.isca).length : 0 })),
     tower_defs: Object.fromEntries(Object.entries(TOWERS).map(([k, d]) => [k, { ...d, liberada: G.wave >= d.unlock }])), events: G.events.filter((e, i) => e.type !== 'shot' || i >= G.events.length - 40), log: G.log.slice(-40) };
 }
 
@@ -1297,14 +1340,28 @@ const espera = ms => new Promise(r => setTimeout(r, ms)), PARA = Symbol('humano'
 const manda = a => { const r = act({ who: 'claude', ...a }); if (r.error === 'humano') throw PARA; return r; };
 const perto = (a, b) => a.type === b.type && Math.max(Math.abs(a.c - b.c), Math.abs(a.r - b.r)) === 1;
 const GRADE = { cols: COLS, rows: ROWS, cell: CS, spawn: SPAWN, exit: EXIT };
-const J = { TOWERS, grid: GRADE, partida: 0, vagas: new Set(), caminho: () => pathCells(), estrutura: () => G.estrutura, pede: () => proximaHorda().antidotos,
+// o robô trabalha em fatias: a cada poucos milissegundos devolve o worker à tela, para os cliques e o estado serem atendidos na hora
+const FATIA = 40, TETO = 6000; let alvo = null, fatia = 0, gasto = 0, recusas = 0;
+const agora = () => performance.now(), cobra = () => { const t = agora(); gasto += t - fatia; fatia = t; };
+function comeca() { alvo = { jogo: G, onda: G.wave, fase: G.phase }; fatia = agora(); gasto = 0; recusas = 0; }
+// pegaram o controle, soltaram a horda ou a partida virou outra: o que estava sendo planejado morre aqui
+const confere = () => { if (G.humano || G !== alvo.jogo || G.wave !== alvo.onda || G.phase !== alvo.fase) throw PARA; };
+async function folego() { if (agora() - fatia < FATIA) return; cobra(); do await espera(G.speed > 0 && ativa ? 0 : 100); while (G.speed <= 0 || !ativa); fatia = agora(); confere(); }
+// pausa que encolhe com a velocidade; mudar a velocidade no meio vale na hora, e no pausado ela espera
+let sobra = 0;
+async function pausa(ms) { cobra(); let feito = Math.min(sobra, ms); for (let antes = agora(); feito < ms;) { await espera(Math.min(30, Math.max(4, (ms - feito) / Math.max(1, G.speed)))); const t = agora(); if (ativa && G.speed > 0) feito += (t - antes) * Math.max(1, G.speed); antes = t; confere(); } sobra = Math.max(0, sobra - ms, feito - ms); fatia = agora(); }
+let rotaDe = null, rota_ = null, ocupaDe = null, ocupa_ = null, maeDe = null, maeN = 0, mae_ = 0;
+const J = { TOWERS, grid: GRADE, partida: 0, vagas: new Set(), estrutura: () => G.estrutura, pede: () => proximaHorda().antidotos,
+  folego, parar: () => recusas > 40 || (cobra(), gasto > TETO),
+  // caminho, ocupação e reserva só se refazem quando o mapa muda (G.D é trocado a cada mudança)
+  caminho: () => G.D === rotaDe ? rota_ : (rotaDe = G.D, rota_ = pathCells()),
   // com uma torre mãe ao alcance de quem joga, o robô não gasta o caixa do labirinto novo
-  get reserva() { return !G.towers.some(t => t.mae) && G.towers.some(t => { const f = faltaParaMae(t); return f && !f.length; }) ? 2500 : 0; },
-  get G() { return { wave: G.wave, money: Math.max(0, G.money - J.reserva), towers: G.towers, occ: G.occ.map(l => l.map(v => (v > 0 ? v : 0))) }; },
+  get reserva() { if (G.towers.some(t => t.mae)) return 0; if (G.D !== maeDe || G.towers.length !== maeN) { maeDe = G.D; maeN = G.towers.length; mae_ = G.towers.some(t => { const f = faltaParaMae(t); return f && !f.length; }) ? 2500 : 0; } return mae_; },
+  get G() { if (G.D !== ocupaDe) { ocupaDe = G.D; ocupa_ = G.occ.map(l => l.map(v => (v > 0 ? v : 0))); } return { wave: G.wave, money: Math.max(0, G.money - J.reserva), towers: G.towers, occ: ocupa_ }; },
   // casa de torre absorvida fica vazia até o fim da partida (ou até o Reorganizar)
   act: async a => {
     if (a.type === 'place') { const occ = G.occ.map(l => l.slice()); occ[a.row][a.col] = 1; if (!rota(occ, GRADE)) return { ok: false, error: 'fecharia o caminho' }; } // confere antes, sem piscar BLOQUEADO na tela
-    const alvo = a.type === 'merge' && G.towers.find(t => t.id === a.id), vizinhas = alvo ? G.towers.filter(v => perto(v, alvo)) : [], r = manda(a); if (r.ok) for (const v of vizinhas) if (!G.occ[v.r][v.c]) J.vagas.add(v.c + ',' + v.r); await espera(a.type === 'place' ? 120 : 260); return r; } };
+    const alvo = a.type === 'merge' && G.towers.find(t => t.id === a.id), vizinhas = alvo ? G.towers.filter(v => perto(v, alvo)) : [], r = manda(a); if (r.ok) { for (const v of vizinhas) if (!G.occ[v.r][v.c]) J.vagas.add(v.c + ',' + v.r); recusas = 0; await pausa(a.type === 'place' ? 120 : 260); } else { recusas++; await folego(); } return r; } };
 // no meio da horda: evolui a torre que alcança mais bichos, ou funde nela vizinhas que não alcançam nenhum, sem encurtar o caminho
 function reforco() {
   const z = G.zombies.filter(z => !z.voa && z.hp > 0); if (!z.length) return;
@@ -1313,30 +1370,37 @@ function reforco() {
   const pronta = torres.find(t => sobe(t) && t.xp >= sobe(t).xp && sobe(t).cost <= J.G.money); if (pronta) return void manda({ type: 'upgrade', id: pronta.id });
   for (const t of torres) {
     if (!alcanca(t)) return; const saem = G.towers.filter(v => v !== t && perto(v, t) && !v.spec && !v.mae); if (!saem.length || saem.some(alcanca)) continue;
-    const occ = J.G.occ; for (const v of saem) occ[v.r][v.c] = 0; const p = rota(occ, GRADE); if (!p || p.length < pathCells().length) continue;
+    const occ = J.G.occ.map(l => l.slice()); for (const v of saem) occ[v.r][v.c] = 0; const p = rota(occ, GRADE); if (!p || p.length < pathCells().length) continue;
     if (manda({ type: 'merge', id: t.id }).ok) return void saem.forEach(v => { if (!G.occ[v.r][v.c]) J.vagas.add(v.c + ',' + v.r); });
   }
 }
 // dinheiro muito além do necessário paga o treino das torres que cobrem mais caminho
 async function investe(max) {
-  const cobre = t => pathCells().filter(([x, y]) => Math.hypot(x - t.c, y - t.r) * CS <= t.range).length;
-  for (let n = 0; n < max && !G.over && J.G.money > 100000; n++) {
+  const cobre = t => J.caminho().filter(([x, y]) => Math.hypot(x - t.c, y - t.r) * CS <= t.range).length;
+  for (let n = 0; n < max && !G.over && J.G.money > 100000 && !J.parar(); n++) {
+    await folego();
     const x = G.towers.filter(t => !t.mae && TOWERS[t.type].up[t.lvl]).map(t => ({ t, v: cobre(t) * (TOWERS[t.type].cost + t.dmg * 10) })).sort((a, b) => b.v - a.v)[0]; if (!x) return;
     if (x.t.xp < TOWERS[x.t.type].up[x.t.lvl].xp && !manda({ type: 'treina', id: x.t.id }).ok) return;
-    if (!manda({ type: 'upgrade', id: x.t.id }).ok) return; await espera(120);
+    if (!manda({ type: 'upgrade', id: x.t.id }).ok) return; await pausa(120);
   }
 }
 let pensa = 0; const PENSA_MS = 3200; // quanto o robô fica pensando antes de agir; a barrinha da tela usa este número
 async function robo() {
   let passo = 0;
   for (;;) {
-    await espera(300); if (!ativa || G.humano || G.speed <= 0) continue;
+    await espera(G.phase === 'running' ? Math.max(60, 300 / Math.max(1, G.speed)) : 60); if (!ativa || G.humano || G.speed <= 0) continue;
     try {
-      if (G.over) { await espera(5000); if (!G.humano) manda({ type: G.coracoes ? 'revive' : 'reset' }); }
-      else if (G.phase !== 'running') { pensa = PENSA_MS; await espera(PENSA_MS); pensa = 0; if (!ativa || G.humano || G.speed <= 0 || G.phase === 'running') continue; await gasta(J, G.estrutura ? PLANO_ESTRUTURA : PLANO); await investe(60); if (G.wave >= 101) await sobeCaminhos(J, 40); await espera(700); manda({ type: 'start_wave' }); }
+      comeca();
+      if (G.over) { await pausa(5000); manda({ type: G.coracoes ? 'revive' : 'reset' }); }
+      else if (G.phase !== 'running') {
+        pensa = PENSA_MS; await pausa(PENSA_MS);
+        // um erro no plano não pode prender a partida entre duas hordas: a horda é chamada de qualquer jeito
+        try { await gasta(J, G.estrutura ? PLANO_ESTRUTURA : PLANO); await investe(60); if (G.wave >= 101) await sobeCaminhos(J, 40); } catch (e) { if (e === PARA) throw e; console.error('robô:', e); }
+        await pausa(700); const r = manda({ type: 'start_wave' }); if (!r.ok) { console.error('robô: a horda não saiu:', r.error); await pausa(3000); }
+      }
       else { if (++passo % 6 === 0) { reforco(); await investe(2); } const e = state(), id = socorro({ total: e.path_steps * CS, vidas: e.lives, boosters: e.boosters, zumbis: e.zombies.filter(z => !z.voa).map(z => ({ resto: z.resto_px, chefe: z.kind === 'chefe', forte: z.sub })) }); if (id) manda({ type: 'boost', id });
         if (e.boosters.some(b => b.id === 'tom' && b.cargas > 0) && horaDoTom({ total: e.path_steps * CS, faltam: e.queue_restante, zumbis: e.zombies.filter(z => !z.voa).map(z => ({ resto: z.resto_px, chefe: z.kind === 'chefe', forte: z.sub, vida: z.hp / z.maxhp })) })) manda({ type: 'boost', id: 'tom' }); }
-    } catch (e) { if (e !== PARA) throw e; }
+    } catch (e) { if (e !== PARA) console.error('robô:', e); } finally { pensa = 0; }
   }
 }
 

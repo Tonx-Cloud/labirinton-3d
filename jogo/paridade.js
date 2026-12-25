@@ -1,7 +1,7 @@
 // O que a tela 2D tinha e a 3D não: passarinho dourado, quarentena, aliado enfeitiçado, defesa quebrada,
 // Bombatom e os especiais da torre mãe.
-import { X, Z } from './cena.js?v=cd3e939715';
-import { PI } from './kit.js?v=cd3e939715';
+import { X, Z } from './cena.js?v=043d7da3b8';
+import { PI } from './kit.js?v=043d7da3b8';
 
 const NOMES = { flechas: ['Chuva de flechas', '#8ce99a'], misseis: ['Salva de mísseis', '#ffa94d'], gelo: ['Raio de gelo', '#a5d8ff'], meteoro: ['Bombardeio', '#ffc078'], laser: ['Laser perfurante', '#d0bfff'], tornado: ['Tornado', '#fcc2d7'], tudo: ['TUDO DE UMA VEZ!', '#ffd43b'] };
 const DUR = 1.1;
@@ -12,6 +12,7 @@ export function criaParidade({ fx, texto, epico, som, C, el, chance }) {
 
   // plaquinha que anda junto com o bicho (fala do aliado, contagem do passarinho)
   function fala(chave, txt, x, y, z, fundo, cor) {
+    if (!chave.startsWith('foge')) return; // sem balão de bicho por cima do tabuleiro: só a contagem de fuga do passarinho
     let n = falas.get(chave); if (!n) { n = document.createElement('div'); n.style.cssText = 'position:absolute;transform:translate(-50%,-100%);font:800 13px system-ui,sans-serif;white-space:nowrap;padding:2px 7px;border-radius:9px;pointer-events:none'; camada.appendChild(n); falas.set(chave, n); }
     const [px, py] = C.projeta(x, y, z); n.style.background = fundo; n.style.color = cor; if (n.textContent !== txt) n.textContent = txt; const m = n.offsetWidth / 2 + 4; n.style.left = Math.max(m, Math.min(C.dims[0] - m, px)) + 'px'; n.style.top = py + 'px'; vistas.add(chave);
   }

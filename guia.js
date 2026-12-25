@@ -22,7 +22,7 @@ function fichas() {
     if (i < 19) poe({ id: 'l' + i + 'b2', nome: l[4][0], texto: l[4][6], lote: i, bi: 2, grupo: 'antes', cl: 'chefe', n: h + 4, ate: h + 4 });
   });
   poe({ id: 'necro', nome: 'Ressuscitador', texto: 'Traz bichos mortos de volta e cospe os que já caíram.', lote: 19, bi: 2, necro: 1, grupo: 'antes', cl: 'chefe', n: 100, ate: 100 });
-  poe({ id: 'voador', nome: 'Voador', texto: 'Voa em linha reta até a saída. Derrubado antes, dá uma carga de booster.', lote: 0, bi: 0, voa: 1, grupo: 'antes', cl: 'voador', n: 8 });
+  poe({ id: 'voador', nome: 'Voador', texto: 'Muita vida e um bando veloz junto. Torre que o alcança só atira nele. Derrubado, dá um booster.', lote: 0, bi: 0, voa: 1, grupo: 'antes', cl: 'voador', n: 8 });
   poe({ id: 'dourado', nome: 'Passarinho dourado', texto: 'Dá voltas no mapa e foge. Derrubado, dá três boosters.', lote: 7, bi: 1, voa: 1, grupo: 'antes', cl: 'voador', n: 37 });
   const pri = {}, vem = {};
   for (const h of CAR.HORDAS) for (const g of h.grupos) { pri[g.bicho] = pri[g.bicho] || h.n; vem[g.bicho] = vem[g.bicho] || new Set(); (g.tracos || []).forEach(t => vem[g.bicho].add(t)); }

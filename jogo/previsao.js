@@ -21,13 +21,13 @@ async function abre() {
     <h3>Bichos</h3><ul>${p.bichos.filter(b => b.qtd).map(b => `<li><b>${b.qtd}× ${b.nome}</b>: ${b.poder}</li>`).join('')}</ul>
     <h3>Vida somada dos bichos</h3><div><b>${curto(p.vida_total)}</b> · ${p.micro} bichos, ${curto(p.vida_cada)} cada${p.vida_chefe ? ` · chefão ${curto(p.vida_chefe)}` : ''}</div>
     ${p.antidotos.length ? `<h3>Antídoto</h3><div>${p.antidotos.map(id => ANTIDOTOS[id].nome).join(', ')}</div>` : ''}
-    <h3>Tática deles</h3><div>${p.tatica}</div>${p.sub ? '<div>⭐ Tem subchefe: quem o derruba dá XP às torres vizinhas.</div>' : ''}${p.sem_magia ? `<div>🛡 <b>${p.sem_magia}</b> à prova de magia: o Mago não os fere, não suga e não enfeitiça. Use as outras torres.</div>` : ''}${p.voador ? '<div>🕊 Tem voador: derrube antes da saída e ganhe um booster.</div>' : ''}
+    <h3>Tática deles</h3><div>${p.tatica}</div>${p.sub ? '<div>⭐ Tem subchefe: quem o derruba dá XP às torres vizinhas.</div>' : ''}${p.sem_magia ? `<div>🛡 <b>${p.sem_magia}</b> à prova de magia: o Mago não os fere, não suga e não enfeitiça. Use as outras torres.</div>` : ''}${p.voador ? '<div>🕊 Tem voador: ele puxa o tiro das torres que o alcançam para o bando veloz passar. Derrube e ganhe um booster.</div>' : ''}
     ${TELACAM.extras(S)}
     ${TELAGUIA.botao}
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=cd3e939715').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=043d7da3b8').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -38,7 +38,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  sim = new Worker(new URL('../motor.js?v=cd3e939715', import.meta.url), { type: 'module' });
+  sim = new Worker(new URL('../motor.js?v=043d7da3b8', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -54,4 +54,4 @@ async function abre() {
 }
 botao.onclick = abre;
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=cd3e939715').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=043d7da3b8').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

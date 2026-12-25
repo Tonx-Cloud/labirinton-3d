@@ -4,15 +4,31 @@ const DIRS = [[1, 0], [0, 1], [0, -1], [-1, 0]];
 const GRADE = { cols: 22, rows: 14, spawn: [0, 6], exit: [21, 7] };
 const RAIO = 2.6; // casas que uma torre simples alcança, mais ou menos
 
+// Busca em vetores reaproveitados: o robô chama isto milhares de vezes entre duas hordas, e no celular era o que travava a tela
+let D = new Int16Array(0), fila = new Int16Array(0), vaga = new Uint8Array(0);
+function busca(occ, g) {
+  const cols = g.cols, rows = g.rows, n = cols * rows, de = g.spawn[1] * cols + g.spawn[0], ate = g.exit[1] * cols + g.exit[0];
+  if (D.length < n) { D = new Int16Array(n); fila = new Int16Array(n); vaga = new Uint8Array(n); }
+  for (let r = 0, i = 0; r < rows; r++) { const l = occ[r], borda = r === 0 || r === rows - 1; for (let c = 0; c < cols; c++, i++) { vaga[i] = !borda && c > 0 && c < cols - 1 && !l[c] ? 1 : 0; D[i] = -1; } }
+  vaga[de] = occ[g.spawn[1]][g.spawn[0]] ? 0 : 1; vaga[ate] = occ[g.exit[1]][g.exit[0]] ? 0 : 1;
+  D[ate] = 0; fila[0] = ate;
+  for (let i = 0, fim = 1; i < fim && D[de] < 0; i++) {
+    const x = fila[i], c = x % cols, d = D[x] + 1;
+    if (c < cols - 1 && vaga[x + 1] && D[x + 1] < 0) { D[x + 1] = d; fila[fim++] = x + 1; }
+    if (x + cols < n && vaga[x + cols] && D[x + cols] < 0) { D[x + cols] = d; fila[fim++] = x + cols; }
+    if (x >= cols && vaga[x - cols] && D[x - cols] < 0) { D[x - cols] = d; fila[fim++] = x - cols; }
+    if (c > 0 && vaga[x - 1] && D[x - 1] < 0) { D[x - 1] = d; fila[fim++] = x - 1; }
+  }
+  return D[de];
+}
+// quantas casas tem o caminho; 0 se as torres fecham tudo
+const comprimento = (occ, g) => busca(occ, g) + 1;
 // caminho mais curto da entrada à saída com as torres como parede; null se a casa fechar tudo
 function caminho(occ, g = GRADE) {
-  const muro = (c, r) => (c === 0 || r === 0 || c === g.cols - 1 || r === g.rows - 1) && !(c === g.spawn[0] && r === g.spawn[1]) && !(c === g.exit[0] && r === g.exit[1]);
-  const livre = (c, r) => c >= 0 && c < g.cols && r >= 0 && r < g.rows && !muro(c, r) && !occ[r][c];
-  const D = occ.map(l => l.map(() => -1)), fila = [g.exit]; D[g.exit[1]][g.exit[0]] = 0;
-  for (let i = 0; i < fila.length; i++) { const [c, r] = fila[i]; for (const [dc, dr] of DIRS) if (livre(c + dc, r + dr) && D[r + dr][c + dc] < 0) { D[r + dr][c + dc] = D[r][c] + 1; fila.push([c + dc, r + dr]); } }
-  let [c, r] = g.spawn; if (D[r][c] < 0) return null;
-  const p = [[c, r]];
-  while (D[r][c] > 0) { const [dc, dr] = DIRS.find(([dc, dr]) => livre(c + dc, r + dr) && D[r + dr][c + dc] === D[r][c] - 1); c += dc; r += dr; p.push([c, r]); }
+  if (busca(occ, g) < 0) return null;
+  const cols = g.cols, n = cols * g.rows; let x = g.spawn[1] * cols + g.spawn[0];
+  const p = [g.spawn.slice()];
+  while (D[x] > 0) { const c = x % cols, d = D[x] - 1; x = c < cols - 1 && vaga[x + 1] && D[x + 1] === d ? x + 1 : x + cols < n && vaga[x + cols] && D[x + cols] === d ? x + cols : x >= cols && vaga[x - cols] && D[x - cols] === d ? x - cols : x - 1; p.push([x % cols, x / cols | 0]); }
   return p;
 }
 
@@ -45,18 +61,18 @@ function escolhe(occ, g = GRADE, sorte = Math.random, veta) {
   return cache.casa;
 }
 // parede que mais alonga o caminho por torre gasta: testa fileiras de até 9 casas em cada direção, fora das casas vetadas
-function alonga(occ, g = GRADE, veta, max = 9) {
-  const mapa = occ.map(l => l.slice()), base = caminho(mapa, g).length;
+function* alongaPassos(occ, g = GRADE, veta, max = 9) {
+  const mapa = occ.map(l => l.slice()), base = comprimento(mapa, g);
   let melhor = null;
-  for (let r = 1; r < g.rows - 1; r++) for (let c = 1; c < g.cols - 1; c++) for (const [dc, dr] of DIRS) {
+  for (let r = 1; r < g.rows - 1; r++, yield) for (let c = 1; c < g.cols - 1; c++) for (const [dc, dr] of DIRS) {
     const postas = [];
     for (let x = c, y = r; postas.length < max && x > 0 && y > 0 && x < g.cols - 1 && y < g.rows - 1; x += dc, y += dr) {
       if (mapa[y][x]) continue; // torre que já existe faz parte da parede
       if (veta && veta.has(x + ',' + y)) break;
       mapa[y][x] = -1; postas.push([x, y]);
-      const p = caminho(mapa, g);
+      const p = comprimento(mapa, g);
       if (!p) { mapa[y][x] = 0; postas.pop(); break; }
-      const ganho = (p.length - base) / postas.length;
+      const ganho = (p - base) / postas.length;
       if (ganho > 0 && (!melhor || ganho > melhor.ganho)) melhor = { ganho, casas: postas.slice() };
     }
     for (const [x, y] of postas) mapa[y][x] = 0;
@@ -66,9 +82,10 @@ function alonga(occ, g = GRADE, veta, max = 9) {
   const cheio = (c, r) => c <= 0 || r <= 0 || c >= g.cols - 1 || r >= g.rows - 1 || !!mapa[r][c];
   const fecha = caminho(mapa, g).slice(1, -1)
     .filter(([c, r]) => c > 0 && r > 0 && c < g.cols - 1 && r < g.rows - 1 && !(veta && veta.has(c + ',' + r)))
-    .filter(([c, r]) => { mapa[r][c] = -1; const p = caminho(mapa, g); mapa[r][c] = 0; return p; })
+    .filter(([c, r]) => { mapa[r][c] = -1; const p = comprimento(mapa, g); mapa[r][c] = 0; return p; })
     .map(([c, r]) => ({ casa: [c, r], n: DIRS.filter(([dc, dr]) => cheio(c + dc, r + dr)).length }))
     .sort((a, b) => (a.n > 2) - (b.n > 2) || b.n - a.n)[0];
   return fecha ? { ganho: 0, casas: [fecha.casa] } : null;
 }
-export { escolhe, caminho, alonga };
+const alonga = (...a) => { const passos = alongaPassos(...a); for (;;) { const x = passos.next(); if (x.done) return x.value; } };
+export { escolhe, caminho, alonga, alongaPassos };
