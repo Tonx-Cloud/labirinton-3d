@@ -1,9 +1,9 @@
 // Página evolucao.html: retrato 3D das 64 torres e de todos os inimigos, com os números de cada estágio.
-import { T } from './kit.js?v=8d8c26cf79';
-import { criaCena } from './cena.js?v=8d8c26cf79';
-import { modeloTorre, COR } from './torres3d.js?v=8d8c26cf79';
-import { evolucao } from './timbres.js?v=8d8c26cf79';
-import { modeloBicho, fichaBicho } from './bichos3d.js?v=8d8c26cf79';
+import { T } from './kit.js?v=b8d7de7168';
+import { criaCena } from './cena.js?v=b8d7de7168';
+import { modeloTorre, COR } from './torres3d.js?v=b8d7de7168';
+import { evolucao } from './timbres.js?v=b8d7de7168';
+import { modeloBicho, fichaBicho } from './bichos3d.js?v=b8d7de7168';
 const C = criaCena(document.getElementById('oficina')), M4 = () => new T.Matrix4(), el = id => document.getElementById(id);
 const partes = (tipo, i, x = 0, z = 0) => { const m = modeloTorre(tipo, i), g = tipo === 'mage' ? -.95 : m.vira ? .45 : 0; return [[m.base, M4().setPosition(x, 0, z)], [m.cabeca, M4().makeRotationY(g).setPosition(x, m.altura, z)]]; };
 const num = v => (v < 100 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('pt-BR'), respira = () => new Promise(r => setTimeout(r));
@@ -11,7 +11,7 @@ let ac = null, ruido = null;
 function toca(tipo, i) { if (!ac) { ac = new AudioContext(); ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruido.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; } ac.resume(); evolucao(ac, ac.destination, ruido, tipo, i); }
 const PODER = { suga: v => `suga ${(v * 100).toFixed(2).replace('.', ',')}% da vida por segundo`, fraco: v => `quem é sugado leva +${Math.round(v * 100)}% de todas as torres`, maldDura: v => `Maldição: um comum vira aliado por ${String(v).replace('.', ',')} s`, maldDef: v => `quem o aliado toca perde ${Math.round(v * 100)}% da defesa`, plasma: () => 'deixa bola de plasma que queima quem passa', empurra: v => `empurra ${(v / 40).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} casa`, alvos: v => `atira em ${v} alvos`, fura: () => 'fura casca e escudo', quente: () => 'fere e segura os que resistem ao frio', cristal: v => `cristal: ${(v * 100).toFixed(2).replace('.', ',')}% da vida por segundo`, mata: v => `a cada ${v} tiros, flecha mata-dragão no mais forte`, leque: v => `rajada em leque a cada ${v} s`, congela: v => `onda que prende os comuns em cubo de gelo por ${v} s`, sol: v => `o tiro deixa o chão em brasa por ${v} s`, tornado: v => `tornado a cada ${v} s`, brado: v => `chamado de ${v} s: mais força, alcance e dinheiro`, maldAlvos: v => `amaldiçoa ${v} de uma vez`, onda: v => `libera na horda ${v}` }, pct = v => '+' + Math.round(v * 100) + '%';
 for (const [tipo, d] of Object.entries(TOWERS)) {
-  const h = document.createElement('h2'); h.textContent = `${d.nome} · liberada na horda ${d.unlock}`; h.style.color = COR[tipo];
+  const h = document.createElement('h2'); h.textContent = `${d.nome} · abre na loja lá pela horda ${d.unlock}`; h.style.color = COR[tipo];
   const fila = document.createElement('div'); fila.className = 'fila'; el('familias').append(h, fila);
   const s = { ...d };
   for (let i = 0; i < ESTAGIOS[tipo].length; i++) {

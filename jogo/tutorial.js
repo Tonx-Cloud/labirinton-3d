@@ -1,5 +1,5 @@
 // Primeira partida de quem não tem partida salva: três flechas, o caminho dá a volta, play. A frase mora onde fica o card da horda, nunca sobre o tabuleiro.
-import { guarda, inicio, DESAFIO } from './ligacao.js?v=8d8c26cf79';
+import { guarda, inicio, DESAFIO } from './ligacao.js?v=b8d7de7168';
 
 // lido antes de qualquer jogada: depois disso o jogo já começou a gravar
 const nova = !DESAFIO && !guarda.le('partida') && !guarda.le('tutorial');
@@ -29,7 +29,7 @@ function comeca() {
     const S = L()?.S; if (!S || el('abertura')) return;
     if (S.phase === 'running' || S.wave > 1) return acaba();
     if (!casas) { // uma coluna de três atravessada no caminho: é o que mais mostra a volta
-      const c = S.path.find(([x]) => x === 4); if (!c) return; casas = [[c[0], c[1]], [c[0], c[1] - 1], [c[0], c[1] + 1]];
+      const c = S.path.find(([x]) => x === (S.mapa ? S.mapa.area[0] : 0) + 4); if (!c) return; casas = [[c[0], c[1]], [c[0], c[1] - 1], [c[0], c[1] + 1]];
     }
     const h = el('hordas'), tela = el('c'), n = S.towers.length, passo = n === 0 ? 0 : n < 3 ? 1 : 2;
     if (caixa.parentElement !== h.parentElement) h.before(caixa);

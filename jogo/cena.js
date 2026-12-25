@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=8d8c26cf79';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=8d8c26cf79';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=b8d7de7168';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=b8d7de7168';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -35,9 +35,10 @@ export function criaCena(canvas, emPe = false) {
 
   // ---------- arena ----------
   const rnd = semente(77);
-  const aberto = (c, r) => (c === 0 && r === 6) || (c === COLS - 1 && r === 7), muro = (c, r) => (c === 0 || r === 0 || c === COLS - 1 || r === ROWS - 1) && !aberto(c, r);
-  const tochas = [];
-  for (const c of [3, 8, 13, 18]) for (const z of [-6.5]) tochas.push([c - 10, z]); for (const z of [-3, 3]) tochas.push([-10.5, z], [10.5, z]);
+  // jan = janela em jogo dentro da grade de 22 x 14; o mapa pequeno é um pedaço do meio, e o mundo não muda de lugar quando ele cresce
+  const jan = { c0: 0, r0: 0, c1: COLS - 1, r1: ROWS - 1 }, x0 = () => jan.c0 - 10.5, x1 = () => jan.c1 - 10.5, z0 = () => jan.r0 - 6.5, z1 = () => jan.r1 - 6.5;
+  const aberto = (c, r) => (c === jan.c0 && r === 6) || (c === jan.c1 && r === 7), foraDaqui = (c, r) => c < jan.c0 || r < jan.r0 || c > jan.c1 || r > jan.r1, muro = (c, r) => !foraDaqui(c, r) && (c === jan.c0 || r === jan.r0 || c === jan.c1 || r === jan.r1) && !aberto(c, r);
+  const tochas = [], acende = () => { tochas.length = 0; for (const c of [3, 8, 13, 18]) if (c > jan.c0 && c < jan.c1) tochas.push([c - 10, z0()]); for (const z of [-3, 3]) tochas.push([x0(), z], [x1(), z]); }; acende();
   const vazio = new T.InstancedBufferAttribute(new Float32Array(4), 4);
   const peca = (obra, material, pai) => { const m = new T.InstancedMesh(obra.fim().setAttribute('inst', vazio), material, 1); m.setMatrixAt(0, new T.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; pai.add(m); return m; };
   function arena() {
@@ -46,11 +47,12 @@ export function criaCena(canvas, emPe = false) {
     estatico.caixa(.975, .5, .975, mat(TIJOLO[(r + c) % 2], .82, 0), { pos: [c - 10.5, .25, r - 6.5], ao: .4 }, .045); // um bloco só por casa: sem degrau nem emenda no meio
   }
   // torres de canto e tochas
-  for (const [x, z] of [[-10.5, -6.5], [10.5, -6.5], [-10.5, 6.5], [10.5, 6.5]]) { estatico.cil(.6, .68, .85, mat(K.canto[0], .85), { pos: [x, .42, z] }, 10); estatico.cil(.7, .64, .18, mat(K.canto[1], .75), { pos: [x, .9, z] }, 10); for (let i = 0; i < 6; i++) estatico.caixa(.2, .2, .2, mat(K.canto[1], .8), { pos: [x + Math.cos(i * PI / 3) * .56, 1.06, z + Math.sin(i * PI / 3) * .56], rot: [0, -i * PI / 3, 0] }); K.enfeite?.(estatico, x, z); }
+  for (const [x, z] of [[x0(), z0()], [x1(), z0()], [x0(), z1()], [x1(), z1()]]) { estatico.cil(.6, .68, .85, mat(K.canto[0], .85), { pos: [x, .42, z] }, 10); estatico.cil(.7, .64, .18, mat(K.canto[1], .75), { pos: [x, .9, z] }, 10); for (let i = 0; i < 6; i++) estatico.caixa(.2, .2, .2, mat(K.canto[1], .8), { pos: [x + Math.cos(i * PI / 3) * .56, 1.06, z + Math.sin(i * PI / 3) * .56], rot: [0, -i * PI / 3, 0] }); K.enfeite?.(estatico, x, z); }
   for (const [x, z] of tochas) { estatico.cil(.13, .07, .34, M.acoEsc, { pos: [x, .66, z] }, 8); estatico.toro(.14, .025, M.ouro, { pos: [x, .82, z], rot: [PI / 2, 0, 0] }, 12); for (let i = 0; i < 3; i++) estatico.cone(.1 - i * .02, .3 + i * .05, luz(K.chama[i], 2 + i * .5), { pos: [x, .98 + i * .03, z], fx: [0, .02, 0, 0] }, 7); }
   // plataforma
-  estatico.caixa(22.7, .5, 14.7, mat(K.base[0], .6, .3), { pos: [0, -.31, 0] }, .12); estatico.caixa(23.1, .5, 15.1, mat(K.base[1], .5, .5), { pos: [0, -.72, 0] }, .15);
-  for (const s of [-1, 1]) { estatico.caixa(22.9, .07, .07, luz(K.base[2], 1.3), { pos: [0, -.42, s * 7.42] }, .01); estatico.caixa(.07, .07, 14.9, luz(K.base[2], 1.3), { pos: [s * 11.42, -.42, 0] }, .01); }
+  const larg = x1() - x0() + 1, fundura = z1() - z0() + 1;
+  estatico.caixa(larg + .7, .5, fundura + .7, mat(K.base[0], .6, .3), { pos: [0, -.31, 0] }, .12); estatico.caixa(larg + 1.1, .5, fundura + 1.1, mat(K.base[1], .5, .5), { pos: [0, -.72, 0] }, .15);
+  for (const s of [-1, 1]) { estatico.caixa(larg + .9, .07, .07, luz(K.base[2], 1.3), { pos: [0, -.42, s * (fundura / 2 + .42)] }, .01); estatico.caixa(.07, .07, fundura + .9, luz(K.base[2], 1.3), { pos: [s * (larg / 2 + .42), -.42, 0] }, .01); }
   return peca(estatico, unico, cena);
   }
   let pedraArena = arena();
@@ -123,15 +125,16 @@ export function criaCena(canvas, emPe = false) {
   const placas = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ map: txLetras, transparent: true, depthWrite: false, opacity: .78 })); placas.renderOrder = 1; placas.frustumCulled = false; cena.add(placas);
   const gravaCoordenadas = () => { // sempre de pé para quem olha, nas duas posições da tela
     const lado = emPe ? .43 : .33; placas.material.opacity = 1; const p = [], u = [], idx = [], poe = (i, x, z) => { const n = p.length / 3; for (const [d, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [dx, dz] = emPe ? [b, -d] : [d, b]; p.push(x + dx * lado, .56, z + dz * lado); u.push((i % 8 + (d + 1) / 2) / 8, 1 - ((i >> 3) + (b + 1) / 2) / 4); } idx.push(n, n + 2, n + 1, n, n + 3, n + 2); };
-    for (let c = 1; c < COLS - 1; c++) for (const s of [-1, 1]) poe(c - 1, c - 10.5, s * 6.5);
-    for (let r = 1; r < ROWS - 1; r++) { if (!aberto(0, r)) poe(19 + r, -10.5, r - 6.5); if (!aberto(COLS - 1, r)) poe(19 + r, 10.5, r - 6.5); }
+    for (let c = jan.c0 + 1; c < jan.c1; c++) for (const z of [z0(), z1()]) poe(c - 1, c - 10.5, z); // a letra da casa não muda quando o mapa cresce
+    for (let r = jan.r0 + 1; r < jan.r1; r++) { if (!aberto(jan.c0, r)) poe(19 + r, x0(), r - 6.5); if (!aberto(jan.c1, r)) poe(19 + r, x1(), r - 6.5); }
     const g = placas.geometry; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(idx);
   }; gravaCoordenadas();
 
   // ---------- piso: uma laje por casa; as do caminho ficam mais claras ----------
   const piso = new T.InstancedMesh(caixa(.972, .12, .972, .03), new T.MeshLambertMaterial(), COLS * ROWS); piso.receiveShadow = true; piso.frustumCulled = false;
   const corPiso = [], alvoPiso = [], tomPiso = [], m4 = new T.Matrix4(), c0 = new T.Color();
-  for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); m4.makeTranslation(c - 10.5, -.06 + (muro(c, r) ? 0 : (rnd() - .5) * .012), r - 6.5); piso.setMatrixAt(i, m4); tomPiso.push(.98 + rnd() * .04); const b = new T.Color(K.piso[(c + r) % 2 ? 0 : 1]).multiplyScalar(tomPiso[i]); corPiso.push(b); alvoPiso.push(b.clone()); piso.setColorAt(i, b); }
+  const assoalha = () => { for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); m4.makeTranslation(c - 10.5, -.06 + (muro(c, r) ? 0 : (rnd() - .5) * .012), r - 6.5); if (foraDaqui(c, r)) m4.makeScale(0, 0, 0); piso.setMatrixAt(i, m4); } piso.instanceMatrix.needsUpdate = true; }; assoalha();
+  for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); tomPiso.push(.98 + rnd() * .04); const b = new T.Color(K.piso[(c + r) % 2 ? 0 : 1]).multiplyScalar(tomPiso[i]); corPiso.push(b); alvoPiso.push(b.clone()); piso.setColorAt(i, b); }
   cena.add(piso);
 
   // ---------- caminho: faixa com setas correndo para a saída ----------
@@ -157,8 +160,9 @@ export function criaCena(canvas, emPe = false) {
     const dentro = new Set(p.map(([c, r]) => r * COLS + c)); alvoPiso.forEach((a, i) => { a.copy(corPiso[i]); if (dentro.has(i)) a.lerp(c0.set(K.trilha[0]), K.trilha[1] * ROTA ** 1.5); });
     pisoVivo = 60;
   }
-  let pisoVivo = 0;
+  let pisoVivo = 0, indo = null;
   function anda(dt) {
+    if (indo) { indo.t = Math.min(1, indo.t + dt / 1.4); const q = indo.t, k = q * q * (3 - 2 * q); hx = indo.hx + (indo.ax - indo.hx) * k; hz = indo.hz + (indo.az - indo.hz) * k; medeCantos(); if (regiao) enquadra(regiao); pedraArena.position.y = -.7 * (1 - k) ** 2; renderer.shadowMap.needsUpdate = true; if (q === 1) indo = null; }
     if (abre !== alvoAbre) { abre = alvoAbre ? Math.min(1, abre + dt * pressa / .45) : Math.max(0, abre - dt / .6); }
     if (PORTA === 'some') sumida = alvoAbre && abre === 1 ? Math.min(1, sumida + dt * pressa / .35) : !alvoAbre ? Math.max(0, sumida - dt / .3) : sumida;
     poePorta(); andaSetas();
@@ -209,11 +213,16 @@ export function criaCena(canvas, emPe = false) {
     fundo.material.uniforms.uProp.value = uFim.foco.value.z = w / h; if (regiao) enquadra(regiao);
   }
   // acha a distância em que a arena inteira cabe na região livre da tela (entre os painéis)
-  const cantos = []; for (const x of [-11.1, 11.1]) for (const z of [-7.1, 7.1]) for (const y of [0, .55]) cantos.push(new T.Vector3(x, y, z));
-  const PONTAS = [new T.Vector3(-13, 0, 0), new T.Vector3(13, 0, 0)]; // vistos quase de cima, os arcos passam da borda
-  cantos.push(new T.Vector3(-10.5, 2.7, -.5), new T.Vector3(10.5, 2.7, .5)); // o topo dos portais também tem de caber
+  const cantos = Array.from({ length: 10 }, () => new T.Vector3()), FOLGA = [new T.Vector3(), new T.Vector3()], PONTAS = [new T.Vector3(), new T.Vector3()]; // PONTAS: vistos quase de cima, os arcos passam da borda
+  // hx e hz = metade da largura e da fundura que a câmera mostra; no crescimento elas correm de um tamanho ao outro
+  let hx = 11, hz = 7;
+  function medeCantos() {
+    let i = 0; for (const x of [-1, 1]) for (const z of [-1, 1]) for (const y of [0, .55]) cantos[i++].set(x * (hx + .1), y, z * (hz + .1));
+    cantos[8].set(.5 - hx, 2.7, -.5); cantos[9].set(hx - .5, 2.7, .5); // o topo dos portais também tem de caber
+    FOLGA[0].set(-hx - 2.6, .3, -.5); FOLGA[1].set(hx + 1.7, .3, .5); PONTAS[0].x = -hx - 2; PONTAS[1].x = hx + 2;
+  } medeCantos();
   // e, em pé no celular, o lugar das setinhas, que ficam fora do tabuleiro
-  const FOLGA = [new T.Vector3(-COLS / 2 - 2.6, .3, -.5), new T.Vector3(COLS / 2 + 1.7, .3, .5)];
+  // (FOLGA, medida em medeCantos)
   const VIRADA = .55; // quanto os arcos viram para a câmera na tela deitada (radianos); 0 = retos, como antes
   const v3 = new T.Vector3(); let camBase = new T.Vector3();
   // inclinação da câmera em graus: 90 seria olhar bem de cima. Zero = a de fábrica, uma com a tela em pé e outra deitada
@@ -236,7 +245,7 @@ export function criaCena(canvas, emPe = false) {
   function poeGiro() { camBase.copy(camReta).applyAxisAngle(EIXO, vista.giro); cam.position.copy(camBase); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); mede(); aplica(); }
   // até onde vai o tabuleiro na página, sem contar a lente: girado ou inclinado, ele ocupa outro lugar
   function mede() {
-    let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9; for (const x of [-COLS / 2, COLS / 2]) for (const z of [-ROWS / 2, ROWS / 2]) { const [px, py] = projeta(x, 0, z), a = px / vista.z + vista.x, b = py / vista.z + vista.y; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
+    let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9; for (const x of [-hx, hx]) for (const z of [-hz, hz]) { const [px, py] = projeta(x, 0, z), a = px / vista.z + vista.x, b = py / vista.z + vista.y; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
     Object.assign(borda, { x0, x1, y0, y1 });
   }
   const gira = d => { vista.giro += d; poeGiro(); };
@@ -315,6 +324,13 @@ export function criaCena(canvas, emPe = false) {
     renderer.shadowMap.needsUpdate = true;
   }
   const horda = n => poeCenario(cenarioDaHorda(n));
+  // muda a janela em jogo. anima = o mapa cresceu agora: a câmera se afasta e a muralha nova sobe do chão
+  function area([c0, r0, c1, r1], anima) {
+    if (c0 === jan.c0 && r0 === jan.r0 && c1 === jan.c1 && r1 === jan.r1) return; Object.assign(jan, { c0, r0, c1, r1 }); acende();
+    cena.remove(pedraArena); pedraArena.geometry.dispose(); pedraArena.dispose(); pedraArena = arena();
+    portais[0].position.x = x0(); portais[1].position.x = x1(); gravaCoordenadas(); assoalha(); renderer.shadowMap.needsUpdate = true;
+    const ax = (c1 - c0 + 1) / 2, az = (r1 - r0 + 1) / 2; if (anima) indo = { t: 0, hx, hz, ax, az }; else { indo = null; hx = ax; hz = az; medeCantos(); if (regiao) enquadra(regiao); }
+  }
   const vira = v => { emPe = v; sol.position.set(v ? 9 : -9, 20, 9); gravaCoordenadas(); renderer.shadowMap.needsUpdate = true; };
-  return { vira, renderer, cena, cam, unico, horda, get chama() { return K.chama; }, get cenario() { return cenario; }, caminho, anda, tamanho, enquadra, inclina, get elev() { return elev(); }, mexida, vista, zoom, move, gira, foto, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; }, mundo };
+  return { vira, renderer, cena, cam, unico, horda, area, jan, dentro: (c, r) => c > jan.c0 && c < jan.c1 && r > jan.r0 && r < jan.r1, get chama() { return K.chama; }, get cenario() { return cenario; }, caminho, anda, tamanho, enquadra, inclina, get elev() { return elev(); }, mexida, vista, zoom, move, gira, foto, assenta, reinicia, qualidade, render, projeta, casa, treme, porta, retrato, tochas, tela: uFim, get Q() { return Q; }, get regiao() { return regiao; }, get dims() { return [L, A]; }, mundo };
 }

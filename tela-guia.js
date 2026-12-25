@@ -111,7 +111,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
   function botaoLoja(x, S) {
     const { estado: e, custo, d } = x;
     if (e === 'tem') return `<div class="l-bt tem">${CERTO}${x.k === 'arrow' && x.chave === 'arrow' ? 'Já é sua' : 'Liberada'}</div>`;
-    if (e === 'presa') return `<div class="l-bt presa">${CADEADO('')}Horda ${d.unlock}</div>`;
+    if (e === 'presa') return `<div class="l-bt presa">${CADEADO('')}${d.xp_abre} de XP</div>`;
     if (e === 'antes') return `<button class="l-bt presa" data-aba-loja="1">${CADEADO('')}Libere a torre antes ›</button>`;
     if (e === 'falta') return botaoFalta(custo, S);
     return `<button class="l-bt pode" data-loja="${x.chave}" ${S.humano ? '' : 'disabled'}>${MOEDA}Liberar <b>${L.num(custo)}</b></button>`;
@@ -171,7 +171,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
     if (e.target.closest && e.target.closest('[data-aba-loja]')) { e.preventDefault(); e.stopPropagation(); aba = 1; pinta(); document.querySelector('#guia .g-corpo').scrollTop = 0; return; }
     const c = e.target.closest && e.target.closest('[data-ref]');
     if (c) { e.preventDefault(); e.stopPropagation(); if (c.disabled) return; const a = c.dataset.ref; L.joga(a.startsWith('tempera') ? { type: 'tempera', max: a === 'tempera-max' } : { type: a }); return; }
-    const botao = e.target.closest && e.target.closest('[data-extras],[data-vitrine]'), numero = e.target.closest && e.target.closest('#s-money,#s-wave,#s-rec'); // o botão abre até com servidor antigo (diz que falta atualizar)
+    const botao = e.target.closest && e.target.closest('[data-extras],[data-vitrine]'), numero = e.target.closest && e.target.closest(L?.estado()?.xp ? '#s-money,#s-rec' : '#s-money,#s-wave,#s-rec'); // o botão abre até com servidor antigo (diz que falta atualizar)
     if (L && L.estado() && (botao || numero && L.estado().extras)) { e.preventDefault(); e.stopPropagation(); if (document.querySelector('#menu.on')) document.getElementById('m-x').click(); abre(botao && botao.dataset.vitrine && L.estado().loja ? 'loja' : 'extras'); }
   }, true);
   // ---------- compartilhar o resultado e desafio do dia ----------

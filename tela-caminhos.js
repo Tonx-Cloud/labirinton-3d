@@ -32,9 +32,16 @@
   // o que muda no bloco: entra na chave de quem redesenha a carta
   const chave = (t, S = L.estado()) => t && t.topo ? [t.cam, t.grau, t.grau_trava, trocando === t.id, S.humano, noMundo(S) ? doTipo(t.type).map(c => S.money >= c.preco).join() + (S.money >= t.grau_custo) + (S.money >= t.cam_troca) : S.wave >= 90].join() : '';
   const NIVEL = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
+  const MAPA = { cresce: 'Cresce', p: 'Pequeno', m: 'Médio', g: 'Grande' };
+  // tamanho do mapa: escolhe para a próxima partida; se a de agora nem começou, já vale nela
+  function mapas(S) {
+    const m = S.mapa; if (!m || S.desafio) return ''; const f = m.falta;
+    return `<h3>Tamanho do mapa</h3><div class="tcx">${Object.entries(MAPA).filter(([k]) => k !== 'm').map(([k, n]) => `<button data-tc="mapa" data-n="${k}" class="${m.prox === k ? 'on' : ''}" ${S.humano ? '' : 'disabled'}>${n}</button>`).join('')}</div><small>${S.wave === 1 && !S.towers.length ? 'Já vale nesta partida.' : `Vale no próximo jogo novo. Nesta partida: ${MAPA[m.modo]}${m.modo === 'cresce' ? ' (agora ' + MAPA[m.tam] + ')' : ''}.`}</small>${f ? `<div>🗺 Fica ${f.nome} ao vencer um chefe com ${f.quer} de XP (você tem ${f.tem}; cada bicho abatido vale 1), da horda ${f.de} em diante. Na horda ${f.garante} cresce de qualquer jeito.</div>` : ''}`;
+  }
   function extras(S = L.estado()) {
     const parado = S.phase !== 'running' && S.humano && !S.desafio;
     return `<h3>Dificuldade</h3><div class="tcx">${Object.entries(NIVEL).map(([k, n]) => `<button data-tc="nivel" data-n="${k}" class="${S.nivel === k ? 'on' : ''}" ${parado ? '' : 'disabled'}>${n}</button>`).join('')}</div>${S.extras && S.extras.duro ? '<small>Difícil: bichos com mais vida que no Normal, e a partida começa com 10 vidas em vez de 20.</small>' : ''}${parado ? '' : S.desafio ? '<small> No desafio do dia é sempre Normal.</small>' : '<small> Muda entre uma horda e outra.</small>'}
+      ${mapas(S)}
       ${S.oferenda ? `<h3>Oferenda do mundo</h3><div>Uma vez por mundo: 10% do caixa por uma carga.</div><div class="tcx">${S.boosters.filter(b => !b.por_horda && !b.fixo).map(b => `<button data-tc="oferenda" data-b="${b.id}" ${S.humano && b.cargas < 3 ? '' : 'disabled'}>${b.nome}</button>`).join('')}</div>` : ''}`;
   }
   document.addEventListener('click', e => {
@@ -44,6 +51,7 @@
     if (d.tc === 'todas') L.joga({ type: 'grauTodas', cam: d.cam });
     if (d.tc === 'troca') trocando = trocando === id ? null : id;
     if (d.tc === 'nivel') L.joga({ type: 'nivel', nivel: d.n }).then(r => { if (r && r.ok) { for (const x of b.parentNode.children) x.classList.toggle('on', x === b); document.dispatchEvent(new CustomEvent('labirinton-nivel', { detail: d.n })); } });
+    if (d.tc === 'mapa') L.joga({ type: 'mapa', modo: d.n }).then(r => { if (r && r.ok) for (const x of b.parentNode.children) x.classList.toggle('on', x === b); });
     if (d.tc === 'oferenda') L.joga({ type: 'oferenda', booster: d.b }).then(r => { if (r && r.ok) for (const x of b.parentNode.children) x.disabled = true; });
   }, true);
   const mundoDe = S => noMundo(S) ? Math.floor((S.wave - 101) / 10) : -1;

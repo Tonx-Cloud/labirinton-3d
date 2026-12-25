@@ -1,7 +1,7 @@
 // O que a tela 2D tinha e a 3D não: passarinho dourado, quarentena, aliado enfeitiçado, defesa quebrada,
 // Bombatom e os especiais da torre mãe.
-import { X, Z } from './cena.js?v=8d8c26cf79';
-import { PI } from './kit.js?v=8d8c26cf79';
+import { X, Z } from './cena.js?v=b8d7de7168';
+import { PI } from './kit.js?v=b8d7de7168';
 
 const NOMES = { flechas: ['Chuva de flechas', '#8ce99a'], misseis: ['Salva de mísseis', '#ffa94d'], gelo: ['Raio de gelo', '#a5d8ff'], meteoro: ['Bombardeio', '#ffc078'], laser: ['Laser perfurante', '#d0bfff'], tornado: ['Tornado', '#fcc2d7'], tudo: ['TUDO DE UMA VEZ!', '#ffd43b'] };
 const DUR = 1.1;
@@ -25,7 +25,7 @@ export function criaParidade({ fx, texto, epico, som, C, el, chance }) {
       som(e.id);
       if (e.id === 'tom') { fx.chao.onda(0, 0, .5, 15, '#ffd43b', .9, { esp: .25 }); fx.chao.onda(0, 0, .5, 15, '#ffffff', .9, { atraso: .06, esp: .1 }); epico('💣 BOMBATOM!', '#ffd43b'); C.treme(.2); }
       else if (e.id === 'quarentena') epico('⛔ QUARENTENA!', '#b197fc');
-      else { epico('🍊 VITAMINA! +5 VIDAS', '#94d82d'); C.tela.vida.value = .5; fx.part.estouro(10.5, .4, .5, 30, ['#94d82d', '#ffffff'], { vel: 2, sobe: 1.6, vida: 1.2 }); }
+      else { epico('🍊 VITAMINA! +5 VIDAS', '#94d82d'); C.tela.vida.value = .5; fx.part.estouro(C.jan.c1 - 10.5, .4, .5, 30, ['#94d82d', '#ffffff'], { vel: 2, sobe: 1.6, vida: 1.2 }); }
       return true;
     }
     return false;

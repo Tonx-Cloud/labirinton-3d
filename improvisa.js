@@ -11,6 +11,7 @@ function busca(occ, g) {
   if (D.length < n) { D = new Int16Array(n); fila = new Int16Array(n); vaga = new Uint8Array(n); }
   for (let r = 0, i = 0; r < rows; r++) { const l = occ[r], borda = r === 0 || r === rows - 1; for (let c = 0; c < cols; c++, i++) { vaga[i] = !borda && c > 0 && c < cols - 1 && !l[c] ? 1 : 0; D[i] = -1; } }
   vaga[de] = occ[g.spawn[1]][g.spawn[0]] ? 0 : 1; vaga[ate] = occ[g.exit[1]][g.exit[0]] ? 0 : 1;
+  if (!vaga[de] || !vaga[ate]) return -1; // no mapa menor os portões são casas de dentro da grade, e o robô chega a testar neles
   D[ate] = 0; fila[0] = ate;
   for (let i = 0, fim = 1; i < fim && D[de] < 0; i++) {
     const x = fila[i], c = x % cols, d = D[x] + 1;
@@ -32,6 +33,7 @@ function caminho(occ, g = GRADE) {
   return p;
 }
 
+const peca = v => v && v !== -2; // muro de fora não conta como bloco de torres
 // quanto vale pôr uma torre em cada casa livre, partindo do mapa como está
 function notas(occ, g, base, veta) {
   const cheio = (c, r) => c <= 0 || r <= 0 || c >= g.cols - 1 || r >= g.rows - 1 || !!occ[r][c];
@@ -43,7 +45,7 @@ function notas(occ, g, base, veta) {
     const alcanca = p.filter(([x, y]) => Math.hypot(x - c, y - r) <= RAIO).length;
     const vizinhas = DIRS.filter(([dc, dr]) => cheio(c + dc, r + dr)).length;
     const reta = DIRS.some(([dc, dr]) => cheio(c + dc, r + dr) && cheio(c + 2 * dc, r + 2 * dr)); // continua uma parede
-    let blocos = 0; for (const dc of [-1, 1]) for (const dr of [-1, 1]) if (occ[r][c + dc] && occ[r + dr][c] && occ[r + dr][c + dc]) blocos++;
+    let blocos = 0; for (const dc of [-1, 1]) for (const dr of [-1, 1]) if (peca(occ[r][c + dc]) && peca(occ[r + dr][c]) && peca(occ[r + dr][c + dc])) blocos++;
     lista.push({ c, r, v: 6 * (p.length - base) + alcanca + (reta ? 7 : vizinhas === 1 ? 3 : 0) - (vizinhas >= 3 ? 6 : 0) - 8 * blocos });
   }
   return lista.sort((a, b) => b.v - a.v);

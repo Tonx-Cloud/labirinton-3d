@@ -175,7 +175,7 @@
         if (z.kind === 'chefe') { h.chefe = true; pede('chefe', [fixa('chefe'), ...(arq ? [() => arq] : [])]); } else if (arq && h.bichos < r.bichos) { h.bichos++; pede('voz', [() => arq], { baixo: true }); } }
       const novas = S.towers.filter(x => !h.torres.has(x.id)); if (novas.length) { novas.forEach(x => h.torres.add(x.id)); if (S.humano === false && t > ultimoDono) { ultimoDono = t + 45; const tipo = novas[0].type; pede('torre', [() => 'n-torre-' + tipo]); } }
       // dinheiro parado: três hordas sem gastar e dá para pagar a torre mais cara já liberada
-      const T = raiz.TOWERS, cara = T ? Math.max(...Object.values(T).filter(x => x.unlock <= S.wave).map(x => x.cost)) : Infinity;
+      const T = raiz.TOWERS, cara = T ? Math.max(...Object.entries(T).filter(([k, x]) => S.tower_defs ? S.tower_defs[k].liberada : x.unlock <= S.wave).map(([, x]) => x.cost)) : Infinity;
       if (S.humano !== false && h.semGastar >= 3 && S.money >= cara && t - h.paradoEm > 150) { h.paradoEm = t; pede('parado', [fixa('parado'), num('caixa', s => perto(s.money))]); }
       // quem vem: no automático só quando muda a família de bichos; na mão, a cada intervalo (no máximo a cada 45 s)
       const p = S.proxima; if (p && !correndo && !automatico && t - (h.vemEm || -1e9) > 45 / vezes) { h.vemEm = t; const tema = ['vem', 'tela'][h.temas++ % 2]; pede('vem', F.pedacos(tema, S, null).slice(0, r.frases).map(x => x[0] === '15-abre' ? num('vem', s => s.wave) : () => x[0])); }
