@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=4a5fbf01bd';
-import './antidotos.js?v=4a5fbf01bd';
-import './caminhos.js?v=4a5fbf01bd';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=2fbc2af72b';
+import './antidotos.js?v=2fbc2af72b';
+import './caminhos.js?v=2fbc2af72b';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 const PASSOS_META = 100; // caminho mínimo: abaixo disso, parede antes de qualquer melhoria
 const MAXIMO = 128; // torres no mapa; acima disso o labirinto fica sem corredor
@@ -309,7 +309,7 @@ function socorro(v) {
   const perto = f => v.zumbis.filter(z => z.resto <= v.total * f);
   const grave = f => { const p = perto(f); return p.some(z => z.chefe) || p.length >= Math.min(4, v.vidas); };
   const tem = id => { const b = v.boosters.find(b => b.id === id); return !!b && b.cargas > 0 && !(b.ativo > 0); };
-  if (v.vidas <= 15 && tem('vitamina')) return 'vitamina';
+  if (v.vidas <= (v.cheia || 20) - 5 && tem('vitamina')) return 'vitamina'; // no Difícil cheio são 10, não 20
   if (perto(.45).some(z => z.chefe || z.forte) && tem('quarentena')) return 'quarentena';
   if (grave(.4) && tem('tom')) return 'tom'; // recarrega de graça: vai antes dos que são raros
   if (grave(.4) && tem('turbo')) return 'turbo';

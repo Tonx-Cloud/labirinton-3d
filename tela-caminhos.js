@@ -34,7 +34,7 @@
   const NIVEL = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
   function extras(S = L.estado()) {
     const parado = S.phase !== 'running' && S.humano;
-    return `<h3>Dificuldade</h3><div class="tcx">${Object.entries(NIVEL).map(([k, n]) => `<button data-tc="nivel" data-n="${k}" class="${S.nivel === k ? 'on' : ''}" ${parado ? '' : 'disabled'}>${n}</button>`).join('')}</div>${parado ? '' : '<small>Muda entre uma horda e outra.</small>'}
+    return `<h3>Dificuldade</h3><div class="tcx">${Object.entries(NIVEL).map(([k, n]) => `<button data-tc="nivel" data-n="${k}" class="${S.nivel === k ? 'on' : ''}" ${parado ? '' : 'disabled'}>${n}</button>`).join('')}</div>${S.extras && S.extras.duro ? '<small>Difícil: bichos com mais vida que no Normal, e a partida começa com 10 vidas em vez de 20.</small>' : ''}${parado ? '' : '<small> Muda entre uma horda e outra.</small>'}
       ${S.oferenda ? `<h3>Oferenda do mundo</h3><div>Uma vez por mundo: 10% do caixa por uma carga.</div><div class="tcx">${S.boosters.filter(b => !b.por_horda && !b.fixo).map(b => `<button data-tc="oferenda" data-b="${b.id}" ${S.humano && b.cargas < 3 ? '' : 'disabled'}>${b.nome}</button>`).join('')}</div>` : ''}`;
   }
   document.addEventListener('click', e => {

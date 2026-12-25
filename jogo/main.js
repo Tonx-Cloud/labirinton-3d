@@ -1,20 +1,20 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=4a5fbf01bd';
-import { criaCena, QUALIDADES, X, Z } from './cena.js?v=4a5fbf01bd';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=4a5fbf01bd';
-import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=4a5fbf01bd';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=4a5fbf01bd';
-import { som, somEvolucao, ligarSom } from './som.js?v=4a5fbf01bd';
-import { motor, act, inicio, guarda } from './ligacao.js?v=4a5fbf01bd';
-import { materialUnico } from './kit.js?v=4a5fbf01bd';
-import { POSES } from './pensador.js?v=4a5fbf01bd';
-import { comEspera } from './pensador.js?v=4a5fbf01bd';
-import { criaEstatua } from './estatua.js?v=4a5fbf01bd';
-import { criaPainel } from './painel.js?v=4a5fbf01bd';
-import { criaParidade } from './paridade.js?v=4a5fbf01bd';
-import './falas.js?v=4a5fbf01bd';
-import { vibra } from './aparelho.js?v=4a5fbf01bd';
-import { volumeFala, abaixa } from './som.js?v=4a5fbf01bd';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=2fbc2af72b';
+import { criaCena, QUALIDADES, X, Z } from './cena.js?v=2fbc2af72b';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=2fbc2af72b';
+import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=2fbc2af72b';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=2fbc2af72b';
+import { som, somEvolucao, ligarSom } from './som.js?v=2fbc2af72b';
+import { motor, act, inicio, guarda } from './ligacao.js?v=2fbc2af72b';
+import { materialUnico } from './kit.js?v=2fbc2af72b';
+import { POSES } from './pensador.js?v=2fbc2af72b';
+import { comEspera } from './pensador.js?v=2fbc2af72b';
+import { criaEstatua } from './estatua.js?v=2fbc2af72b';
+import { criaPainel } from './painel.js?v=2fbc2af72b';
+import { criaParidade } from './paridade.js?v=2fbc2af72b';
+import './falas.js?v=2fbc2af72b';
+import { vibra } from './aparelho.js?v=2fbc2af72b';
+import { volumeFala, abaixa } from './som.js?v=2fbc2af72b';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -30,7 +30,7 @@ let avisoT = 0; const aviso = (m, bom) => { const q = el('aviso'); q.textContent
 const joga = a => act(a).then(r => { if (!r.ok) aviso(r.error); return r; });
 const C = criaCena(el('c'), V), cena = C.cena;
 TELACAM.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo') });
-TELAGUIA.liga({ estado: () => S, num: v => num(v), som: () => som('mundo'), retrato: f => { const m = modeloBicho(f.lote, f.bi), k = .46 / m.r; return C.retrato([[m.geo, new T.Matrix4().makeRotationY(.15).scale(new T.Vector3(k, k, k))]], 240, { alto: .06, dist: 5, elev: 28 }); } });
+TELAGUIA.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo'), retrato: f => { const m = modeloBicho(f.lote, f.bi), k = .46 / m.r; return C.retrato([[m.geo, new T.Matrix4().makeRotationY(.15).scale(new T.Vector3(k, k, k))]], 240, { alto: .06, dist: 5, elev: 28 }); } });
 const fx = { part: new Particulas(cena), risco: new Riscos(cena), chao: new Marcas(cena), topo: new Marcas(cena, 80, true), barra: new Barras(cena), selo: new Selos(cena), coluna: new Colunas(cena) };
 let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
 const falas = window.FALAS.cria({ base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
@@ -70,6 +70,14 @@ function evento8(e, t, x, z) {
   else if (e.type === 'tornado') { if (o) { const x2 = X(e.x2), z2 = Z(e.y2); fx.risco.raio(o.x, 1.5, o.z, x2, .6, z2, '#e9eef7', .14, .8, .5, 7); fx.chao.onda(x2, z2, .2, 1.5, '#e9eef7', .6); } som('push'); }
   else if (e.type === 'arremesso') { const b = bichos.get(e.id); if (b) b.voo = { t0: t, dur: (e.longe ? .95 : .5) / Math.min(2, v), x1: X(e.x1), z1: Z(e.y1), x2: X(e.x2), z2: Z(e.y2), alt: e.longe ? 3.6 : 1.1, longe: e.longe }; if (e.longe && t - avisoVoo > 1.6) avisoVoo = t, texto('ARREMESSADO!', X(e.x1), 2.4, Z(e.y1), '#ffd3e2', '', 1.3); }
   else if (e.type === 'brado') { const r = e.r / 40; fx.chao.onda(x, z, .4, r, '#ffd43b', .7, { esp: .08, forca: .3 }); fx.coluna.nova(x, z, '#ffd43b', .5, 4, 1); fx.part.estouro(x, 1.6, z, 14, ['#ffd43b', '#fff3bf'], { vel: 3.4, sobe: 1.6, grav: -2, vida: 1.2, tam: .16 }); texto('CIDADELA! +FORÇA +ALCANCE +$', x, 2.6, z, '#ffd43b', 'gde', 2.2); som('evolui'); }
+}
+// golpe combinado, discreto de propósito: um fio curto entre as duas torres e uma marca fina onde o golpe cai
+const COR_DUPLA = { avalanche: '#eaf6ff', estilhaco: '#9bdcff', nevasca: '#cfe8ff', maldita: '#c77dff' };
+function dupla(e) {
+  const c = COR_DUPLA[e.q] || '#ffffff', ax = X(e.x), az = Z(e.y), bx = X(e.x2), bz = Z(e.y2), x = X(e.ax), z = Z(e.ay), r = e.r / 40;
+  fx.risco.raio(ax, 1.35, az, bx, 1.35, bz, c, .07, .7, .35, 3);
+  if (e.q === 'avalanche' || e.q === 'estilhaco') { fx.risco.raio(bx, 1.35, bz, x, .35, z, c, e.q === 'avalanche' ? .16 : .08, .75, .3, e.q === 'avalanche' ? 2 : 4); fx.part.estouro(x, .3, z, 8, ['#ffffff', c], { vel: e.q === 'avalanche' ? 2.2 : 3, grav: -5, vida: .45, tam: .12 }); }
+  fx.chao.onda(x, z, .2, Math.min(r, 3), c, e.q === 'nevasca' ? .8 : .5, { esp: .06, forca: .25 });
 }
 // bicho que o tornado jogou: sobe rodopiando em arco e cai lá atrás
 function jogado(b, t) {
@@ -241,6 +249,7 @@ function lendo() {
     else if (e.type === 'boost') { som(e.id); const c = { gelo: '#8fe6ff', turbo: '#ffa94d', bomba: '#ff7b7b' }[e.id]; epico({ gelo: '❄ ', turbo: '⚡ ', bomba: '💊 ' }[e.id] + e.nome.toUpperCase() + '!', c); for (let i = 0; i < 3; i++) fx.chao.onda(0, 0, .5, 15, c, 1.1, { atraso: i * .14, esp: .7 }); if (e.id === 'bomba') { C.tela.clarao.value = .8; C.treme(.35); for (const b of bichos.values()) fx.part.estouro(b.x, .4, b.z, 8, ['#ff7b7b', '#ffffff'], { vel: 2.4 }); } }
     else if (e.type === 'magia') { som('magia'); C.tela.clarao.value = .9; epico('✨ REORGANIZAR!', '#f0b3ff'); for (let i = 0; i < 3; i++) fx.chao.onda(0, 0, .5, 15, '#e599f7', 1.2, { atraso: .3 + i * .2, esp: .6 }); }
     else if (e.type === 'mata' || e.type === 'leque' || e.type === 'zero' || e.type === 'tornado' || e.type === 'arremesso' || e.type === 'brado') evento8(e, t, x, z);
+    else if (e.type === 'dupla') dupla(e);
     else if (e.type === 'merge' && e.mae) { sel = null; painel.solta(); som('suga'); mae = { id: e.id, x, z, t0: t, pecas: e.de.map(v => { const dx = X(v.x) - x, dz = Z(v.y) - z, d = Math.hypot(dx, dz); return { d, a: Math.atan2(dz, dx), type: v.tipo, lvl: v.lvl, espera: Math.min(.35, d / 20) }; }) }; }
     else if (e.type === 'merge') { som('funde'); fusoes.push({ id: e.id, tipo: e.tipo, x, z, de: e.de.map(v => ({ x: X(v.x), z: Z(v.y), lvl: v.lvl, tipo: familiaEm[v.x + ',' + v.y] || e.tipo })), t0: t }); }
   }
@@ -731,9 +740,9 @@ inicio.then(({ horda, torres }) => {
 });
 window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=4a5fbf01bd'); // botão de detalhes da horda
+import('./previsao.js?v=2fbc2af72b'); // botão de detalhes da horda
 
-import('./recolher.js?v=4a5fbf01bd'); // celular deitado: recolher os painéis
-import('./camera.js?v=4a5fbf01bd'); // câmera no bicho da frente
-import('./cardhorda.js?v=4a5fbf01bd'); // card da horda no celular em pé
-import('./tutorial.js?v=4a5fbf01bd'); // primeira partida: três flechas e o play
+import('./recolher.js?v=2fbc2af72b'); // celular deitado: recolher os painéis
+import('./camera.js?v=2fbc2af72b'); // câmera no bicho da frente
+import('./cardhorda.js?v=2fbc2af72b'); // card da horda no celular em pé
+import('./tutorial.js?v=2fbc2af72b'); // primeira partida: três flechas e o play
