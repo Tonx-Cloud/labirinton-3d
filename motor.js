@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=9dd7832903';
-import './lotes.js?v=9dd7832903';
-import './antidotos.js?v=9dd7832903';
-import './carac.js?v=9dd7832903';
-import './caminhos.js?v=9dd7832903';
-import './guia.js?v=9dd7832903';
-import './mapas.js?v=9dd7832903';
-import { reorganiza } from './magia.js?v=9dd7832903';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=9dd7832903';
-import { caminho as rota } from './improvisa.js?v=9dd7832903';
+import './torres.js?v=7ee10007d0';
+import './lotes.js?v=7ee10007d0';
+import './antidotos.js?v=7ee10007d0';
+import './carac.js?v=7ee10007d0';
+import './caminhos.js?v=7ee10007d0';
+import './guia.js?v=7ee10007d0';
+import './mapas.js?v=7ee10007d0';
+import { reorganiza } from './magia.js?v=7ee10007d0';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=7ee10007d0';
+import { caminho as rota } from './improvisa.js?v=7ee10007d0';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -313,9 +313,11 @@ function comecaTabuleiro(a) {
   const m = TABULEIROS.POR[a.forma]; if (!m) return { ok: false, error: 'tabuleiro não existe' };
   if (G.desafio) return { ok: false, error: 'saia do desafio do dia para começar outra partida' };
   if (!TABULEIROS.aberto(m.id, campanha.venceu)) return { ok: false, error: `vença o chefe da horda ${TABULEIROS.META} em ${TABULEIROS.POR[m.antes].nome} para abrir` };
+  if (a.tam && !MAPAS[a.tam] && a.tam !== 'cresce') return { ok: false, error: 'tamanho: cresce|' + Object.keys(MAPAS).join('|') };
   if (a.levar && !campanha.premio[a.levar]) return { ok: false, error: 'você não tem essa torre pronta' };
-  G.nivel = m.g; PROXIMA = { forma: m.id, levar: a.levar || null }; const r = executa({ type: 'reset', who: a.who });
-  say('sistema', `Tabuleiro ${m.nome} (${TABULEIROS.GRUPOS[m.g].nome}): vença o chefe da horda ${TABULEIROS.META}`); return { ...r, forma: m.id };
+  const quer = a.tam || G.mapaProx, tam = TABULEIROS.tamanhos(m.id).includes(quer) ? quer : TABULEIROS.padrao(m.id); if (a.tam) G.mapaProx = a.tam; // o tamanho escolhido fica para as próximas, em qualquer tabuleiro
+  G.nivel = m.g; PROXIMA = { forma: m.id === 'classico' || tam === 'g' ? m.id : m.id + ':' + tam, levar: a.levar || null }; const r = executa({ type: 'reset', who: a.who });
+  say('sistema', `Tabuleiro ${m.nome} (${TABULEIROS.GRUPOS[m.g].nome}, ${tam === 'cresce' ? 'cresce' : MAPAS[tam].nome}): vença o chefe da horda ${TABULEIROS.META}`); return { ...r, forma: m.id };
 }
 // a torre pronta que veio para esta partida e ainda não foi colocada
 const naMao = tipo => { const m = G.levar && TABULEIROS.POR[G.levar]; return m && (!tipo || m.premio.tipo === tipo) ? m.premio : null; };
@@ -323,16 +325,18 @@ const naMao = tipo => { const m = G.levar && TABULEIROS.POR[G.levar]; return m &
 const prontaNaTela = k => { const p = naMao(k); if (!p) return {}; const t = novaTorre(0, k, 0, 0); t.lvl = p.estagio - 1; calcula(t); return { liberada: true, comprada: true, cost: 0, pronta: p.estagio, range: Math.round(t.range) }; };
 function venceTabuleiro() {
   if (!FORMA || G.venceu || G.desafio || G.wave !== TABULEIROS.META) return;
-  G.venceu = 1; const m = FORMA, v = campanha.venceu[m.id], abriu = !v && m.depois, ganhou = !campanha.premio[m.id];
-  campanha.venceu[m.id] = { vezes: (v ? v.vezes : 0) + 1, vidas: Math.max(+G.lives.toFixed(1), v ? v.vidas : 0), tempo: Math.min(Math.round(G.time), v ? v.tempo : Infinity) }; campanha.premio[m.id] = 1; gravaCampanha();
+  G.venceu = 1; const m = FORMA, id = m.base, tam = G.mapaModo, v = campanha.venceu[id], abriu = !v && m.depois, ganhou = !campanha.premio[id], soma = u => ({ vezes: (u ? u.vezes : 0) + 1, vidas: Math.max(+G.lives.toFixed(1), u ? u.vidas : 0), tempo: Math.min(Math.round(G.time), u ? u.tempo : Infinity) });
+  // por = as marcas de cada tamanho. Vitória guardada antes disso foi no tamanho padrão
+  const por = v ? v.por || { [TABULEIROS.padrao(id)]: { vezes: v.vezes, vidas: v.vidas, tempo: v.tempo } } : {};
+  campanha.venceu[id] = { ...soma(v), por: { ...por, [tam]: soma(por[tam]) } }; campanha.premio[id] = 1; (campanha.ganho || (campanha.ganho = {}))[id] = tam; gravaCampanha(); // ganho = em que tamanho a última torre pronta foi ganha
   if (G.humano) G.auto = false; // a festa não pode ser atropelada pela horda 101
-  ev({ type: 'vitoria', forma: m.id, vidas: +G.lives.toFixed(1), tempo: Math.round(G.time), abriu: abriu || null, ganhou }); say('sistema', `VITÓRIA em ${m.nome}! Chefe da horda ${TABULEIROS.META} vencido`);
+  ev({ type: 'vitoria', forma: id, tam, vidas: +G.lives.toFixed(1), tempo: Math.round(G.time), abriu: abriu || null, ganhou }); say('sistema', `VITÓRIA em ${m.nome}! Chefe da horda ${TABULEIROS.META} vencido`);
 }
-function anotaRecorde() { if (FORMA && !G.desafio && !(campanha.recorde[FORMA.id] >= G.wave)) { campanha.recorde[FORMA.id] = G.wave; gravaCampanha(); } }
+function anotaRecorde() { if (!FORMA || G.desafio) return; const k = TABULEIROS.chave(FORMA.base, G.mapaModo); if (!(campanha.recorde[k] >= G.wave)) { campanha.recorde[k] = G.wave; gravaCampanha(); } }
 
 function reset() {
   const forma = DIA ? null : PROXIMA ? PROXIMA.forma : G ? G.forma || null : null, levar = !DIA && PROXIMA ? PROXIMA.levar : null; PROXIMA = null; // recomeçar fica no mesmo tabuleiro
-  const mapaProx = G ? G.mapaProx : 'cresce', mapaModo = DIA || forma && forma !== 'classico' ? 'g' : mapaProx, mapa = MAPAS[mapaModo] ? mapaModo : 'p'; poeArea(mapa, forma); // o desafio do dia é sempre no mapa inteiro
+  const mapaProx = G ? G.mapaProx : 'cresce', mapaModo = DIA ? 'g' : forma && forma !== 'classico' ? TABULEIROS.POR[forma].tam : mapaProx, mapa = MAPAS[mapaModo] ? mapaModo : 'p'; poeArea(mapa, forma); // o desafio do dia é sempre no mapa inteiro
   const recorde = G ? G.recorde : 0, recordeAntigo = G ? G.recordeAntigo : 0, antes = G && G.desafio;
   G = { forma, levar, venceu: 0, mapaProx, mapaModo, mapa, velhas: [], escala: ESCALA, curva: 2, duro: 1, duplas: true, loja: 1, liberadas: [], tempera: 0, temperado: 0, brava: false, bravaNaHorda: false, medalhas: {}, perdasBloco: 0, medDesde: 1, alem: 1, chefes: 1, entulhos: [], congela: 0, nivel: G ? G.nivel || 'normal' : 'normal', oferenda: 0, guia: {}, vazou: 0, vazados: {}, registro: 0, almas: 0, vidasMago: 0, coracoes: 3, boost: semCargas(), tick: 0, time: 0, phase: 'idle', wave: 1, money: 140, lives: G && G.nivel === 'dificil' ? VIDAS_DURO : 20, speed: G ? G.speed || 1 : 1, humano: G ? G.humano : true, estrutura: null, auto: false, nextId: 1, seq: 0, towers: [], zombies: [], queue: [], spawnT: 0, events: [], log: [], stats: { kills: 0, leaked: 0 }, over: null, pensando: '', narracao: '', narraN: 0, audio: null, dicas: [], pressao: 1, avanco: 0, ultimoAvanco: null, recorde, recordeAntigo, porTipo: Object.fromEntries(Object.keys(TOWERS).map(k => [k, { dano: 0, abates: 0, gasto: 0 }])), occ: Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => muro(c, r) ? -2 : 0)) };
   if (DIA) comecaDesafio(antes);
@@ -364,7 +368,7 @@ function canPlace(type, c, r, mover) {
   if (!mover && !pronta && !comprada(type)) return `compre a torre ${d.nome} antes ($${GRANA(d.libera)})`;
   if (!Number.isInteger(c) || !Number.isInteger(r) || !inb(c, r)) return `fora do mapa (col 0..${COLS - 1}, row 0..${ROWS - 1})`;
   if ((c === SPAWN[0] && r === SPAWN[1]) || (c === EXIT[0] && r === EXIT[1])) return 'casa da entrada/saída é livre';
-  if (muro(c, r)) return c < area.c0 || c > area.c1 || r < area.r0 || r > area.r1 ? 'fora do mapa: ele ainda vai crescer até aí' : recorte(c, r) ? 'aqui é pedra do tabuleiro, torre não entra' : 'é o muro lateral, torre não entra aí';
+  if (muro(c, r)) return c < area.c0 || c > area.c1 || r < area.r0 || r > area.r1 ? G.mapaModo === 'cresce' ? 'fora do mapa: ele ainda vai crescer até aí' : 'fora do mapa' : recorte(c, r) ? 'aqui é pedra do tabuleiro, torre não entra' : 'é o muro lateral, torre não entra aí';
   const era = G.occ[r][c]; if (era === ENTULHO) return 'aqui tem entulho: toque para reconstruir'; if (G.zombies.some(z => z.mola && (z.mola.fase === 'mira' || z.mola.fase === 'voo') && z.mola.c === c && z.mola.r === r)) return 'o Barão Mola vai cair aqui'; if (era && era !== VELHA) return G.desafio && G.desafio.pedras.some(([x, y]) => x === c && y === r) ? 'aqui tem uma pedra' : 'já tem torre aqui';
   if (!mover && !pronta && G.money < d.cost) return `dinheiro insuficiente (custa ${d.cost}, tem ${G.money})`;
   for (const z of G.zombies.filter(z => !z.voa)) { const zc = Math.floor(z.x / CS), zr = Math.floor(z.y / CS); if ((zc === c && zr === r) || (z.tc === c && z.tr === r)) return 'tem um zumbi nessa casa'; }

@@ -1,6 +1,6 @@
 // Booster Reorganizar: testa vários desenhos de labirinto, distribui as torres pelos dados de cada uma e fica com o que
 // mais machuca: dano por segundo x tempo que o bicho passa no alcance. O caminho nunca fica mais curto do que estava.
-import { caminho } from './improvisa.js?v=9dd7832903';
+import { caminho } from './improvisa.js?v=7ee10007d0';
 const CS = 40;
 
 // pedra do desafio do dia é parede que já está no mapa: nenhum desenho pode pôr torre em cima

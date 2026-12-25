@@ -1,7 +1,7 @@
 // Estátua da carta: a torre escolhida em pé num pedestal, girando devagar, com luz de estúdio e sombra.
 // Tem um desenhista próprio e pequeno, criado só na primeira vez que uma carta aparece. Sem WebGL sobrando, poe() devolve false e fica a foto.
-import { T, materialUnico, PI, PI2 } from './kit.js?v=9dd7832903';
-import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=9dd7832903';
+import { T, materialUnico, PI, PI2 } from './kit.js?v=7ee10007d0';
+import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=7ee10007d0';
 
 const RAIO = .85, ELEV = 23 * PI / 180, N = 1000, GUARDA = 10;
 export function criaEstatua({ leve = false } = {}) {

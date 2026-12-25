@@ -1,24 +1,24 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=9dd7832903';
-import { criaImagem } from './imagem.js?v=9dd7832903';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=9dd7832903';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=9dd7832903';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=9dd7832903';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=9dd7832903';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=9dd7832903';
-import { som, somEvolucao, ligarSom } from './som.js?v=9dd7832903';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=9dd7832903';
-import { materialUnico } from './kit.js?v=9dd7832903';
-import { POSES } from './pensador.js?v=9dd7832903';
-import { comEspera } from './pensador.js?v=9dd7832903';
-import { criaEstatua } from './estatua.js?v=9dd7832903';
-import { criaPainel } from './painel.js?v=9dd7832903';
-import { criaParidade } from './paridade.js?v=9dd7832903';
-import './falas.js?v=9dd7832903';
-import './locutor.js?v=9dd7832903';
-import './estilo.js?v=9dd7832903';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=9dd7832903';
-import { volumeFala, abaixa } from './som.js?v=9dd7832903';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=7ee10007d0';
+import { criaImagem } from './imagem.js?v=7ee10007d0';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=7ee10007d0';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=7ee10007d0';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=7ee10007d0';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=7ee10007d0';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=7ee10007d0';
+import { som, somEvolucao, ligarSom } from './som.js?v=7ee10007d0';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=7ee10007d0';
+import { materialUnico } from './kit.js?v=7ee10007d0';
+import { POSES } from './pensador.js?v=7ee10007d0';
+import { comEspera } from './pensador.js?v=7ee10007d0';
+import { criaEstatua } from './estatua.js?v=7ee10007d0';
+import { criaPainel } from './painel.js?v=7ee10007d0';
+import { criaParidade } from './paridade.js?v=7ee10007d0';
+import './falas.js?v=7ee10007d0';
+import './locutor.js?v=7ee10007d0';
+import './estilo.js?v=7ee10007d0';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=7ee10007d0';
+import { volumeFala, abaixa } from './som.js?v=7ee10007d0';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -803,7 +803,7 @@ el('s-wave').onclick = () => { const x = S?.xp; if (x) recado(x.tem >= x.quer ? 
 const MAPA = { cresce: 'Cresce', p: 'Pequeno', m: 'Médio', g: 'Grande' };
 el('b-mapa').onclick = () => {
   const m = S.mapa, agora = S.wave === 1 && !S.towers.length, muda = modo => async () => { const r = await joga({ type: 'mapa', modo }); if (r.ok) aviso(agora ? 'Mapa: ' + MAPA[modo] : `Mapa ${MAPA[modo]} no próximo jogo novo`, true); };
-  pergunta('Tamanho do mapa', (agora ? '' : 'A partida de agora não muda: vale quando você começar um jogo novo. ') + (m.falta ? `Seu mapa fica ${m.falta.nome} ao vencer um chefe com ${m.falta.quer} de XP: você tem ${m.falta.tem}. Cada bicho abatido vale 1.` : 'Cresce: começa pequeno e aumenta conforme você abate bichos e vence chefes. Nos outros, o tamanho fica fixo.'), Object.entries(MAPA).filter(([k]) => k !== 'm').map(([k, n]) => [(m.prox === k ? '✔ ' : '') + n, m.prox === k ? 'ok' : '', muda(k)]));
+  pergunta('Tamanho do mapa', (agora ? '' : 'A partida de agora não muda: vale quando você começar um jogo novo. ') + (m.falta ? `Seu mapa fica ${m.falta.nome} ao vencer um chefe com ${m.falta.quer} de XP: você tem ${m.falta.tem}. Cada bicho abatido vale 1.` : 'Cresce: começa pequeno e aumenta conforme você abate bichos e vence chefes. Nos outros, o tamanho fica fixo.'), Object.entries(MAPA).map(([k, n]) => [(m.prox === k ? '✔ ' : '') + n, m.prox === k ? 'ok' : '', muda(k)]));
 };
 // o link já leva o aparelho e a horda preenchidos; a pessoa só conta o que achou
 el('b-opina').onclick = () => {
@@ -887,9 +887,9 @@ inicio.then(({ horda, torres, dia }) => {
 });
 window.LAB = { C, fx, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=9dd7832903'); // botão de detalhes da horda
+import('./previsao.js?v=7ee10007d0'); // botão de detalhes da horda
 
-import('./recolher.js?v=9dd7832903'); // celular deitado: recolher os painéis
-import('./camera.js?v=9dd7832903'); // câmera no bicho da frente
-import('./cardhorda.js?v=9dd7832903'); // card da horda no celular em pé
-import('./tutorial.js?v=9dd7832903'); // primeira partida: três flechas e o play
+import('./recolher.js?v=7ee10007d0'); // celular deitado: recolher os painéis
+import('./camera.js?v=7ee10007d0'); // câmera no bicho da frente
+import('./cardhorda.js?v=7ee10007d0'); // card da horda no celular em pé
+import('./tutorial.js?v=7ee10007d0'); // primeira partida: três flechas e o play

@@ -26,13 +26,41 @@
     { id: 'osso', g: 'dificil', nome: 'Osso', diz: 'Dois salões e um cabo de 3 casas', tem: (c, r) => c <= 4 || c >= 17 ? r >= 2 && r <= 11 : r >= 5 && r <= 7, e: 6, s: 6 },
     { id: 'taca', g: 'dificil', nome: 'Taça', diz: 'Largo na entrada, estreito até perto do fim', tem: (c, r) => c <= 7 ? Math.abs(r - 6.5) < 5 - Math.max(0, c - 4) : c <= 16 ? Math.abs(r - 6.5) < 2 : Math.abs(r - 6.5) < 3, e: 6, s: 7 },
   ];
+  // Tamanhos menores: o mesmo desenho sem estas colunas e linhas, [[colunas], [linhas]]. Foram procuradas para manter as mesmas paredes, os mesmos lagos e
+  // passagem de 2 casas ou mais. O Grande é o tabuleiro inteiro. O Clássico não entra aqui: é um retângulo, e o tamanho dele é só a janela.
+  const TAMANHOS = { p: { nome: 'Pequeno', c: 4, r: 2 }, m: { nome: 'Médio', c: 2, r: 1 }, g: { nome: 'Grande', c: 0, r: 0 } };
+  const TIRA = {
+    serpentina: { m: [[2, 3, 4, 18], [4, 9]], p: [[2, 3, 4, 9, 16, 17, 18, 20], [2, 5, 8, 9]] },
+    ondas: { m: [[5, 6, 12, 16], [2, 8]], p: [[5, 6, 9, 14, 15, 16, 18, 19], [1, 2, 8, 11]] },
+    colunas: { m: [[2, 8, 10, 16], [4, 10]], p: [[2, 3, 4, 15, 16, 17, 18, 19], [1, 4, 9, 12]] },
+    vaivem: { m: [[4, 8, 13, 17], [5, 8]], p: [[4, 5, 7, 9, 12, 14, 16, 17], [1, 5, 8, 12]] },
+    lagos: { m: [[4, 7, 14, 17], [4, 9]], p: [[2, 5, 7, 8, 13, 14, 16, 19], [4, 5, 8, 9]] },
+    caracol: { m: [[6, 8, 13, 15], [3, 6]], p: [[2, 4, 7, 8, 9, 12, 14, 19], [1, 5, 6, 11]] },
+    ilhas: { m: [[3, 8, 13, 18], [3, 8]], p: [[4, 5, 6, 9, 10, 18, 19, 20], [2, 5, 8, 11]] },
+    ampulheta: { m: [[2, 10, 11, 19], [1, 12]], p: [[2, 6, 9, 10, 11, 12, 15, 19], [1, 4, 9, 12]] },
+    anel: { m: [[3, 6, 15, 18], [5, 8]], p: [[2, 7, 8, 9, 12, 13, 14, 19], [3, 5, 8, 10]] },
+    xis: { m: [[3, 8, 13, 18], [6, 7]], p: [[1, 2, 7, 10, 11, 14, 19, 20], [1, 5, 8, 12]] },
+    trevo: { m: [[6, 8, 13, 15], [3, 10]], p: [[1, 5, 7, 9, 12, 14, 17, 19], [2, 5, 8, 11]] },
+    desfiladeiro: { m: [[3, 8, 13, 18], [4, 9]], p: [[2, 4, 7, 9, 12, 15, 17, 20], [2, 4, 9, 11]] },
+    raio: { m: [[3, 9, 14, 18], [1, 8]], p: [[2, 5, 8, 9, 12, 14, 17, 19], [1, 3, 8, 12]] },
+    diamante: { m: [[2, 7, 14, 19], [4, 9]], p: [[2, 4, 7, 10, 11, 14, 17, 19], [1, 2, 11, 12]] },
+    ilhotas: { m: [[3, 4, 17, 18], [3, 9]], p: [[2, 4, 5, 6, 11, 12, 19, 20], [2, 5, 8, 11]] },
+    osso: { m: [[5, 8, 13, 16], [3, 9]], p: [[5, 6, 7, 9, 12, 14, 15, 16], [1, 3, 9, 12]] },
+    taca: { m: [[2, 9, 12, 15], [1, 12]], p: [[2, 4, 9, 10, 12, 13, 15, 19], [1, 3, 10, 12]] },
+  };
   const POR = {};
   for (const m of LISTA) {
     const irmaos = LISTA.filter(x => x.g === m.g), i = irmaos.indexOf(m); POR[m.id] = m;
     m.antes = i ? irmaos[i - 1].id : null; m.depois = irmaos[i + 1] ? irmaos[i + 1].id : null;
     m.premio = { tipo: PREMIOS[i], estagio: GRUPOS[m.g].estagio };
     m.casa = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => c > 0 && r > 0 && c < COLS - 1 && r < ROWS - 1 && !!m.tem(c, r)));
-    m.casas = m.casa.flat().filter(Boolean).length;
+    m.casas = m.casa.flat().filter(Boolean).length; m.base = m.id; m.tam = 'g';
+    // o menor é outro tabuleiro para as regras ('anel:p'), com a campanha do tabuleiro de base
+    for (const [t, [cols, lins]] of Object.entries(TIRA[m.id] || {})) {
+      const { c: dc, r: dr } = TAMANHOS[t], C = Array.from({ length: COLS - 2 }, (_, i) => i + 1).filter(c => !cols.includes(c)), R = Array.from({ length: ROWS - 2 }, (_, i) => i + 1).filter(r => !lins.includes(r));
+      const casa = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => !!(R[r - dr - 1] && C[c - dc - 1] && m.casa[R[r - dr - 1]][C[c - dc - 1]])));
+      POR[m.id + ':' + t] = { ...m, id: m.id + ':' + t, tam: t, casa, casas: casa.flat().filter(Boolean).length, e: R.indexOf(m.e) + dr + 1, s: R.indexOf(m.s) + dr + 1 };
+    }
   }
   const pedra = (id, c, r) => !!POR[id] && c > 0 && r > 0 && c < COLS - 1 && r < ROWS - 1 && !POR[id].casa[r][c];
   // pedra longe de qualquer casa: não se vê muralha ali, só o vazio
@@ -44,5 +72,9 @@
     const [c0, r0, c1, r1] = mapa ? mapa.area : [0, 0, COLS - 1, ROWS - 1], livre = (c, r) => c > c0 && c < c1 && r > r0 && r < r1 && !pedra(mapa && mapa.forma, c, r);
     return path.find(([c, r], i) => c >= c0 + 4 && path[i - 1] && path[i + 1] && path[i - 1][1] === r && path[i + 1][1] === r && livre(c, r - 1) && livre(c, r + 1) && [-1, 1].some(l => [-1, 0, 1].every(d => livre(c + d, r + 2 * l)))) || null;
   };
-  raiz.TABULEIROS = { trio, LISTA, GRUPOS, POR, pedra, vazio, aberto, META: 100 };
+  // tamanho: 'cresce' (só o Clássico), 'p', 'm' ou 'g'. O padrão é o de sempre: o Clássico cresce e os outros abrem inteiros
+  const padrao = id => id === 'classico' ? 'cresce' : 'g', tamanhos = id => id === 'classico' ? ['cresce', 'p', 'm', 'g'] : [...Object.keys(TIRA[id] || {}).reverse(), 'g'];
+  // a chave do recorde: o tamanho padrão usa o nome do tabuleiro, como nos recordes antigos
+  const chave = (id, tam) => tam === padrao(id) ? id : id + ':' + tam;
+  raiz.TABULEIROS = { trio, TAMANHOS, padrao, tamanhos, chave, LISTA, GRUPOS, POR, pedra, vazio, aberto, META: 100 };
 })(globalThis);
