@@ -1,6 +1,6 @@
 // Chefes novos: Barão Mola (pula-pula) e Rainha Zum-Zum (voadora), com a vespa e a formiga dela, e o entulho da torre esmagada.
 // Medidas em raios do bicho. O rosto olha para (0, .52, .85), onde fica a câmera.
-import { Obra, M, mat, luz, PI, PI2 } from './kit.js?v=89a0c595b6';
+import { Obra, M, mat, luz, PI, PI2 } from './kit.js?v=52a1f09f28';
 const S = Math.sin, C = Math.cos, lim = v => v < 0 ? 0 : v > 1 ? 1 : v, F = (c, e = .2) => mat(c, .55, 0, e), PRETO = mat('#14101a', .35);
 const cache = {};
 // mesmas partes móveis do resto dos bichos: [tipo, peso, fase, medida]

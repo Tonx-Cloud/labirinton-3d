@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=89a0c595b6';
-import './lotes.js?v=89a0c595b6';
-import './antidotos.js?v=89a0c595b6';
-import './carac.js?v=89a0c595b6';
-import './caminhos.js?v=89a0c595b6';
-import './guia.js?v=89a0c595b6';
-import './mapas.js?v=89a0c595b6';
-import { reorganiza } from './magia.js?v=89a0c595b6';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=89a0c595b6';
-import { caminho as rota } from './improvisa.js?v=89a0c595b6';
+import './torres.js?v=52a1f09f28';
+import './lotes.js?v=52a1f09f28';
+import './antidotos.js?v=52a1f09f28';
+import './carac.js?v=52a1f09f28';
+import './caminhos.js?v=52a1f09f28';
+import './guia.js?v=52a1f09f28';
+import './mapas.js?v=52a1f09f28';
+import { reorganiza } from './magia.js?v=52a1f09f28';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=52a1f09f28';
+import { caminho as rota } from './improvisa.js?v=52a1f09f28';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -167,10 +167,20 @@ function guardaBloco() { if (G.desafio) return; bloco = foto(); blocoHorda = G.w
 function limpaBloco() { if (!bloco) return; bloco = null; blocoHorda = 0; postMessage({ bloco: '' }); }
 // partida que a pessoa mandou guardar: uma só, separada do salvamento automático
 let ponto = null, contada = null, conta = null; const resumo = p => { if (p === contada) return conta; contada = p; try { const d = JSON.parse(p); conta = d && d.regras === REGRAS ? { horda: d.G.wave, torres: d.G.towers.length } : null; } catch (e) { conta = null; } return conta; };
+// por que uma partida salva não abre; null = abre
+function defeito(texto) {
+  let d; try { d = JSON.parse(texto); } catch (e) { return 'cortada'; }
+  if (!d || typeof d !== 'object') return 'cortada'; if (d.regras !== REGRAS) return 'regras'; if (!d.G || !Array.isArray(d.G.towers) || !(d.G.wave > 0)) return 'cortada';
+  return d.G.towers.some(t => !TOWERS[t.type]) ? 'torre' : null;
+}
+// o que a página conta de uma partida guardada, mesmo da que não abre
+const olhaPartida = texto => ({ motivo: defeito(texto), horda: +(/"wave":([0-9]+)/.exec(texto) || [])[1] || 0 });
+// devolve por que não abriu (a partida em jogo fica zerada) ou null. Quem chama decide o que fazer com o texto: aqui nada é descartado
 function carregar(texto) {
-  try { const d = JSON.parse(texto); if (d.regras !== REGRAS || !d.G.towers) return; paraEscalaNova(d.G); const zero = G.porTipo; Object.assign(G, d.G); G.curva = d.G.curva || 1; Object.assign(G, camposNovos(d.G)); G.porTipo = { ...zero, ...d.G.porTipo }; poeArea(G.mapa); if (!d.G.occ) { G.occ = ocupacao(); for (const t of G.towers) G.occ[t.r][t.c] = t.id; } // foto sem a grade: refaz pelas torres
+  const ruim = defeito(texto); if (ruim) return ruim;
+  try { const d = JSON.parse(texto); paraEscalaNova(d.G); const zero = G.porTipo; Object.assign(G, d.G); G.curva = d.G.curva || 1; Object.assign(G, camposNovos(d.G)); G.porTipo = { ...zero, ...d.G.porTipo }; poeArea(G.mapa); if (!d.G.occ) { G.occ = ocupacao(); for (const t of G.towers) G.occ[t.r][t.c] = t.id; } // foto sem a grade: refaz pelas torres
     const b = d.G.boost || {}; G.boost = { cargas: { ...semCargas().cargas, ...b.cargas }, ate: { ...semCargas().ate, ...b.ate } }; for (const id of ['quarentena', 'vitamina']) if (!(id in (b.cargas || {})) && G.wave >= BOOSTERS[id].unlock) G.boost.cargas[id] = 1; // booster novo numa partida antiga começa com 1
-    for (const t of G.towers) calcula(t); recompute(); J.vagas = new Set(d.vagas || []); } catch (e) { reset(); }
+    for (const t of G.towers) calcula(t); recompute(); J.vagas = new Set(d.vagas || []); return null; } catch (e) { reset(); return 'erro'; }
 }
 // ---------- torres: os números saem sempre do estágio + o que foi absorvido - os efeitos dos inimigos ----------
 function novaTorre(id, type, c, r) {
@@ -1197,9 +1207,9 @@ function executa(a) {
       G.mapaProx = a.modo; if (G.wave === 1 && !G.towers.length && G.phase === 'idle' && !G.over) reset(); return { ok: true, modo: a.modo, ja: G.mapaModo === a.modo && G.wave === 1 && !G.towers.length };
     case 'comeca': return comecaTabuleiro(a);
     case 'reset': reset(); J.vagas.clear(); J.absorveu = 0; limpaBloco(); return { ok: true };
-    case 'bloco': { if (!bloco || blocoHorda > G.wave) return { ok: false, error: 'não há ponto guardado' }; const recorde = G.recorde, humano = G.humano, foi = JSON.parse(bloco), pronta = (foi.G || foi).levar; if (pronta && !campanha.premio[pronta]) { campanha.premio[pronta] = 1; gravaCampanha(); } reset(); carregar(bloco); G.recorde = Math.max(G.recorde, recorde); G.humano = humano; G.auto = false; salvar(); say(who, `voltou para a horda ${G.wave}`); return { ok: true, horda: G.wave }; }
+    case 'bloco': { if (!bloco || blocoHorda > G.wave) return { ok: false, error: 'não há ponto guardado' }; if (defeito(bloco)) return { ok: false, error: 'o ponto guardado não abre nesta versão do jogo' }; const recorde = G.recorde, humano = G.humano, foi = JSON.parse(bloco), pronta = (foi.G || foi).levar; if (pronta && !campanha.premio[pronta]) { campanha.premio[pronta] = 1; gravaCampanha(); } reset(); carregar(bloco); G.recorde = Math.max(G.recorde, recorde); G.humano = humano; G.auto = false; salvar(); say(who, `voltou para a horda ${G.wave}`); return { ok: true, horda: G.wave }; }
     case 'guardar': ponto = foto(); postMessage({ ponto }); return { ok: true, ...resumo(ponto) };
-    case 'voltar': { if (!ponto) return { ok: false, error: 'não há partida salva' }; const recorde = G.recorde, humano = G.humano; reset(); carregar(ponto); G.recorde = Math.max(G.recorde, recorde); G.humano = humano; limpaBloco(); return { ok: true, ...resumo(ponto) }; }
+    case 'voltar': { if (!ponto) return { ok: false, error: 'não há partida salva' }; const recorde = G.recorde, humano = G.humano, antes = foto(); if (defeito(ponto)) return { ok: false, error: 'a partida salva não abre nesta versão do jogo; ela continua guardada' }; reset(); if (carregar(ponto)) { carregar(antes); return { ok: false, error: 'a partida salva não abre nesta versão do jogo; ela continua guardada' }; } G.recorde = Math.max(G.recorde, recorde); G.humano = humano; limpaBloco(); return { ok: true, ...resumo(ponto) }; }
   }
   return { ok: false, error: 'ação desconhecida: ' + a.type };
 }
@@ -2055,11 +2065,13 @@ function preve(partida) {
   return { venceu: !G.over && G.wave > n, perdeu: vidas - Math.max(0, G.lives), vidas };
 }
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
+let andaRobo = false;
 const RESPONDE = {
-  inicio: ({ partida, guardada, bloco, desafio, campanha: ganhos }) => { try { Object.assign(campanha, JSON.parse(ganhos || '{}')); } catch (e) {} DIA = desafio || null; reset(); if (partida) carregar(partida);
+  confere: olhaPartida,
+  inicio: ({ partida, guardada, bloco: ini, desafio, campanha: ganhos }) => { try { Object.assign(campanha, JSON.parse(ganhos || '{}')); } catch (e) {} DIA = desafio || null; reset(); passos.length = 0; bloco = null; blocoHorda = 0; J.vagas.clear(); const recusa = partida ? carregar(partida) : null;
     // desafio de outro dia só continua se estava no meio; senão vem o de hoje
     if (DIA && (!G.desafio || G.desafio.dia !== DIA && (G.over || G.wave === 1 && !G.towers.length))) reset();
-    G.humano = true; G.auto = false; ponto = DIA ? null : guardada; if (bloco && !DIA) poeBloco(bloco); robo(); return { horda: G.wave, torres: G.towers.length, dia: G.desafio ? G.desafio.dia : null }; },
+    G.humano = true; G.auto = false; ponto = DIA ? null : guardada; if (ini && !DIA) poeBloco(ini); if (!andaRobo) { andaRobo = true; robo(); } return { recusa, horda: G.wave, torres: G.towers.length, dia: G.desafio ? G.desafio.dia : null }; },
   ativa: v => { ativa = v; return true; }, estado: () => ({ ...state(), pensa }), act: a => act(a), foto, preve: d => preve(d),
   pode: a => testa(a.type, a.col, a.row),
 };
