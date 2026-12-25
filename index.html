@@ -199,6 +199,7 @@ html.movel.movel.pe #sel.on:not(.baixo){top:126px}
 /* ficha da torre baixa: no rodapé (em pé) ou sobre a loja (deitado), com o tabuleiro e o alcance à vista */
 #sel :is(#ver,.ci){display:none}
 html.movel.movel #sel #ver{display:block;position:absolute;z-index:3;right:8px;top:74px;width:78px;height:48px;padding:0;white-space:nowrap;font-size:14px;font-weight:800;border-radius:12px}
+html.movel.deitado #abertura label{display:flex!important;align-items:center;gap:12px;margin:6px 0!important;white-space:nowrap}html.movel.deitado #abertura label input{flex:1;min-width:0;margin:0!important}html.movel.deitado #abertura ul{margin:6px 0 8px}
 html.movel.movel.deitado #sel #ver{top:64px;width:52px;height:52px;white-space:normal;font-size:13px;line-height:1.1}html.movel.movel.deitado #sel.on:not(.compacta) :is(.nome,.rot,.dps){padding-right:56px}
 /* a ficha aberta cabe inteira: quem cede altura é o palco */
 html.movel.movel.pe #sel.on:not(.compacta)>*{flex-shrink:0}html.movel.movel.pe #sel.on:not(.compacta)>.palco{flex:0 1 170px;height:auto;min-height:96px}html.movel.movel.pe #sel.on:not(.compacta){gap:7px}
@@ -293,6 +294,6 @@ html.movel.movel.pe .fam.trava::after{left:auto;right:3px;top:32px}html.movel.mo
  <div class="grade"><button id="b-guarda">💾 Salvar agora</button><button id="b-volta"></button><button id="b-novo">🆕 Jogo novo</button><button id="b-som">🔇 Som</button><button id="b-virar" title="virar a tela: em pé ou deitado"></button><a class="bt" id="m-galeria" href="evolucao.html" target="_blank">🏰 Torres e inimigos</a><button data-guia="1">📖 Guia dos inimigos</button><button data-vitrine="1">🛒 Loja de torres</button><button data-extras="1">⚒ Reforços e medalhas</button><button id="b-q" title="qualidade do 3D (tecla G)"></button><button id="b-live" title="enquadramento 16:9 (tecla L)">📺 Quadro 16:9</button><button id="b-auto">🔁 Hordas seguidas</button><button id="b-falas">🗯 Falas</button><button id="b-opina">💬 Mandar opinião</button></div>
  <div id="volumes"><label><span>🔊 Efeitos</span><input id="vol" type="range" min="0" max="100" step="5" value="50"><output></output></label><label id="l-musica" hidden><span>🎵 Música</span><input id="vol-musica" type="range" min="0" max="100" step="5" value="30"><output></output></label></div></div></div>
 <div id="pergunta"></div>
-<script src="lotes.js?v=54615053bd"></script><script src="torres.js?v=54615053bd"></script><script src="antidotos.js?v=54615053bd"></script><script src="carac.js?v=54615053bd"></script><script src="caminhos.js?v=54615053bd"></script><script src="guia.js?v=54615053bd"></script><script src="tela-caminhos.js?v=54615053bd"></script><script src="tela-guia.js?v=54615053bd"></script><script src="retratos2d.js?v=54615053bd" async></script>
-<script type="module" src="jogo/main.js?v=54615053bd"></script>
+<script src="lotes.js?v=8d8c26cf79"></script><script src="torres.js?v=8d8c26cf79"></script><script src="antidotos.js?v=8d8c26cf79"></script><script src="carac.js?v=8d8c26cf79"></script><script src="caminhos.js?v=8d8c26cf79"></script><script src="guia.js?v=8d8c26cf79"></script><script src="tela-caminhos.js?v=8d8c26cf79"></script><script src="tela-guia.js?v=8d8c26cf79"></script><script src="retratos2d.js?v=8d8c26cf79" async></script>
+<script type="module" src="jogo/main.js?v=8d8c26cf79"></script>
 </body></html>
