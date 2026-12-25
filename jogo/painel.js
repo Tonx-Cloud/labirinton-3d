@@ -79,6 +79,15 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
   }
   // tela em pé: a torre escolhida abre uma caixa por cima do mapa, com números, o que vem no próximo estágio e as ações
   let kCaixa = '';
+  // no celular a ficha abre baixa, para o tabuleiro e o alcance continuarem à vista; um toque abre inteira
+  let inteira = null; const dobrada = id => inteira === id ? '' : ' compacta';
+  const curta = t => `nível ${t.mae ? 'MÃE' : t.lvl + 1} · ${casa(t)}${t.type === 'support' && !t.mae ? '' : ` · alcance ${NOTA(t.range / 40)}`}`;
+  const VER = '<button id="ver"></button>';
+  function dobra(q, id) {
+    const v = q.querySelector('#ver'), poe = () => { v.textContent = q.classList.contains('compacta') ? '▲ tudo' : '▼ menos'; };
+    const troca = () => { inteira = q.classList.contains('compacta') ? id : null; q.classList.toggle('compacta', inteira !== id); q.scrollTop = 0; poe(); };
+    poe(); v.onclick = troca; q.onclick = e => { if (!e.target.closest('button') && (q.classList.contains('compacta') || e.target.closest('.palco'))) troca(); };
+  }
   // com o automático jogando a ficha é só de leitura: monta uma vez e troca só os números, para o toque não se perder no meio da horda
   const numeros = (t, up) => { const n = (r, v) => `<div><small>${r}</small>${v}</div>`; return (t.type === 'support' && !t.mae ? n('APOIA', t.cobre + ' torres') + n('RENDEU', '$' + num(t.ganhou)) : n('ALCANCE', NOTA(t.range / 40) + ' casas · ' + areaCasas(t.range)) + n('ABATES', num(t.kills))) + n('XP', num(t.xp) + (up ? ' / ' + num(up.xp) : '')); };
   const conta = (t, up) => { const S = pega(); return [!up && maestria(t), t.fundidas && `já absorveu ${t.fundidas}`, t.apoio && `apoiada: rapidez ${pct(t.apoio.vel)}`, t.suga && `suga ${fatia(t.suga)} da vida/s e o sugado leva +${Math.round(t.fraco * 100)}% de todas as torres`, t.suga && `próximo coração: ${S.almas[0]} de ${S.almas[1]} almas`, t.maldDura && `Maldição a cada ${t.maldCd} s`].filter(Boolean).join(' · '); };
@@ -87,26 +96,26 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
     const up = TOWERS[t.type].up[t.lvl], k = 'ler' + [t.id, t.lvl, t.mae, t.spec].join();
     if (k !== kCaixa) {
       kCaixa = k; q.style.setProperty('--b', cor(t.type, t.lvl)); q.style.setProperty('--f', COR[t.type]);
-      q.innerHTML = `<button id="fx" title="fechar">✕</button>${palco(t.type, t.lvl, t)}<div class="nome">${t.mae ? 'Torre Mãe' : ESTAGIOS[t.type][t.lvl]}</div>${resumo}<div class="nums"></div><div class="xpb"><i></i></div><p></p><div class="bts um">${ASSUMIR}</div>`;
-      poeEstatua(q, t.type, t.lvl, t); el('fx').onclick = () => seleciona(null); assume();
+      q.innerHTML = `<button id="fx" title="fechar">✕</button>${VER}${palco(t.type, t.lvl, t)}<div class="nome">${t.mae ? 'Torre Mãe' : ESTAGIOS[t.type][t.lvl]}</div><div class="ci"></div>${resumo}<div class="nums"></div><div class="xpb"><i></i></div><p></p><div class="bts um">${ASSUMIR}</div>`;
+      q.className = 'on ler' + dobrada(t.id); dobra(q, t.id); poeEstatua(q, t.type, t.lvl, t); el('fx').onclick = () => seleciona(null); assume();
     }
     // o robô muda torre de lugar: a casa e o lado da ficha acompanham sem refazer os botões
-    q.className = 'on ler' + (t.col < 11 ? ' baixo' : ''); const onde = q.querySelector('.casa'); if (onde && onde.lastChild.textContent !== casa(t)) onde.lastChild.textContent = casa(t);
-    poeResumo(q, t.type, t.lvl, t); const nums = q.querySelector('.nums'), h = numeros(t, up); if (nums.dataset.h !== h) nums.innerHTML = nums.dataset.h = h;
+    q.classList.add('on', 'ler'); q.classList.toggle('baixo', t.col < 11); const onde = q.querySelector('.casa'); if (onde && onde.lastChild.textContent !== casa(t)) onde.lastChild.textContent = casa(t);
+    const ci = q.querySelector('.ci'), c = curta(t); if (ci.textContent !== c) ci.textContent = c; poeResumo(q, t.type, t.lvl, t); const nums = q.querySelector('.nums'), h = numeros(t, up); if (nums.dataset.h !== h) nums.innerHTML = nums.dataset.h = h;
     q.querySelector('.xpb i').style.width = (up ? Math.min(100, 100 * t.xp / up.xp) : 100) + '%'; const p = q.querySelector('p'), txt = conta(t, up); p.textContent = txt; p.hidden = !txt;
   }
   function caixa(e) {
-    const S = pega(), q = el('sel'), t = e.clicada ? e.d : null; naCarta = e.anel ? { id: e.d.id, desde: cartaz.desde } : null; if (!t) { if (kCaixa) { kCaixa = ''; q.textContent = ''; q.className = ''; } return; }
+    const S = pega(), q = el('sel'), t = e.clicada ? e.d : null; naCarta = e.anel ? { id: e.d.id, desde: cartaz.desde } : null; if (!t) { if (kCaixa) { kCaixa = ''; inteira = null; q.textContent = ''; q.className = ''; } return; }
     if (!S.humano) { soLe(q, t); return; }
     const up = TOWERS[t.type].up[t.lvl], a = motivoSobe(t, up), b = motivoFusao(t), tr = treino(t, up), k = JSON.stringify([t.id, t.col, t.row, S.money >= tr, t.lvl, t.kills, t.dano, t.xp, t.fundidas, t.vizinhas_iguais, t.spec, a, b, t.maestria, t.mae_falta, t.mae_leva, armou(t.id), t.apoio, t.cobre, t.ganhou, TELACAM.chave(t, S), t.suga && S.almas[0]]); if (k === kCaixa) return; kCaixa = k;
-    q.className = 'on' + (t.col < 11 ? ' baixo' : ''); q.style.setProperty('--b', cor(t.type, t.lvl)); q.style.setProperty('--f', COR[t.type]);
-    q.innerHTML = `<button id="fx" title="fechar">✕</button>${palco(t.type, t.lvl, t)}<div class="nome">${t.mae ? 'Torre Mãe' : ESTAGIOS[t.type][t.lvl]}</div>${resumo}${TELACAM.bloco(t, S)}
+    q.className = 'on' + (t.col < 11 ? ' baixo' : '') + dobrada(t.id); q.style.setProperty('--b', cor(t.type, t.lvl)); q.style.setProperty('--f', COR[t.type]);
+    q.innerHTML = `<button id="fx" title="fechar">✕</button>${VER}${palco(t.type, t.lvl, t)}<div class="nome">${t.mae ? 'Torre Mãe' : ESTAGIOS[t.type][t.lvl]}</div><div class="ci">${curta(t)}</div>${resumo}${TELACAM.bloco(t, S)}
      <div class="nums">${numeros(t, up)}</div>
      <div class="xpb"><i style="width:${up ? Math.min(100, 100 * t.xp / up.xp) : 100}%"></i></div>${t.fundidas || !up || t.apoio || t.suga ? `<p>${conta(t, up)}</p>` : ''}
      <div class="bts"><button id="up" ${(tr ? S.money < tr : a) ? 'disabled' : ''}>${tr ? `🎓 Treinar $${num(tr)}<small>completa o XP para evoluir</small>` : `⬆ Evoluir${up ? ' $' + num(up.cost) : ''}${a ? `<small>${a}</small>` : ''}`}</button><button id="fu" ${b ? 'disabled' : ''}>Fundir ${t.vizinhas_iguais}<small>${b || 'cabem nesta torre'}</small></button><button id="vd">Vender +$${num(t.venda)}</button></div>
      <div class="bts um"><button id="tr">⇄ Trocar de lugar</button>${prontaMae(t) ? `<button id="mae" class="${armou(t.id) ? 'arma' : ''}">${textoMae(t)}</button>` : ''}</div>${faltaMae(t) ? `<p class="falta">${faltaMae(t)}</p>` : ''}
-     <div class="bts">${Object.entries(ANTIDOTOS).filter(([, x]) => x.torre === t.type).map(([id, x]) => `<button data-s="${id}" style="border:4px solid ${x.cor}" ${t.lvl < ANTIDOTO_NIVEL || t.spec === id ? 'disabled' : ''}>${t.spec === id ? '✔ ' : ''}${x.nome}${t.spec === id ? '' : ' $' + ANTIDOTO_CUSTO}<small>${t.lvl < ANTIDOTO_NIVEL ? 'só a partir do estágio ' + (ANTIDOTO_NIVEL + 1) : x.faz}</small></button>`).join('')}</div>`;
-    poeEstatua(q, t.type, t.lvl, t); poeResumo(q, t.type, t.lvl, t); const id = t.id; el('fx').onclick = () => seleciona(null); el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { joga({ type: 'sell', id }); seleciona(null); }; q.querySelectorAll('[data-s]').forEach(x => x.onclick = () => joga({ type: 'spec', id, spec: x.dataset.s }));
+     <div class="bts anti">${Object.entries(ANTIDOTOS).filter(([, x]) => x.torre === t.type).map(([id, x]) => `<button data-s="${id}" style="border:4px solid ${x.cor}" ${t.lvl < ANTIDOTO_NIVEL || t.spec === id ? 'disabled' : ''}>${t.spec === id ? '✔ ' : ''}${x.nome}${t.spec === id ? '' : ' $' + ANTIDOTO_CUSTO}<small>${t.lvl < ANTIDOTO_NIVEL ? 'só a partir do estágio ' + (ANTIDOTO_NIVEL + 1) : x.faz}</small></button>`).join('')}</div>`;
+    dobra(q, t.id); poeEstatua(q, t.type, t.lvl, t); poeResumo(q, t.type, t.lvl, t); const id = t.id; el('fx').onclick = () => seleciona(null); el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { joga({ type: 'sell', id }); seleciona(null); }; q.querySelectorAll('[data-s]').forEach(x => x.onclick = () => joga({ type: 'spec', id, spec: x.dataset.s }));
   }
 
   // ---------- placar das hordas: a atual com o poder de cada bicho, as duas seguintes resumidas ----------

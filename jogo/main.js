@@ -1,20 +1,20 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=390697224a';
-import { criaCena, QUALIDADES, X, Z } from './cena.js?v=390697224a';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=390697224a';
-import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=390697224a';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=390697224a';
-import { som, somEvolucao, ligarSom } from './som.js?v=390697224a';
-import { motor, act, inicio, guarda } from './ligacao.js?v=390697224a';
-import { materialUnico } from './kit.js?v=390697224a';
-import { POSES } from './pensador.js?v=390697224a';
-import { comEspera } from './pensador.js?v=390697224a';
-import { criaEstatua } from './estatua.js?v=390697224a';
-import { criaPainel } from './painel.js?v=390697224a';
-import { criaParidade } from './paridade.js?v=390697224a';
-import './falas.js?v=390697224a';
-import { vibra } from './aparelho.js?v=390697224a';
-import { volumeFala, abaixa } from './som.js?v=390697224a';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=9dfe70b629';
+import { criaCena, QUALIDADES, X, Z } from './cena.js?v=9dfe70b629';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=9dfe70b629';
+import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=9dfe70b629';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=9dfe70b629';
+import { som, somEvolucao, ligarSom } from './som.js?v=9dfe70b629';
+import { motor, act, inicio, guarda } from './ligacao.js?v=9dfe70b629';
+import { materialUnico } from './kit.js?v=9dfe70b629';
+import { POSES } from './pensador.js?v=9dfe70b629';
+import { comEspera } from './pensador.js?v=9dfe70b629';
+import { criaEstatua } from './estatua.js?v=9dfe70b629';
+import { criaPainel } from './painel.js?v=9dfe70b629';
+import { criaParidade } from './paridade.js?v=9dfe70b629';
+import './falas.js?v=9dfe70b629';
+import { vibra } from './aparelho.js?v=9dfe70b629';
+import { volumeFala, abaixa } from './som.js?v=9dfe70b629';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -561,14 +561,16 @@ let fimKey = '';
 const estatua = criaEstatua({ leve: C.Q.nome === 'Baixa' || C.Q.nome === 'Leve' });
 const painel = criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, modeloBicho, num, curto: num, emPe: () => V, caixinha, fixo, podeMexer, joga, aviso, pega: () => S, sel: () => sel, seleciona: id => { sel = id; }, trocar: id => { troca = id; sel = null; }, escolhe: k => { pick = k; } });
 const poe = (id, h) => { const q = el(id); if (q.dado !== h) q.innerHTML = q.dado = h; };
-const VELS = [1, 2, 4, 10]; let faseAnt = '';
+const VELS = [1, 2, 4, 10]; let faseAnt = '', velAntes = 1;
+const pausa = () => act({ type: 'speed', value: S.speed === 0 ? velAntes : 0 });
 let abriu = false;
 function hud() {
   // ao carregar o jogo o automático vem desligado (pedido do Ton); a janela de transmissão fica como está
   if (!abriu) { abriu = true; if (!par.has('live') && !par.has('vertical')) { if (!S.humano) act({ type: 'mao', on: true }); if (S.auto) act({ type: 'auto', on: false }); } }
   if (caixinha() && S.phase === 'running' && faseAnt === 'idle') sel = S.humano ? null : sel; faseAnt = S.phase;
   raiz.classList.toggle('jogando', !!S.humano); el('b-mao').className = S.humano ? '' : 'on'; el('quem').textContent = S.humano ? 'você joga' : S.estrutura ? 'Claude jogando · seu labirinto' : 'Claude jogando';
-  el('vel-ico').textContent = S.speed === 0 ? '⏸' : '▶▶'; el('vel-txt').textContent = S.speed === 0 ? 'pausado' : S.speed + 'x'; el('b-vel').className = S.speed > 1 ? 'on' : '';
+  if (S.speed > 0) velAntes = S.speed; el('vel-txt').textContent = velAntes + 'x'; el('b-vel').className = S.speed > 1 ? 'on' : '';
+  const parado = S.speed === 0, bp = el('b-pausa'); bp.classList.toggle('on', parado); bp.querySelector('small').textContent = parado ? 'parado' : 'pausa';
   el('s-money').textContent = '$' + num(S.money); poe('s-lives', `<i>♥<sup>${String(S.lives).replace('.', ',')}</sup></i>`); poe('s-cor', `<i class="${S.coracoes ? '' : 'gasto'}">✚<sup>${S.coracoes}</sup></i>`); poe('s-passos', `👣 ${S.path_steps}<small>passos</small>`); el('s-wave').textContent = 'Horda ' + S.wave; el('s-rec').textContent = '🏆 ' + S.recorde;
   el('s-path').textContent = 'caminho: ' + S.path_steps + ' passos' + (S.phase === 'running' ? ' · faltam ' + (S.queue_restante + S.zombies.length) + ' micróbios' : '');
   const bs = el('b-start'); bs.disabled = !!S.over; bs.classList.toggle('correndo', S.phase === 'running' && !S.auto); bs.classList.toggle('seguido', !!S.auto); if (bs.firstChild.textContent !== (S.auto ? '🔁' : '▶')) bs.firstChild.textContent = S.auto ? '🔁' : '▶'; el('b-auto').className = S.auto ? 'on' : '';
@@ -584,7 +586,17 @@ function hud() {
     if (l.c != null) { const [x, z] = casaXZ(l.c, l.r); if (m.startsWith('BLOQUEADO')) { fx.chao.onda(x, z, .5, 1, '#ff4b4b', .8); texto('BLOQUEADO', x, .8, z, '#ff7b7b'); } else if (m.startsWith('vendeu')) texto('+$' + num((m.match(/por \$(\d+)/) || [])[1] || 0), x, .8, z, '#ffd43b'); else if (m.startsWith('especializou')) { const a = Object.values(ANTIDOTOS).find(a => m.includes(' em ' + a.nome + ' ')); if (a) { fx.coluna.nova(x, z, a.cor, .5, 3); fx.chao.onda(x, z, .3, 1.6, a.cor, .9); texto('Antídoto: ' + a.nome, x, 1.1, z, a.cor, 'gde', 2); } } else if (m.startsWith('a ferrugem')) texto('FERRUGEM: -1 estágio', x, 1.1, z, '#ff9a4a', '', 2); }
   }
   const sv = S.salvo; el('b-volta').disabled = !sv; el('b-volta').textContent = sv ? `📂 Voltar à salva (horda ${sv.horda})` : '📂 Nenhuma partida salva'; el('b-guarda').disabled = !!S.over;
-  const kf = S.over ? S.over + S.coracoes + !!sv : ''; if (kf !== fimKey) { fimKey = kf; const f = el('fim'); f.style.display = S.over ? 'flex' : 'none'; if (S.over) { f.innerHTML = `<div class="cs">✚ ${S.coracoes}</div>${S.over}<small>${num(S.stats.kills)} abates · recorde: horda ${S.recorde}</small><div>${S.coracoes > 0 ? `<button id="rev">✚ Ressuscitar (${S.coracoes})</button>` : ''}${sv ? `<button id="fvolta">📂 Voltar à salva (horda ${sv.horda})</button>` : ''}<button id="novo">Jogo novo</button></div>`; el('novo').onclick = novo; if (sv) el('fvolta').onclick = volta; if (el('rev')) el('rev').onclick = () => act({ type: 'revive' }); } }
+  const d = S.over ? S.derrota : null, kf = S.over ? [S.over, S.coracoes, !!sv, d && d.bloco].join() : ''; if (kf !== fimKey) { fimKey = kf; const f = el('fim'); f.style.display = S.over ? 'flex' : 'none'; if (S.over) telaDaDerrota(f, d, sv); }
+}
+// a derrota explica o que aconteceu, só com o que o jogo anotou na horda
+function telaDaDerrota(f, d, sv) {
+  sel = null; painel.solta();
+  const vaz = d && d.vazaram.length ? `<section><h3>Quem vazou</h3>${d.vazaram.map((v, i) => `<div class="vz"><i data-v="${i}"></i><span><b>${num(v.n)}× ${v.nome}</b> −${num(v.vidas)} ♥</span></div>`).join('')}${d.mais ? `<p>e mais ${d.mais} tipo${d.mais > 1 ? 's' : ''}</p>` : ''}</section>` : '';
+  const t = d && d.torre, torre = t ? `<section><h3>Torre que mais bateu</h3><div class="vz"><i data-t></i><span><b>${t.estagio}</b> (${t.nome}), casa ${String.fromCharCode(64 + t.col)}${t.row}<br>${t.pct}% do dano da horda</span></div></section>` : '';
+  f.innerHTML = `<div class="ov">${S.over}</div><small>${num(S.stats.kills)} abates · recorde: horda ${S.recorde}</small><div class="dr">${vaz}${torre}${d ? `<section class="dica"><h3>Dica</h3><p>${d.dica}</p></section>` : ''}</div><div class="bt">${S.coracoes > 0 ? `<button id="rev">✚ Ressuscitar (${S.coracoes})</button>` : ''}${d && d.bloco ? `<button id="bloco">↻ Tentar de novo da horda ${d.bloco}</button>` : ''}${sv ? `<button id="fvolta">📂 Voltar à salva (horda ${sv.horda})</button>` : ''}<button id="novo">Jogo novo</button></div>`;
+  if (vaz) f.querySelectorAll('[data-v]').forEach(i => { const v = d.vazaram[+i.dataset.v]; i.append(fotoB(v.lote, v.bi)); });
+  if (torre) f.querySelector('[data-t]').append(fotoT(t.type, t.lvl));
+  el('novo').onclick = novo; if (sv) el('fvolta').onclick = volta; if (el('rev')) el('rev').onclick = () => act({ type: 'revive' }); if (el('bloco')) el('bloco').onclick = () => act({ type: 'bloco' });
 }
 // ---------- trocar de lugar: cada torre mostra quantas casas do caminho ficariam no alcance da escolhida ----------
 let troca = null, kTroca = '';
@@ -633,7 +645,7 @@ function clica(e) {
   const h = casaDe(e); if (!h) return; const hit = S.towers.find(t => t.col === h.c && t.row === h.r); if (hit) { painel.solta(); sel = hit.id; return; }
   const aberta = caixinha() && sel != null; sel = null; painel.solta(); if (aberta || !podeMexer()) return; joga({ type: 'place', tower: pick, col: h.c, row: h.r });
 }
-el('b-vel').onclick = () => act({ type: 'speed', value: VELS[(VELS.indexOf(S.speed) + 1) % VELS.length] }); el('b-start').onclick = () => play(); el('b-auto').onclick = () => act({ type: 'auto', on: !S.auto });
+el('b-vel').onclick = () => act({ type: 'speed', value: S.speed === 0 ? velAntes : VELS[(VELS.indexOf(S.speed) + 1) % VELS.length] }); el('b-pausa').onclick = pausa; el('b-start').onclick = () => play(); el('b-auto').onclick = () => act({ type: 'auto', on: !S.auto });
 // ---------- menu: o que se usa pouco; aberto, o jogo espera ----------
 function menu(abre) { motor('ativa', jogando && !abre && !document.hidden); el('menu').classList.toggle('on', abre); }
 el('b-menu').onclick = () => menu(!el('menu').classList.contains('on')); el('m-x').onclick = () => menu(false); el('menu').onclick = e => { if (e.target === el('menu')) menu(false); };
@@ -678,10 +690,13 @@ function arruma() { const c = raiz.classList; c.toggle('movel', movel); c.toggle
 el('b-virar').onclick = async () => { menu(false); if (!movel) return vira(!V); const alvo = V ? 'landscape' : 'portrait'; try { if (!document.fullscreenElement) await raiz.requestFullscreen(); await screen.orientation.lock(alvo); } catch (e) { aviso('Vire o celular: a tela acompanha'); } };
 let qual = 'alta'; function mudaQ(q) { qual = q; fx.part.taxa = C.qualidade(q).particulas; aoVer(); el('b-q').textContent = '🎨 Imagem: ' + QUALIDADES[q].nome; guarda.poe('q3d', q); }
 el('b-q').onclick = () => { const o = Object.keys(QUALIDADES); mudaQ(o[(o.indexOf(qual) + 1) % o.length]); };
-function escala() {
+function escala(soQuadro) {
   const b = document.body, f = fixo(), [W, H] = movel ? (V ? [540, Math.round(540 * innerHeight / innerWidth)] : [Math.round(540 * innerWidth / innerHeight), 540]) : V ? [1080, 1920] : [1600, 900]; let k = 1; b.style.width = movel ? W + 'px' : ''; b.style.height = movel ? H + 'px' : ''; if (f) { k = Math.min(innerWidth / W, innerHeight / H); b.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; } else b.style.transform = '';
-  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 172, w: W - 6, h: H - 172 - 108 } : (document.documentElement.classList.contains('recolhido') ? { x: 96, y: 4, w: W - 136, h: H - 8 } : { x: 190, y: 4, w: W - 190 - 208, h: H - 66 })) : V ? { x: 6, y: 232, w: 1068, h: 1516 } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
+  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; if (soQuadro !== true) C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 172, w: W - 6, h: H - 172 - Math.max(108, fichaBaixa().h) } : (document.documentElement.classList.contains('recolhido') ? { x: 96, y: 4, w: W - 96 - Math.max(40, fichaBaixa().w), h: H - 8 } : { x: 190, y: 4, w: W - 190 - 208, h: H - 66 })) : V ? { x: 6, y: 232, w: 1068, h: 1516 } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
 }
+// ficha baixa aberta: o tabuleiro se ajeita no espaço que sobra, para nada dele ficar escondido
+function fichaBaixa() { const q = el('sel'), b = q.classList.contains('compacta'); return { h: b ? q.offsetHeight + 6 : 0, w: b ? q.offsetWidth + 6 : 0 }; }
+let rodape = ''; new ResizeObserver(() => { const f = JSON.stringify(fichaBaixa()); if (f !== rodape) { rodape = f; escala(true); } }).observe(el('sel'));
 // tudo que está preso a um ponto do mapa acompanha a lente
 function aoVer() {
   const z1 = C.vista.z; poeChefe(); fx.part.u.uEsc.value = z1 * C.renderer.domElement.height / (2 * Math.tan(8.5 * PI / 180)); el('b-tudo').classList.toggle('on', mexido());
@@ -696,7 +711,7 @@ function poeChefe() {
   b.style.left = Math.max(r.x + w / 2, Math.min(r.x + r.w - w / 2, px)) + 'px'; b.style.top = Math.max(r.y + h, Math.min(r.y + r.h * (comZoom() ? .8 : 1), py)) + 'px'; // nunca sai do mapa
 }
 let live = guarda.le('live') !== '0'; el('b-live').onclick = () => { live = !live; guarda.poe('live', live ? '1' : '0'); arruma(); painel.refaz(); };
-addEventListener('resize', () => { if (movel && innerHeight > innerWidth !== V) vira(!V); else escala(); }); addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(); if (k === 'escape') { sel = troca = null; menu(false); el('pergunta').classList.remove('on'); painel.solta(); } else if (k && '1234567'.includes(k)) usa(+k - 1); else if (!V && k === 'l') el('b-live').click(); else if (k === 'g') el('b-q').click(); else if (k === '0') el('b-tudo').click(); else if (k === 'm') el('b-menu').click();
+addEventListener('resize', () => { if (movel && innerHeight > innerWidth !== V) vira(!V); else escala(); }); addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(); if (k === 'escape') { sel = troca = null; menu(false); el('pergunta').classList.remove('on'); painel.solta(); } else if (k && '1234567'.includes(k)) usa(+k - 1); else if (!V && k === 'l') el('b-live').click(); else if (k === 'g') el('b-q').click(); else if (k === '0') el('b-tudo').click(); else if (k === 'm') el('b-menu').click(); else if (k === 'p') pausa();
   // atalhos de quem joga: Q W E R T Y A escolhem a torre, U evolui, F funde, V vende, espaço chama a horda
   if (!S || !S.humano) return; const i = k.length === 1 ? 'qwertyas'.indexOf(k) : -1, t = sel && S.towers.find(t => t.id === sel);
   if (i >= 0) painel.pega(i); else if (k === ' ') { e.preventDefault(); joga({ type: 'start_wave' }); } else if (t && k === 'u') joga({ type: 'upgrade', id: t.id }); else if (t && k === 'f') joga({ type: 'merge', id: t.id }); else if (t && k === 'v') { joga({ type: 'sell', id: t.id }); sel = null; } });
@@ -716,8 +731,9 @@ inicio.then(({ horda, torres }) => {
 });
 window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=390697224a'); // botão de detalhes da horda
+import('./previsao.js?v=9dfe70b629'); // botão de detalhes da horda
 
-import('./recolher.js?v=390697224a'); // celular deitado: recolher os painéis
-import('./camera.js?v=390697224a'); // câmera no bicho da frente
-import('./cardhorda.js?v=390697224a'); // card da horda no celular em pé
+import('./recolher.js?v=9dfe70b629'); // celular deitado: recolher os painéis
+import('./camera.js?v=9dfe70b629'); // câmera no bicho da frente
+import('./cardhorda.js?v=9dfe70b629'); // card da horda no celular em pé
+import('./tutorial.js?v=9dfe70b629'); // primeira partida: três flechas e o play
