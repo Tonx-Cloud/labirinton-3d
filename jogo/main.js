@@ -1,20 +1,20 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=2fbc2af72b';
-import { criaCena, QUALIDADES, X, Z } from './cena.js?v=2fbc2af72b';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=2fbc2af72b';
-import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=2fbc2af72b';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=2fbc2af72b';
-import { som, somEvolucao, ligarSom } from './som.js?v=2fbc2af72b';
-import { motor, act, inicio, guarda } from './ligacao.js?v=2fbc2af72b';
-import { materialUnico } from './kit.js?v=2fbc2af72b';
-import { POSES } from './pensador.js?v=2fbc2af72b';
-import { comEspera } from './pensador.js?v=2fbc2af72b';
-import { criaEstatua } from './estatua.js?v=2fbc2af72b';
-import { criaPainel } from './painel.js?v=2fbc2af72b';
-import { criaParidade } from './paridade.js?v=2fbc2af72b';
-import './falas.js?v=2fbc2af72b';
-import { vibra } from './aparelho.js?v=2fbc2af72b';
-import { volumeFala, abaixa } from './som.js?v=2fbc2af72b';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=bc44282a4b';
+import { criaCena, QUALIDADES, X, Z } from './cena.js?v=bc44282a4b';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=bc44282a4b';
+import { modeloBicho, modeloCasca, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=bc44282a4b';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=bc44282a4b';
+import { som, somEvolucao, ligarSom } from './som.js?v=bc44282a4b';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=bc44282a4b';
+import { materialUnico } from './kit.js?v=bc44282a4b';
+import { POSES } from './pensador.js?v=bc44282a4b';
+import { comEspera } from './pensador.js?v=bc44282a4b';
+import { criaEstatua } from './estatua.js?v=bc44282a4b';
+import { criaPainel } from './painel.js?v=bc44282a4b';
+import { criaParidade } from './paridade.js?v=bc44282a4b';
+import './falas.js?v=bc44282a4b';
+import { vibra } from './aparelho.js?v=bc44282a4b';
+import { volumeFala, abaixa } from './som.js?v=bc44282a4b';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -60,6 +60,9 @@ const soltos = [casca, escudo, bala, dardo, caco, brisa, ventania, geada, losang
 const CHEIOS = 3;
 const ondasG = new OndasGelo(cena), cubos = new CubosGelo(cena), ventos = new Tornados(cena), mataL = new Lote(modeloMataDragao(), C.unico, 24), solL = new Lote(new Obra().bola(1, luz('#ffb703', 2.3), {}, 16).fim(), C.unico, 60);
 for (const l of [mataL, solL]) { soltos.push(l); cena.add(l.m); }
+// pedras do desafio do dia: parede que já vem no mapa, baixa para não esconder bicho
+const pedras = new Lote(new Obra().add(new T.DodecahedronGeometry(.43), mat('#8b93a1', .92, 0), { pos: [-.03, .2, -.02], esc: [1, .72, 1] }).add(new T.DodecahedronGeometry(.22), mat('#6c7482', .92, 0), { pos: [.22, .11, .22] }).fim(), C.unico, 60);
+soltos.push(pedras); cena.add(pedras.m);
 let matas = [], leques = [], rajada = [], avisoVoo = -9; const tvis = new Map();
 function limpaOitavo() { matas = []; leques = []; rajada = []; tvis.clear(); ventos.zera(); }
 function evento8(e, t, x, z) {
@@ -375,7 +378,7 @@ const VOO = 2.05, temBicho = (x, z, r) => { for (const b of bichos.values()) if 
 let nevoaEm = 0; function nevoeiro(ms) { if (ms - nevoaEm < 240) return; nevoaEm = ms; nevoa.pinta(S.towers.filter(d => d.type === 'ice' && !d.off && (d.id === sel || temBicho(d.col - 10.5, d.row - 6.5, d.range / 40)))); }
 function altura(x, z) { const c = Math.floor(x + 11), r = Math.floor(z + 7); let h = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (ocup.has((r + j) * 22 + c + i)) { const d = Math.max(Math.abs(c + i - 10.5 - x), Math.abs(r + j - 6.5 - z)); if (d < .85) h = Math.max(h, 1.25 * Math.sqrt(1 - (d / .85) ** 2)); } return h; }
 function desenhaBichos(t, dt, gelado) {
-  ocup = new Set(S.towers.map(d => d.row * 22 + d.col)); const vivos = [...bichos.values()], dono = vivos.find(b => b.d.kind === 'chefe') || vivos.find(b => b.d.sub); donoBarra = null; const elos = [], multidao = bichos.size > 14; // com muita gente na tela, o enfeite de cada um some e fica o bicho
+  ocup = new Set([...S.towers.map(d => d.row * 22 + d.col), ...(S.desafio?.pedras || []).map(([c, r]) => r * 22 + c)]); const vivos = [...bichos.values()], dono = vivos.find(b => b.d.kind === 'chefe') || vivos.find(b => b.d.sub); donoBarra = null; const elos = [], multidao = bichos.size > 14; // com muita gente na tela, o enfeite de cada um some e fica o bicho
   for (const b of bichos.values()) {
     const d = b.d, k = Math.min(1.15, (t - b.t0) / Math.max(.05, passo * 1.12)), px = b.x, pz = b.z; b.x = b.ax + (b.bx - b.ax) * k; b.z = b.az + (b.bz - b.az) * k;
     const voo = b.voo ? jogado(b, t) : null;
@@ -525,6 +528,7 @@ function desenha(dt) {
   uni.uT.value += dt; const t = agora();
   const bo = id => (S.boosters.find(b => b.id === id) || {}).ativo > 0 ? 1 : 0; fria += (bo('gelo') - fria) * Math.min(1, dt * 5); quente += (bo('turbo') - quente) * Math.min(1, dt * 5); uni.uGelo.value = fria; uni.uTurbo.value = quente;
   for (const l of Object.values(lotesT)) { l.b.zera(); l.c.zera(); } for (const l of Object.values(lotesB)) { l.l.zera(); l.f.zera(); } for (const l of soltos) l.zera(); for (const k of ['risco', 'chao', 'topo', 'barra', 'selo']) fx[k].zera();
+  for (const [c, r] of S.desafio?.pedras || []) { const [x, z] = casaXZ(c, r); pedras.poe(monta(x, 0, z, 0, (c * 7 + r * 13) % 6, 0, 1)); }
   C.anda(dt); antesDasTorres(t, dt); desenhaTorres(t, dt, quente); desenhaMae(t, dt); desenhaBichos(t, dt, fria); desenhaMortos(t); gestos.desenha(t); poeChefe(); desenhaTiros(t); desenhaExtras(t, dt); desenhaOitavo(t, dt); dtq = dt; paridade.quadro(t); paridade.limpa();
   relampagos = relampagos.filter(r => r[7] > t).slice(-60); for (const r of relampagos) fx.risco.raio(...r.slice(0, 7), .1, .6, .2, 4);
   pulos = pulos.filter(p => t - p.t0 < 2.4); for (const p of pulos) { let a = null; for (let i = 0; i <= 14; i++) { const k = i / 14, b = [p.x1 + (p.x2 - p.x1) * k, .4 + Math.sin(k * PI) * 1.2, p.z1 + (p.z2 - p.z1) * k]; if (a && i % 2) fx.risco.poe(...a, ...b, '#ffd43b', .14, Math.min(1, (2.4 - (t - p.t0)) * 1.2), 1.8); a = b; } }
@@ -668,6 +672,7 @@ const volta = async () => { const r = await joga({ type: 'voltar' }); if (r.ok) 
 el('b-guarda').onclick = () => { if (S.salvo && S.salvo.horda > S.wave) pergunta('Trocar a partida salva?', `A salva está na horda ${S.salvo.horda} e a de agora está na horda ${S.wave}. Só cabe uma.`, [['Salvar a de agora', 'perigo', salva]]); else salva(); };
 el('b-volta').onclick = () => pergunta('Voltar para a partida salva?', `Horda ${S.salvo.horda}, ${S.salvo.torres} torres. A partida de agora (horda ${S.wave}) será perdida.`, [['Voltar para a salva', 'ok', volta]]);
 function novo() {
+  if (S.desafio) { if (S.over) recomeca(); else pergunta('Recomeçar o desafio?', `Ele volta para a horda 1, sem as torres de agora. A sua partida normal não muda.`, [['Recomeçar o desafio', 'perigo', recomeca]]); return; }
   if (!S.towers.length && S.wave === 1 && !S.over) { menu(false); return; }
   if (S.over) { if (S.coracoes) pergunta('Começar um jogo novo?', `Ainda dá para ressuscitar ${S.coracoes} ${S.coracoes > 1 ? 'vezes' : 'vez'} nesta partida.`, [['Começar do zero', 'perigo', recomeca]]); else recomeca(); return; }
   pergunta('Começar um jogo novo?', `A partida de agora (horda ${S.wave}, ${S.towers.length} torres) será apagada.` + (S.salvo ? ` Já existe uma partida salva na horda ${S.salvo.horda}: salvar por cima troca as duas.` : ''), [['💾 Salvar esta e começar', 'ok', async () => { if (await salva()) recomeca(); }], ['Apagar e começar do zero', 'perigo', recomeca]]);
@@ -734,15 +739,21 @@ arruma();
 // fora da vista o jogo para e a partida fica guardada no aparelho
 let jogando = false; const guardaPartida = async () => guarda.poe('partida', await motor('foto'));
 document.addEventListener('visibilitychange', () => { motor('ativa', jogando && !document.hidden && !el('menu').classList.contains('on')); if (document.hidden && jogando) guardaPartida(); }); setInterval(() => { if (jogando && !document.hidden) guardaPartida(); }, 10000);
-inicio.then(({ horda, torres }) => {
-  const nova = !torres && horda === 1, b = el('comeca'), abre = () => { el('abertura').remove(); jogando = true; motor('ativa', true); ligarSom(true); guarda.poe('som', '1'); };
-  b.textContent = nova ? '▶ Jogar' : '▶ Continuar na horda ' + horda; b.disabled = false; b.onclick = abre; if (!nova) { el('zera').hidden = false; el('zera').onclick = () => pergunta('Começar um jogo novo?', `A partida da horda ${horda}, com ${torres} torres, será apagada. Para guardar, continue o jogo e use o menu ☰.`, [['Apagar e começar do zero', 'perigo', async () => { await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
+// antes de trocar de partida, a que está aberta é guardada como está
+window.TROCA_DESAFIO = async vai => { if (jogando) { await motor('ativa', false); await guardaPartida(); jogando = false; } trocaDesafio(vai); };
+inicio.then(({ horda, torres, dia }) => {
+  const nova = !torres && horda === 1, velho = DESAFIO && dia !== hoje(), b = el('comeca'), abre = () => { el('abertura').remove(); jogando = true; motor('ativa', true); ligarSom(true); guarda.poe('som', '1'); };
+  b.textContent = DESAFIO ? '🎯 ' + (nova ? 'Jogar o desafio' : 'Continuar na horda ' + horda) : nova ? '▶ Jogar' : '▶ Continuar na horda ' + horda; b.disabled = false; b.onclick = abre;
+  const outro = el('outro'); outro.hidden = false; outro.textContent = DESAFIO ? '↩ Voltar para a minha partida' : '🎯 Desafio do dia'; outro.onclick = () => window.TROCA_DESAFIO(!DESAFIO);
+  if (DESAFIO) el('abertura').querySelector('.cx p').innerHTML = `<b>🎯 Desafio do dia ${dia.slice(8)}/${dia.slice(5, 7)}</b><br>O mapa já vem com pedras e é o mesmo para todo mundo. Sempre no Normal e sem ressuscitar. A sua partida normal fica guardada.`;
+  if (!nova || velho) { const z = el('zera'); z.hidden = false; if (DESAFIO) z.textContent = velho ? 'Começar o de hoje' : 'Recomeçar o desafio';
+    z.onclick = () => pergunta(DESAFIO ? z.textContent + '?' : 'Começar um jogo novo?', DESAFIO ? `O desafio da horda ${horda} é apagado. A sua partida normal não muda.` : `A partida da horda ${horda}, com ${torres} torres, será apagada. Para guardar, continue o jogo e use o menu ☰.`, [['Apagar e começar do zero', 'perigo', async () => { await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
 });
 window.LAB = { C, fx, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=2fbc2af72b'); // botão de detalhes da horda
+import('./previsao.js?v=bc44282a4b'); // botão de detalhes da horda
 
-import('./recolher.js?v=2fbc2af72b'); // celular deitado: recolher os painéis
-import('./camera.js?v=2fbc2af72b'); // câmera no bicho da frente
-import('./cardhorda.js?v=2fbc2af72b'); // card da horda no celular em pé
-import('./tutorial.js?v=2fbc2af72b'); // primeira partida: três flechas e o play
+import('./recolher.js?v=bc44282a4b'); // celular deitado: recolher os painéis
+import('./camera.js?v=bc44282a4b'); // câmera no bicho da frente
+import('./cardhorda.js?v=bc44282a4b'); // card da horda no celular em pé
+import('./tutorial.js?v=bc44282a4b'); // primeira partida: três flechas e o play

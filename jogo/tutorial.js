@@ -1,8 +1,8 @@
 // Primeira partida de quem não tem partida salva: três flechas, o caminho dá a volta, play. A frase mora onde fica o card da horda, nunca sobre o tabuleiro.
-import { guarda, inicio } from './ligacao.js?v=2fbc2af72b';
+import { guarda, inicio, DESAFIO } from './ligacao.js?v=bc44282a4b';
 
 // lido antes de qualquer jogada: depois disso o jogo já começou a gravar
-const nova = !guarda.le('partida') && !guarda.le('tutorial');
+const nova = !DESAFIO && !guarda.le('partida') && !guarda.le('tutorial');
 
 const el = id => document.getElementById(id), L = () => window.LAB;
 const PASSOS = ['Toque na casa que pisca para pôr uma Flecha', 'Agora ponha mais duas nas casas que piscam', 'O caminho deu a volta nas torres. Toque em ▶'];

@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14, min: 3, reserva: 1 }, forja: { max: 12, reserva: 500 }, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=2fbc2af72b';
-import './antidotos.js?v=2fbc2af72b';
-import './caminhos.js?v=2fbc2af72b';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=bc44282a4b';
+import './antidotos.js?v=bc44282a4b';
+import './caminhos.js?v=bc44282a4b';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 const PASSOS_META = 100; // caminho mínimo: abaixo disso, parede antes de qualquer melhoria
 const MAXIMO = 128; // torres no mapa; acima disso o labirinto fica sem corredor

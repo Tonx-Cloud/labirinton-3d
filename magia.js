@@ -1,17 +1,18 @@
 // Booster Reorganizar: testa vários desenhos de labirinto, distribui as torres pelos dados de cada uma e fica com o que
 // mais machuca: dano por segundo x tempo que o bicho passa no alcance. O caminho nunca fica mais curto do que estava.
-import { caminho } from './improvisa.js?v=2fbc2af72b';
+import { caminho } from './improvisa.js?v=bc44282a4b';
 const CS = 40;
 
-const vazia = g => Array.from({ length: g.rows }, () => Array(g.cols).fill(0));
+// pedra do desafio do dia é parede que já está no mapa: nenhum desenho pode pôr torre em cima
+const vazia = g => { const occ = Array.from({ length: g.rows }, () => Array(g.cols).fill(0)); for (const [c, r] of g.pedras || []) occ[r][c] = -1; return occ; };
 const ocupa = (casas, g) => { const occ = vazia(g); for (const [c, r] of casas) occ[r][c] = 1; return occ; };
 const perto = (p, c, r, raio) => p.reduce((s, [x, y]) => s + (Math.hypot(x - c, y - r) <= raio ? 1 : 0), 0);
 
 // zigue-zague com paredes em pé: passo = distância entre paredes, ini = primeira coluna, fase = por onde começa a passagem
 function zigzag(n, g, passo = 2, ini = 2, fase = 0) {
-  const casas = [], alto = g.rows - 2;
+  const casas = [], alto = g.rows - 2, pedra = vazia(g);
   for (let c = ini, i = fase; casas.length + alto - 1 <= n && c <= g.cols - 3; c += passo, i++)
-    for (let r = 1; r <= alto; r++) if (r !== (i % 2 ? 1 : alto)) casas.push([c, r]);
+    for (let r = 1; r <= alto; r++) if (r !== (i % 2 ? 1 : alto) && !pedra[r][c]) casas.push([c, r]);
   const occ = ocupa(casas, g);
   if (!caminho(occ, g)) return null;
   while (casas.length < n) { // a sobra entra onde mais alonga; empatou, onde mais enxerga o caminho

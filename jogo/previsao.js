@@ -27,7 +27,7 @@ async function abre() {
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=2fbc2af72b').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=bc44282a4b').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -38,7 +38,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  sim = new Worker(new URL('../motor.js?v=2fbc2af72b', import.meta.url), { type: 'module' });
+  sim = new Worker(new URL('../motor.js?v=bc44282a4b', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -53,5 +53,11 @@ async function abre() {
   sim.postMessage({ n: 0, q: 'preve', d: partida });
 }
 botao.onclick = abre;
+// trocou a dificuldade com o painel aberto: espera a tela receber o estado novo e refaz vida e chance
+document.addEventListener('labirinton-nivel', async e => {
+  if (!document.getElementById('info')) return; const minha = vez;
+  for (let i = 0; i < 60 && window.LAB.S.nivel !== e.detail; i++) await new Promise(r => setTimeout(r, 50));
+  const q = document.getElementById('info'); if (!q || minha !== vez) return; const rolou = q.scrollTop; abre(); document.getElementById('info').scrollTop = rolou;
+});
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=2fbc2af72b').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=bc44282a4b').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

@@ -26,6 +26,16 @@
 #g-aviso{display:none!important;position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:75;max-width:min(88vw,460px);padding:12px 18px;border-radius:14px;border:2px solid #ffd43b;background:#0b131df2;color:#f4f8fc;font:700 18px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}#g-aviso b{color:#ffd43b}
 .g-abre{display:block;width:100%!important;height:auto!important;position:static!important;float:none!important;margin:14px 0 4px!important;padding:12px!important;border-radius:12px!important;border:2px solid #ffd43b!important;background:#22344a!important;color:#ffd43b!important;font:800 1.05em system-ui,sans-serif!important;cursor:pointer}
 .vertical #guia{zoom:1.75}.vertical #g-aviso{zoom:1.75}
+#s-sair{display:none}html.desafio #s-sair{display:inline-block;cursor:pointer;background:#1971c2;color:#fff;white-space:nowrap}
+html.desafio #s-cor,html.desafio :is(#b-guarda,#b-volta,#b-mao){display:none!important}
+html.desafio #s-wave{white-space:nowrap}html.desafio #s-wave:not(.brava){box-shadow:0 0 0 2px #51cf66}html.desafio #s-wave:not(.brava)::before{content:'🎯 '}
+/* em pé o "sair" ocupa mais que os corações: as pílulas apertam para o recorde não sair da tela */
+html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats span{font-size:21px;padding:0 5px}html.desafio.movel.pe #s-money{min-width:0}html.desafio.movel.pe #s-rec{font-size:18px}
+#menu .grade>.g-volta{grid-column:1/-1;text-align:center;background:#1971c2}#fim button[data-desafio]{background:#1971c2}.row.opina .g-volta{flex:1 0 100%;order:-1;background:#1971c2}html.desafio .row.opina{flex-wrap:wrap}
+#g-conf{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#05070bcc;color:#f4f8fc;font:600 18px/1.35 system-ui,sans-serif}
+#g-conf>div{box-sizing:border-box;width:min(92vw,420px);max-height:92vh;overflow:auto;padding:16px 18px;border:3px solid #ffd43b;border-radius:18px;background:#0c141f;text-align:center}
+#g-conf h3{margin:0;font-size:23px;color:#ffd43b;justify-content:center}#g-conf p{margin:10px 0}#g-conf textarea{box-sizing:border-box;width:100%;height:130px;margin-top:10px;font:600 16px system-ui,sans-serif}
+#g-conf button{display:block;width:100%;height:auto;min-height:52px;position:static;margin-top:10px;padding:8px;border-radius:14px;border:2px solid #50667f;background:#22344a;color:#fff;font:800 18px system-ui,sans-serif;cursor:pointer}
 </style>`);
   const abas = [['⚒ Reforços', 'extras', '#ffd43b'], ['Hordas 1 a 50', f => f.grupo === 'antes' && f.n <= 50, '#8ce99a'], ['Hordas 51 a 100', f => f.grupo === 'antes' && f.n > 50, '#ffd43b'], ...MUNDOS.map((m, i) => [m.nome, f => f.grupo === i, m.cor]), ['Torres', null, '#38d9a9']];
   const g = () => L.estado().guia || {}, inteiro = v => v.toLocaleString('pt-BR'), ouro = v => '$' + L.num(v), quando = f => f.ate === f.n ? 'horda ' + f.n : f.ate ? `hordas ${f.n} a ${f.ate}` : `a partir da horda ${f.n}`;
@@ -90,6 +100,55 @@
     const botao = e.target.closest && e.target.closest('[data-extras]'), numero = e.target.closest && e.target.closest('#s-money,#s-wave,#s-rec'); // o botão abre até com servidor antigo (diz que falta atualizar)
     if (L && L.estado() && (botao || numero && L.estado().extras)) { e.preventDefault(); e.stopPropagation(); if (document.querySelector('#menu.on')) document.getElementById('m-x').click(); abre('extras'); }
   }, true);
+  // ---------- compartilhar o resultado e desafio do dia ----------
+  const ENDERECO = 'https://tonx-cloud.github.io/labirinton-3d/';
+  // na página publicada trocar de partida é recarregar; no jogo com servidor é uma ação e a tela recarrega depois
+  const trocaPartida = vai => window.TROCA_DESAFIO ? window.TROCA_DESAFIO(vai) : L.joga({ type: 'desafio', on: vai }).then(r => { if (r && r.ok) location.reload(); });
+  // só número e data: nada de quem joga
+  function resultado(S) {
+    const n = Math.max(S.wave, (S.recorde || 0) + 1), d = S.desafio;
+    return d ? { texto: `LabirinTON, desafio do dia ${d.dia.slice(8)}/${d.dia.slice(5, 7)}: cheguei na horda ${n}. O mapa é o mesmo para todo mundo. Passa de mim?`, url: ENDERECO + '?desafio' }
+      : { texto: `LabirinTON: cheguei na horda ${n}. Aqui o labirinto é feito pelas torres. Passa de mim?`, url: ENDERECO };
+  }
+  function caixa(titulo, html, opcoes) {
+    document.getElementById('g-conf')?.remove(); const q = document.createElement('div'); q.id = 'g-conf'; q.innerHTML = `<div><h3>${titulo}</h3>${html}</div>`;
+    for (const [nome, f] of opcoes) { const b = document.createElement('button'); b.textContent = nome; b.onclick = () => { q.remove(); if (f) f(); }; q.firstChild.append(b); } document.body.append(q);
+  }
+  async function copia(texto) {
+    try { await navigator.clipboard.writeText(texto); return true; } catch (e) {}
+    const a = document.createElement('textarea'); a.value = texto; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+  }
+  // só roda no toque do botão
+  async function compartilha(botao) {
+    const { texto, url } = resultado(L.estado());
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: 'LabirinTON', text: texto, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    if (await copia(texto + '\n' + url)) { const antes = botao.dataset.rotulo || (botao.dataset.rotulo = botao.textContent); botao.textContent = '✔ Copiado: é só colar'; setTimeout(() => { botao.textContent = antes; }, 2500); }
+    else caixa('Copie o texto', `<textarea readonly>${texto}\n${url}</textarea>`, [['Fechar']]);
+  }
+  let modo;
+  function desafioNaTela(S) {
+    const op = document.getElementById('b-opina'), tem = S.desafio !== undefined, no = !!S.desafio; document.documentElement.classList.toggle('desafio', no);
+    if (op && !document.querySelector('[data-comp]')) { op.insertAdjacentHTML('beforebegin', '<button data-desafio></button><button data-comp>📤 Compartilhar</button>'); modo = null; }
+    const b = op && op.parentNode.querySelector('[data-desafio]');
+    if (b && modo !== (tem ? no : '')) {
+      modo = tem ? no : ''; b.hidden = !tem; b.dataset.desafio = no ? '0' : '1'; b.textContent = no ? '↩ Voltar para a minha partida' : '🎯 Desafio do dia'; b.classList.toggle('g-volta', no); if (no) op.parentNode.prepend(b); // no desafio, voltar é a primeira coisa do menu
+      const novo = document.getElementById('b-novo'); if (novo && no) novo.textContent = '↻ Recomeçar o desafio';
+    }
+    // no lugar dos corações (no desafio não se ressuscita) fica a saída, à vista no placar
+    const cor = document.getElementById('s-cor'); if (no && cor && !document.getElementById('s-sair')) cor.insertAdjacentHTML('afterend', '<span id="s-sair" title="voltar para a minha partida">↩ sair</span>');
+    const bt = S.over && document.querySelector('#fim .bt'); if (bt && !bt.querySelector('[data-comp]')) {
+      bt.insertAdjacentHTML('beforeend', '<button data-comp>📤 Compartilhar</button>' + (no ? '<button data-desafio="0">↩ Voltar para a minha partida</button>' : ''));
+      const n = bt.querySelector('#novo'); if (n && no) n.textContent = '↻ Tentar o desafio de novo';
+    }
+  }
+  document.addEventListener('click', e => {
+    const q = e.target.closest && e.target.closest('[data-comp],[data-desafio],#s-sair'); if (!q || !L || !L.estado()) return; e.preventDefault(); e.stopPropagation();
+    if (q.matches('[data-comp]')) return void compartilha(q);
+    if (q.id === 's-sair') return caixa('Sair do desafio?', '<p>O desafio fica guardado e a sua partida normal volta como estava.</p>', [['↩ Voltar para a minha partida', () => trocaPartida(false)], ['Continuar no desafio']]);
+    const fechar = document.getElementById('m-x'); if (fechar && document.querySelector('#menu.on')) fechar.click();
+    trocaPartida(q.dataset.desafio === '1');
+  }, true);
   let chave = '', medalhasAntes = null, tiraMedalha = 0;
   function reforcosNaBarra(S) {
     const e = S.extras, el = id => document.getElementById(id); if (!e) return;
@@ -106,7 +165,7 @@
   window.TELAGUIA = {
     liga(o) { L = o; }, abre: () => abre(), fecha, botao: '<button class="g-abre" data-guia="1">Guia dos inimigos</button>',
     passo(S) {
-      reforcosNaBarra(S);
+      reforcosNaBarra(S); desafioNaTela(S);
       const a = S.guia || {}, k = JSON.stringify(a); if (k === antes) return; const v = antes && JSON.parse(antes); antes = k; if (!v) return;
       for (const id in a) {
         if (id.startsWith('t-')) { const m = TORRES.find(t => 't-' + t.id === id), x = a[id].length, y = (v[id] || []).length; if (m && x > y && (!m.meta || x >= m.meta)) avisos.push(`${m.nome}<br><b>+${ouro(ouroT(m, S.wave) * (m.meta ? 1 : x - y))}</b>`); continue; }

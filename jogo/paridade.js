@@ -1,7 +1,7 @@
 // O que a tela 2D tinha e a 3D não: passarinho dourado, quarentena, aliado enfeitiçado, defesa quebrada,
 // Bombatom e os especiais da torre mãe.
-import { X, Z } from './cena.js?v=2fbc2af72b';
-import { PI } from './kit.js?v=2fbc2af72b';
+import { X, Z } from './cena.js?v=bc44282a4b';
+import { PI } from './kit.js?v=bc44282a4b';
 
 const NOMES = { flechas: ['Chuva de flechas', '#8ce99a'], misseis: ['Salva de mísseis', '#ffa94d'], gelo: ['Raio de gelo', '#a5d8ff'], meteoro: ['Bombardeio', '#ffc078'], laser: ['Laser perfurante', '#d0bfff'], tornado: ['Tornado', '#fcc2d7'], tudo: ['TUDO DE UMA VEZ!', '#ffd43b'] };
 const DUR = 1.1;
