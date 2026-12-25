@@ -1,21 +1,21 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=9e8d0f8d96';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=9e8d0f8d96';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=9e8d0f8d96';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=9e8d0f8d96';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=9e8d0f8d96';
-import { som, somEvolucao, ligarSom } from './som.js?v=9e8d0f8d96';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=9e8d0f8d96';
-import { materialUnico } from './kit.js?v=9e8d0f8d96';
-import { POSES } from './pensador.js?v=9e8d0f8d96';
-import { comEspera } from './pensador.js?v=9e8d0f8d96';
-import { criaEstatua } from './estatua.js?v=9e8d0f8d96';
-import { criaPainel } from './painel.js?v=9e8d0f8d96';
-import { criaParidade } from './paridade.js?v=9e8d0f8d96';
-import './falas.js?v=9e8d0f8d96';
-import './estilo.js?v=9e8d0f8d96';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=9e8d0f8d96';
-import { volumeFala, abaixa } from './som.js?v=9e8d0f8d96';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=cd867480f4';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=cd867480f4';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=cd867480f4';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=cd867480f4';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, OndasGelo, CubosGelo, Tornados, forca } from './efeitos.js?v=cd867480f4';
+import { som, somEvolucao, ligarSom } from './som.js?v=cd867480f4';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=cd867480f4';
+import { materialUnico } from './kit.js?v=cd867480f4';
+import { POSES } from './pensador.js?v=cd867480f4';
+import { comEspera } from './pensador.js?v=cd867480f4';
+import { criaEstatua } from './estatua.js?v=cd867480f4';
+import { criaPainel } from './painel.js?v=cd867480f4';
+import { criaParidade } from './paridade.js?v=cd867480f4';
+import './falas.js?v=cd867480f4';
+import './estilo.js?v=cd867480f4';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=cd867480f4';
+import { volumeFala, abaixa } from './som.js?v=cd867480f4';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -759,9 +759,9 @@ inicio.then(({ horda, torres, dia }) => {
 });
 window.LAB = { C, fx, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=9e8d0f8d96'); // botão de detalhes da horda
+import('./previsao.js?v=cd867480f4'); // botão de detalhes da horda
 
-import('./recolher.js?v=9e8d0f8d96'); // celular deitado: recolher os painéis
-import('./camera.js?v=9e8d0f8d96'); // câmera no bicho da frente
-import('./cardhorda.js?v=9e8d0f8d96'); // card da horda no celular em pé
-import('./tutorial.js?v=9e8d0f8d96'); // primeira partida: três flechas e o play
+import('./recolher.js?v=cd867480f4'); // celular deitado: recolher os painéis
+import('./camera.js?v=cd867480f4'); // câmera no bicho da frente
+import('./cardhorda.js?v=cd867480f4'); // card da horda no celular em pé
+import('./tutorial.js?v=cd867480f4'); // primeira partida: três flechas e o play

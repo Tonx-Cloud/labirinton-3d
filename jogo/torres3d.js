@@ -1,6 +1,6 @@
 // As 57 torres (8 famílias x 7 estágios, e um oitavo do Atirador) em 3D. Medidas em pixels do mapa antigo (uma casa = 40), x = frente da arma, y = altura.
 // Cada modelo sai em duas geometrias: base (parada, é a parede do labirinto) e cabeça (gira e mira).
-import { T, Obra, M, mat, luz, gelo, PI, PI2 } from './kit.js?v=9e8d0f8d96';
+import { T, Obra, M, mat, luz, gelo, PI, PI2 } from './kit.js?v=cd867480f4';
 export const COR = { arrow: '#51cf66', gun: '#ced4da', ice: '#4dabf7', cannon: '#ff922b', sniper: '#b197fc', push: '#f783ac', support: '#38d9a9', mage: '#e0315f' };
 export const BORDA = [null, '#ff8a2e', '#f4f7fb', '#ffc91f', '#22d3f5', '#d23bff', '#ff3535', '#a06bff'];
 const TOPO = { arrow: '#3f8a50', gun: '#7d8a99', ice: '#3577b0', cannon: '#a85a24', sniper: '#6a51b5', push: '#b0567c', support: '#23997a', mage: '#7a1f45' };

@@ -19,10 +19,10 @@
       { cost: 60, dmg: 40 }, { cost: 100, dmg: 65, aoe: 55 }, { cost: 170, dmg: 110, aoe: 65 },
       { cost: 330, dmg: 180, aoe: 70 }, { cost: 650, dmg: 300, range: 135, aoe: 75 }, { cost: 1250, dmg: 520, rate: 1.2, aoe: 85 },
       { cost: 75000, dmg: 830, range: 145, aoe: 90, sol: 2, onda: 90 }] },
-    sniper: { nome: 'Atirador', letra: 'A', unlock: 9, cost: 180, range: 260, dmg: 90, rate: 2.0, aoe: 0, slow: 0, up: [
-      { cost: 90, dmg: 140 }, { cost: 150, dmg: 220, rate: 1.6 }, { cost: 240, dmg: 380, rate: 1.3 },
-      { cost: 460, dmg: 650, fura: 1 }, { cost: 900, dmg: 1100, range: 300 }, { cost: 1700, dmg: 2000, rate: 1.1, range: 340 },
-      { cost: 5000, dmg: 3200, range: 430, plasma: 1 }] },
+    sniper: { nome: 'Atirador', letra: 'A', unlock: 9, cost: 180, range: 160, dmg: 90, rate: 2.0, aoe: 0, slow: 0, up: [
+      { cost: 90, dmg: 140, range: 170 }, { cost: 150, dmg: 220, rate: 1.6, range: 180 }, { cost: 240, dmg: 380, rate: 1.3, range: 190 },
+      { cost: 460, dmg: 650, fura: 1, range: 200 }, { cost: 900, dmg: 1100, range: 210 }, { cost: 1700, dmg: 2000, rate: 1.1, range: 225 },
+      { cost: 5000, dmg: 3200, range: 240, plasma: 1 }] },
     // vento: quase não fere, mas empurra o bicho de volta pelo caminho (empurra = px; 40 px é uma casa)
     push: { nome: 'Vento', letra: 'V', unlock: 5, cost: 90, range: 80, dmg: 3, rate: 1.8, aoe: 0, slow: 0, empurra: 30, up: [
       { cost: 45, empurra: 40 }, { cost: 80, empurra: 50, range: 90 }, { cost: 130, empurra: 55, aoe: 40 },

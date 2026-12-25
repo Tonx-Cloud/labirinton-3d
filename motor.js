@@ -1,15 +1,15 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=9e8d0f8d96';
-import './lotes.js?v=9e8d0f8d96';
-import './antidotos.js?v=9e8d0f8d96';
-import './carac.js?v=9e8d0f8d96';
-import './caminhos.js?v=9e8d0f8d96';
-import './guia.js?v=9e8d0f8d96';
-import { reorganiza } from './magia.js?v=9e8d0f8d96';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=9e8d0f8d96';
-import { caminho as rota } from './improvisa.js?v=9e8d0f8d96';
+import './torres.js?v=cd867480f4';
+import './lotes.js?v=cd867480f4';
+import './antidotos.js?v=cd867480f4';
+import './carac.js?v=cd867480f4';
+import './caminhos.js?v=cd867480f4';
+import './guia.js?v=cd867480f4';
+import { reorganiza } from './magia.js?v=cd867480f4';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=cd867480f4';
+import { caminho as rota } from './improvisa.js?v=cd867480f4';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -168,6 +168,7 @@ function calcula(t) {
   if (d.apoio && !t.mae) { const k = Math.pow(MAESTRIA_DANO, m); s.vel *= k; s.ouro *= k; s.alc *= k; s.perf = Math.min(1, s.perf * k); s.perfura = 0; } // na suporte a maestria engorda o apoio
   aplicaCaminho(s, t);
   if (nova() && s.slow) s.slow = Math.max(GELO_PISO, s.slow);
+  s.range = Math.min(ALCANCE_TETO, s.range);
   Object.assign(t, s);
 }
 // fusão: a torre absorve as vizinhas (as 8 casas em volta) DA MESMA FAMÍLIA; elas somem e o labirinto abre
@@ -310,6 +311,8 @@ function medalhaDoBloco(feita) {
 }
 // ================= CURVA 2: só em jogo novo (a partida guarda o campo; sem ele tudo continua como antes) =================
 const nova = () => G.curva === 2;
+// nenhuma torre, nem a mãe, alcança mais que 30% do lado comprido do mapa (6 casas) com todos os bônus somados. Vale também para a partida salva.
+const ALCANCE_TETO = 240;
 const AJUSTE = { sniper: { dmg: .55, range: 1 } };   // o Atirador sozinho não resolve o jogo
 // os números que a tela mostra para as torres ajustadas
 const ajustada = (d, a) => { const f = o => ({ ...o, ...(o.dmg != null ? { dmg: o.dmg * a.dmg } : {}), ...(o.range != null ? { range: o.range * a.range } : {}) }); return { ...f(d), up: d.up.map(f) }; };
@@ -1243,6 +1246,7 @@ function apoia() {
       if (s.bradoAte > G.time) a.brado = 1;
     }
     if (t.ap && t.ap.brado) { t.ap.dano += BRADO_DANO; t.ap.alc += BRADO_ALCANCE; t.ap.ouro += BRADO_OURO; }
+    if (t.ap) t.ap.alc = Math.min(t.ap.alc, ALCANCE_TETO / t.range - 1); // o apoio também não passa do teto
   }
 }
 // cada torre de gelo que acerta deixa uma camada de cristal por 4 s; quanto mais camadas, mais cada uma rende (+10%)
