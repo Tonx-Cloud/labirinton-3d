@@ -1,24 +1,24 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=efe728f94e';
-import { criaImagem } from './imagem.js?v=efe728f94e';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=efe728f94e';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=efe728f94e';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=efe728f94e';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=efe728f94e';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=efe728f94e';
-import { som, somEvolucao, ligarSom } from './som.js?v=efe728f94e';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=efe728f94e';
-import { materialUnico } from './kit.js?v=efe728f94e';
-import { POSES } from './pensador.js?v=efe728f94e';
-import { comEspera } from './pensador.js?v=efe728f94e';
-import { criaEstatua } from './estatua.js?v=efe728f94e';
-import { criaPainel } from './painel.js?v=efe728f94e';
-import { criaParidade } from './paridade.js?v=efe728f94e';
-import './falas.js?v=efe728f94e';
-import './locutor.js?v=efe728f94e';
-import './estilo.js?v=efe728f94e';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=efe728f94e';
-import { volumeFala, abaixa } from './som.js?v=efe728f94e';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=89a0c595b6';
+import { criaImagem } from './imagem.js?v=89a0c595b6';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=89a0c595b6';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=89a0c595b6';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=89a0c595b6';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=89a0c595b6';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=89a0c595b6';
+import { som, somEvolucao, ligarSom } from './som.js?v=89a0c595b6';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio } from './ligacao.js?v=89a0c595b6';
+import { materialUnico } from './kit.js?v=89a0c595b6';
+import { POSES } from './pensador.js?v=89a0c595b6';
+import { comEspera } from './pensador.js?v=89a0c595b6';
+import { criaEstatua } from './estatua.js?v=89a0c595b6';
+import { criaPainel } from './painel.js?v=89a0c595b6';
+import { criaParidade } from './paridade.js?v=89a0c595b6';
+import './falas.js?v=89a0c595b6';
+import './locutor.js?v=89a0c595b6';
+import './estilo.js?v=89a0c595b6';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=89a0c595b6';
+import { volumeFala, abaixa } from './som.js?v=89a0c595b6';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -66,7 +66,7 @@ function ondaFina(x, z, r, c, fila = 'poder') {
   f.push(t + .45); fx.chao.onda(x, z, .3, r, c, .45, { tipo: 5, esp: .07, forca: .55 });
 }
 let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
-const falas = window.LOCUTOR.cria({ base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
+const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
 window.LOCUTOR.campoNome(document.getElementById('comeca') || document.getElementById('volumes')); // na abertura do celular; no PC, dentro do menu
 let dtq = .016; const paridade = criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, chance: n => chance(n, dtq) });
 
@@ -885,11 +885,11 @@ inicio.then(({ horda, torres, dia }) => {
   if (!nova || velho) { const z = el('zera'); z.hidden = false; if (DESAFIO) z.textContent = velho ? 'Começar o de hoje' : 'Recomeçar o desafio';
     z.onclick = !DESAFIO ? async () => { abre(); menu(true); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.abre(); } : () => pergunta(z.textContent + '?', `O desafio da horda ${horda} é apagado. A sua partida normal não muda.`, [['Apagar e começar do zero', 'perigo', async () => { await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
 });
-window.LAB = { C, fx, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
+window.LAB = { C, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=efe728f94e'); // botão de detalhes da horda
+import('./previsao.js?v=89a0c595b6'); // botão de detalhes da horda
 
-import('./recolher.js?v=efe728f94e'); // celular deitado: recolher os painéis
-import('./camera.js?v=efe728f94e'); // câmera no bicho da frente
-import('./cardhorda.js?v=efe728f94e'); // card da horda no celular em pé
-import('./tutorial.js?v=efe728f94e'); // primeira partida: três flechas e o play
+import('./recolher.js?v=89a0c595b6'); // celular deitado: recolher os painéis
+import('./camera.js?v=89a0c595b6'); // câmera no bicho da frente
+import('./cardhorda.js?v=89a0c595b6'); // card da horda no celular em pé
+import('./tutorial.js?v=89a0c595b6'); // primeira partida: três flechas e o play

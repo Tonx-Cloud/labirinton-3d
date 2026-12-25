@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=efe728f94e';
-import './lotes.js?v=efe728f94e';
-import './antidotos.js?v=efe728f94e';
-import './carac.js?v=efe728f94e';
-import './caminhos.js?v=efe728f94e';
-import './guia.js?v=efe728f94e';
-import './mapas.js?v=efe728f94e';
-import { reorganiza } from './magia.js?v=efe728f94e';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=efe728f94e';
-import { caminho as rota } from './improvisa.js?v=efe728f94e';
+import './torres.js?v=89a0c595b6';
+import './lotes.js?v=89a0c595b6';
+import './antidotos.js?v=89a0c595b6';
+import './carac.js?v=89a0c595b6';
+import './caminhos.js?v=89a0c595b6';
+import './guia.js?v=89a0c595b6';
+import './mapas.js?v=89a0c595b6';
+import { reorganiza } from './magia.js?v=89a0c595b6';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=89a0c595b6';
+import { caminho as rota } from './improvisa.js?v=89a0c595b6';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -1144,10 +1144,11 @@ function executa(a) {
       if (G.boost.ate[a.id] > G.time) return { ok: false, error: `${d.nome} já está ativo` };
       if (a.id === 'quarentena' && !G.zombies.some(isolavel)) return { ok: false, error: 'não há chefão nem subchefe em campo' };
       if (a.id === 'vitamina' && G.lives >= vidaCheia()) return { ok: false, error: 'as vidas já estão cheias' };
+      const plano = magia && planoReorganiza(); if (magia && !plano) return { ok: false, error: 'já está organizado: nenhuma torre mudaria de lugar, e a carga continua guardada' };
       if (gratis) G.gratis = 0; else G.boost.cargas[a.id]--;
       G.boost.ate[a.id] = G.time + d.dur + (d.dur && G.towers.some(t => t.cam === 'quartel' && t.grau >= 3) ? 2 : 0);
       if (a.id === 'turbo') for (const t of G.towers) { t.off = 0; t.down = 0; t.lento = 0; t.caida = false; t.cd = 0; calcula(t); }
-      if (magia) { reorganizaTudo(); J.vagas.clear(); G.estrutura = null; } // depois de reorganizar o desenho já não é o da pessoa: a trava cai
+      if (magia) { reorganizaTudo(plano); J.vagas.clear(); G.estrutura = null; } // depois de reorganizar o desenho já não é o da pessoa: a trava cai
       if (!d.porHorda && G.phase === 'running') G.usados = (G.usados || 0) + 1; // fora da horda não é aperto
       if (a.id === 'tom') bombatom();
       if (a.id === 'vitamina') G.lives = Math.min(vidaCheia(), G.lives + 5);
@@ -1343,12 +1344,17 @@ function empurra(z, d) {
     z.x = p.x; z.y = p.y; d -= dist; z.rastro.pop(); z.tc = c; z.tr = r;
   }
 }
-// as torres trocam de lugar e quem ainda está vivo volta para a entrada, com a vida que tinha; quem morreu não volta
-function reorganizaTudo() {
+// onde cada torre ficaria; null quando nada sairia do lugar
+function planoReorganiza() {
   const fora = []; if (G.mapa !== 'g' || FORMA) for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (muro(c, r)) fora.push([c, r]);
-  const g = { cols: COLS, rows: ROWS, spawn: SPAWN, exit: EXIT, area, pedras: [...fora, ...(G.desafio?.pedras || []), ...G.velhas, ...G.entulhos.map(e => [e.c, e.r])] }, movs = [];
+  const g = { cols: COLS, rows: ROWS, spawn: SPAWN, exit: EXIT, area, pedras: [...fora, ...(G.desafio?.pedras || []), ...G.velhas, ...G.entulhos.map(e => [e.c, e.r])] };
   let m = reorganiza(G.towers, g); // sobrou muralha antiga: testa também sem ela, e fica o que machuca mais
-  if (G.velhas.length) { const s = reorganiza(G.towers, { ...g, pedras: g.pedras.filter(p => !G.velhas.includes(p)), minimo: pathCells().length }); if (s.lugar && s.nota > m.nota) { m = s; for (const [c, r] of G.velhas) G.occ[r][c] = 0; G.velhas = []; } }
+  if (G.velhas.length) { const s = reorganiza(G.towers, { ...g, pedras: g.pedras.filter(p => !G.velhas.includes(p)), minimo: pathCells().length }); if (s.lugar && s.nota > m.nota) m = { ...s, semVelhas: true }; }
+  return m.semVelhas || G.towers.some(t => { const [c, r] = m.lugar.get(t.id); return c !== t.c || r !== t.r; }) ? m : null;
+}
+// as torres trocam de lugar e quem ainda está vivo volta para a entrada, com a vida que tinha; quem morreu não volta
+function reorganizaTudo(m) {
+  const movs = []; if (m.semVelhas) { for (const [c, r] of G.velhas) G.occ[r][c] = 0; G.velhas = []; }
   for (const t of G.towers) G.occ[t.r][t.c] = 0;
   for (const t of G.towers) {
     const [c, r] = m.lugar.get(t.id), p = cc(c, r);

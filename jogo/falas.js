@@ -1,6 +1,7 @@
 // LabirinTON: durante a horda o narrador só dá o alerta de bicho perto da saída. Entre uma e outra, só de vez em quando, e um assunto por vez:
 // o que vem, como foi a última horda, ou quanto resta de vidas, ressurreições e boosters.
-// Falas gravadas em falas/15-*.mp3. Mudou nome ou poder de bicho? Grave de novo com gera_anuncios.py.
+// Falas gravadas em falas/15-*.mp3. Mudou nome ou poder de bicho? Rode gera_falas.py (fica na pasta do 2D). A fala usa português claro: a voz lia "booster" e "olho na" como outra coisa.
+// Regravou por cima do mesmo arquivo? Suba GRAVACAO: é o que tira o áudio antigo do cache de quem já jogou.
 (function (raiz) {
   const AVISOS = {
     abre: 'Próxima horda. Vêm aí:',
@@ -11,7 +12,7 @@
     limpa: 'A última horda passou limpa. Nenhum bicho escapou.',
     perto1: 'Cuidado! Bicho chegando perto da saída!',
     perto2: 'Atenção! Eles já passaram da metade!',
-    perto3: 'Olho na saída!',
+    perto3: 'Atenção na saída!',
     perto4: 'Segura, que esse quer escapar!',
   };
   // alerta no meio da horda: quanto do caminho o bicho já andou (0 a 1) e o descanso entre dois alertas, para não virar ladainha em 10x
@@ -21,13 +22,14 @@
     const g = S.grid, total = (z.voa ? Math.hypot(g.exit[0] - g.spawn[0], g.exit[1] - g.spawn[1]) : S.path_steps) * g.cell;
     return z.bonus || !(total > 0) || !Number.isFinite(z.resto_px) ? 0 : 1 - z.resto_px / total;
   }
+  const GRAVACAO = '?f=2', dito = t => t.replace(/\b1,5 s\b/g, 'um segundo e meio').replace(/\b1 s\b/g, '1 segundo').replace(/(\d) s\b/g, '$1 segundos'); // o que a tela abrevia, a voz diz inteiro
   const TEMAS = ['vem', 'resumo', 'tela'];
   // frases com número: tipo -> [maior número gravado, texto]
   const NUMEROS = {
     perdeu: [20, n => n === 1 ? 'Na última horda escapou bicho. Lá se foi uma vida.' : `Na última horda escapou bicho. Lá se foram ${n === 2 ? 'duas' : n} vidas.`],
     vidas: [20, n => n === 1 ? 'Resta só uma vida.' : `Vidas na mão: ${n === 2 ? 'duas' : n}.`],
     ressurreicoes: [20, n => n === 0 ? 'Nenhuma ressurreição guardada.' : n === 1 ? 'Uma ressurreição guardada.' : `${n === 2 ? 'Duas' : n} ressurreições guardadas.`],
-    boosters: [60, n => n === 0 ? 'E nenhum booster sobrando.' : n === 1 ? 'E um booster na mão.' : `E ${n} boosters na mão.`],
+    boosters: [60, n => n === 0 ? 'E nenhum reforço sobrando.' : n === 1 ? 'E um reforço na mão.' : `E ${n} reforços na mão.`],
   };
   const numero = (tipo, n) => { const [teto, frase] = NUMEROS[tipo], i = Math.max(0, Math.min(teto, Math.ceil(n))); return [`15-${tipo}-${i}`, frase(i)]; };
   const marca = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -48,7 +50,7 @@
     try { ligada = localStorage.getItem('labirinton-falas') !== '0'; } catch (e) {}
     function proxima() {
       const nome = resto.shift(); if (!nome) { tocando = null; o.aoMudar && o.aoMudar(false); return; }
-      const a = tocando = new Audio(o.base + nome + '.mp3'); a.volume = Math.max(0, Math.min(1, o.volume())); o.aoMudar && o.aoMudar(true);
+      const a = tocando = new Audio(o.base + nome + '.mp3' + GRAVACAO); a.volume = Math.max(0, Math.min(1, o.volume())); o.aoMudar && o.aoMudar(true);
       const fim = () => { if (tocando === a) proxima(); }; a.onended = fim; a.onerror = fim; // um arquivo que faltar não derruba o resto do anúncio
       a.play().catch(() => { if (tocando === a) { resto = []; proxima(); } });
     }
@@ -78,6 +80,6 @@
     if (botao) { const pinta = () => { botao.textContent = ligada ? '🗯 Falas ligadas' : '🗯 Falas mudas'; botao.className = ligada ? 'on' : ''; }; botao.onclick = () => { api.liga(!ligada); pinta(); }; pinta(); }
     return api;
   }
-  const F = { PERTO, andou, AVISOS, NUMEROS, numero, pedacos, cria };
+  const F = { GRAVACAO, dito, PERTO, andou, AVISOS, NUMEROS, numero, pedacos, cria };
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else raiz.FALAS = F;
 })(typeof window !== 'undefined' ? window : globalThis);

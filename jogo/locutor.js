@@ -32,7 +32,7 @@
   };
   const FIXAS = {
     limpo: ['Nenhuma vida perdida!', 'E ninguém escapou.', 'Zero vida perdida.'],
-    chefe: ['Olha o chefão entrando!', 'Chegou o chefão! Segura!', 'Abre o olho: é o chefão!'],
+    chefe: ['Olha o chefão entrando!', 'Chegou o chefão! Segura!', 'Fique esperto: é o chefão!'],
     chefecaiu: ['Caiu o chefão!', 'Derrubou o chefão! Que beleza!'],
     recordenovo: ['É recorde! Ninguém tinha chegado tão longe!', 'Recorde novo! E segue o jogo!'],
     parado: ['Tem dinheiro parado aí. Dá para comprar torre.', 'O caixa está cheio. Bora gastar?', 'Dinheiro guardado não derruba bicho!'],
@@ -42,7 +42,8 @@
   };
   const TORRES = { arrow: 'Flecha nova', gun: 'Metralha nova', ice: 'Gelo novo', cannon: 'Canhão novo', sniper: 'Atirador novo', push: 'Vento novo', support: 'Suporte novo', mage: 'Mago novo' };
   // só entram aqui os nomes já gravados; o nome digitado nunca sai do aparelho
-  const NOMES = 'Jogador Jogadora Campeão Campeã Adriana Adriano Alan Alessandra Alex Alexandre Alice Aline Amanda Ana André Andréia Antônia Antônio Arthur Augusto Beatriz Benedito Bernardo Bianca Brenda Bruna Bruno Caio Camila Carla Carlos Carolina Cauã Cecília César Cíntia Clara Cláudia Cláudio Cristiano Cristina Daniel Daniela Davi Débora Diego Diogo Douglas Eduarda Eduardo Elaine Eliane Elisa Enzo Érica Everton Fábio Fabiana Felipe Fernanda Fernando Flávia Flávio Francisca Francisco Gabriel Gabriela Geraldo Giovana Guilherme Gustavo Heitor Helena Henrique Hugo Igor Isabela Isadora Ísis Jéssica João Joaquim Jorge José Joana Júlia Juliana Júlio Karina Kauã Larissa Laura Leandro Leonardo Letícia Lívia Lorena Lucas Luana Lúcia Luciana Luciano Luís Luiz Luíza Manuela Marcela Marcelo Márcia Márcio Marcos Maria Mariana Marina Mário Marta Mateus Matheus Maurício Miguel Milena Mônica Murilo Natália Nicolas Nicole Otávio Patrícia Paula Paulo Pedro Priscila Rafael Rafaela Raimundo Raquel Raul Rebeca Regina Renan Renata Renato Ricardo Roberta Roberto Rodrigo Rogério Rosa Samuel Sandra Sara Sérgio Silvia Simone Sofia Sônia Tatiana Thiago Tiago Valentina Valéria Vanessa Vera Vicente Vinícius Vítor Victor Vitória Viviane Wagner Wellington Wesley William Yasmin Yuri'.split(' ');
+  const NOMES = 'Jogador Jogadora Campeão Campeã Adriana Adriano Alan Alessandra Alex Alexandre Alice Aline Amanda Ana André Andréia Antônia Antônio Arthur Augusto Beatriz Benedito Bernardo Bianca Brenda Bruna Bruno Caio Camila Carla Carlos Carolina Cauã Cecília César Cíntia Clara Cláudia Cláudio Cristiano Cristina Daniel Daniela Davi Débora Diego Diogo Douglas Eduarda Eduardo Elaine Eliane Elisa Enzo Érica Everton Fábio Fabiana Felipe Fernanda Fernando Flávia Flávio Francisca Francisco Gabriel Gabriela Geraldo Giovana Guilherme Gustavo Heitor Helena Henrique Hugo Igor Isabela Isadora Ísis Jéssica João Joaquim Jorge José Joana Júlia Juliana Júlio Karina Kauã Larissa Laura Leandro Leonardo Letícia Lívia Lorena Lucas Luana Lúcia Luciana Luciano Luís Luiz Luíza Manuela Marcela Marcelo Márcia Márcio Marcos Maria Mariana Marina Mário Marta Mateus Matheus Maurício Miguel Milena Mônica Murilo Natália Nicolas Nicole Otávio Patrícia Paula Paulo Pedro Priscila Rafael Rafaela Raimundo Raquel Raul Rebeca Regina Renan Renata Renato Ricardo Roberta Roberto Rodrigo Rogério Rosa Samuel Sandra Sara Sérgio Silvia Simone Sofia Sônia Tatiana Thiago Tiago Valentina Valéria Vanessa Vera Vicente Vinícius Vítor Victor Vitória Viviane Wagner Wellington Wesley William Yasmin Yuri Tom Toninho Tony'.split(' ');
+  const COMO = { ton: 'tom' }; // apelido que soa igual a um nome já gravado usa a gravação dele, sem sair do aparelho
   // vozinha de cada bicho: [fala, tom em Hz no gerador, velocidade no gerador, tom depois (1 = igual), voz]
   const BICHOS = {
     'Coelho mutante': ['Pula, pula, pula!', 40, 20, 1.45, 'F'],
@@ -85,7 +86,7 @@
   ];
   const ritmo = v => RITMO.find(r => v <= r.ate);
   // prioridade e validade (s): passou da validade, a fala é jogada fora em vez de sair atrasada. De 70 para cima não espera o silêncio mínimo
-  const TIPOS = { fim: [100, 6], escapou: [95, 3], perto: [90, 1.5], chefe: [85, 4], recordenovo: [80, 8], chefecaiu: [75, 4], comeco: [60, 8], relatorio: [50, 40], novato: [45, 12], parado: [40, 15], torre: [30, 8], vem: [25, 10], passou: [20, 4], voz: [10, 1.5] };
+  const TIPOS = { fim: [100, 6], escapou: [95, 3], perto: [90, 1.5], chefe: [85, 4], recordenovo: [80, 8], chefecaiu: [75, 4], comeco: [60, 30], relatorio: [50, 40], novato: [45, 12], parado: [40, 15], torre: [30, 8], vem: [25, 10], passou: [20, 4], voz: [10, 1.5] };
   const URGENTE = 70;
 
   // opcoes: base, volume(), outraFalando(), aoMudar(falando) como em FALAS.cria; conversa: 1 normal, menor fala menos, maior fala mais;
@@ -97,14 +98,15 @@
     try { ligada = localStorage.getItem('labirinton-falas') !== '0'; } catch (e) {}
     const abre = () => { if (!ctx) { ctx = new (raiz.AudioContext || raiz.webkitAudioContext)({ latencyHint: 'interactive' }); ganho = ctx.createGain(); ganho.connect(ctx.destination); FIXO.forEach(carrega); } if (ctx.state === 'suspended') ctx.resume(); };
     const FIXO = [...['chefe', 'chefecaiu', 'recordenovo', 'limpo', 'passou', 'comeco', 'fim', 'parado'].flatMap(k => FIXAS[k].map((_, i) => `n-${k}${i}`)), ...Object.keys(F.AVISOS).filter(k => /^perto/.test(k)).map(k => '15-' + k)];
-    addEventListener('pointerdown', abre); addEventListener('keydown', abre);
+    for (const e of ['pointerdown', 'pointerup', 'click']) addEventListener(e, abre); // no toque, o celular só libera o som quando o dedo sobe
+    addEventListener('keydown', abre);
 
     // decodifica antes da hora e guarda onde o som começa e termina de verdade: os mp3 trazem silêncio nas pontas
     function carrega(nome) {
       if (!nome || !ctx || !ligada) return null; let s = sons.get(nome); if (s) { sons.delete(nome); sons.set(nome, s); return s; }
       s = { pronto: false, falhou: false }; sons.set(nome, s);
       if (sons.size > 160) for (const [k, v] of sons) if (v.pronto && !FIXO.includes(k)) { sons.delete(k); break; }
-      fetch(o.base + nome + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).then(b => {
+      fetch(o.base + nome + '.mp3' + (F.GRAVACAO || '')).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).then(b => {
         const d = b.getChannelData(0), som = v => Math.abs(v) > .012; let i = 0, j = d.length - 1; while (i < j && !som(d[i])) i++; while (j > i && !som(d[j])) j--;
         s.buf = b; s.de = Math.max(0, i / b.sampleRate - .02); s.dur = Math.min(b.duration, j / b.sampleRate + .06) - s.de; s.pronto = true;
       }).catch(() => { s.falhou = true; });
@@ -120,26 +122,29 @@
     const vidas = S => Math.max(0, Math.ceil(S.lives));
     function nome() { // lido na hora de falar: a pessoa pode ter acabado de digitar
       let n = ''; try { n = (localStorage.getItem('labirinton-nome') || '').trim(); } catch (e) {}
-      if (!n) return null; const tem = NOMES.map(chave), k = [chave(n), chave(n.split(/\s+/)[0])].find(x => tem.includes(x)); if (k) return 'n-nome-' + k; // nome composto: vale o primeiro
+      if (!n) return null; const tem = NOMES.map(chave), k = [chave(n), chave(n.split(/\s+/)[0])].map(x => COMO[x] || x).find(x => tem.includes(x)); if (k) return 'n-nome-' + k; // nome composto: vale o primeiro
       return o.nomeNoAparelho && vozLocal() ? { dizer: n } : null;
     }
+    // o nome volta de tempos em tempos: nunca duas vezes em menos de 40 s
+    const chama = () => agora() - h.nomeEm < 40 ? null : nome(); // só pergunta: quem marca a hora é toca(), porque o escolhe() consulta a frase várias vezes antes de ela sair
     function relatorio(S, r) {
-      const p = [], automatico = S.auto || S.humano === false, n = nome;
+      const p = [], automatico = S.auto || S.humano === false, n = chama;
       if (automatico && seguidas(S) >= 2) { const houve = num('perdidas', () => h.perdidas), limpo = fixa('limpo'); p.push(num('auto', seguidas), s => h.perdidas ? houve(s) : limpo(s)); } // decide na hora de falar: pode escapar bicho no meio do relatório
       else p.push(num('horda', s => s.wave));
       const falta = S.recorde + 2 - S.wave, resto = [];
       if (!h.bateu && S.recorde >= 5 && falta >= 1 && falta <= 5) resto.push(num('recorde', s => { const f = s.recorde + 2 - s.wave; return f >= 1 && f <= 5 ? f : null; }));
       if (h.perdidas || !automatico) resto.push(num('vidas', vidas));
       resto.push(num('caixa', s => perto(s.money)));
-      p.push(...resto); p.length = Math.min(p.length, r.frases); if (r.frases > 2 && h.relatos++ % 3 === 0) p.unshift(n); // o nome entra em um relatório a cada três
+      p.push(...resto); p.length = Math.min(p.length, r.frases); if (h.relatos++ % 2 === 0) p.unshift(n); // o nome entra em um relatório sim, outro não, em qualquer velocidade
       return p;
     }
 
     function toca(S) {
       while (fala && fala.pedacos.length && !corte) {
-        const nomeArq = fala.pedacos.shift()(S); if (nomeArq && nomeArq.dizer) { dizNome(nomeArq.dizer); return; }
+        const nomeArq = fala.pedacos.shift()(S); if (nomeArq && nomeArq.dizer) { h.nomeEm = agora(); registro.push({ t: performance.now(), tipo: fala.tipo, arquivo: 'aparelho:' + nomeArq.dizer, wave: S.wave, vel: S.speed }); dizNome(nomeArq.dizer); return; }
         const s = nomeArq && carrega(nomeArq); if (!s || !s.pronto) continue; // número mudou e a frase nova ainda não chegou: pula, não fala o velho
         const f = fonte = ctx.createBufferSource(), v = Math.max(0, Math.min(1, o.volume())); f.buffer = s.buf; f.connect(ganho); ganho.gain.value = v * (fala.baixo ? .75 : 1);
+        if (/^n-nome-/.test(nomeArq)) h.nomeEm = agora();
         const t = ctx.currentTime + (fala.comecou ? ritmo(S.speed || 1).pausa : 0); f.start(t, s.de, s.dur);
         if (!fala.comecou) { fala.comecou = true; if (!fala.baixo) o.aoMudar && o.aoMudar(true); }
         registro.push({ t: performance.now(), tipo: fala.tipo, arquivo: nomeArq, espera: Math.round(performance.now() - fala.nasceu), saida: Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000), dur: +s.dur.toFixed(2), wave: S.wave, vel: S.speed, vidas: S.lives, dinheiro: S.money }); if (registro.length > 400) registro.shift();
@@ -155,8 +160,10 @@
 
     function percebe(S) {
       const v = vidas(S), r = ritmo(S.speed || 1), automatico = S.auto || S.humano === false, correndo = S.phase === 'running', t = agora();
-      if (!h || S.wave < h.wave) { h = { wave: S.wave, vidas: v, over: S.over, autoDe: S.wave, automatico, perdidas: 0, relatouHorda: S.wave, relatouEm: t, vistos: new Set(), bichos: 0, chefe: false, alertou: false, alertaEm: 0, limpaV: v, torres: new Set(S.towers.map(x => x.id)), dinheiro: S.money, semGastar: 0, paradoEm: -1e9, recorde: S.recorde, bateu: S.recorde > (S.recorde_antigo || 0) && S.wave > S.recorde, lote: null, explicados: new Set(), explicouNa: 0, relatos: 0, saudou: false, temas: 0 }; return; }
-      if (!h.saudou && ctx && ctx.state === 'running') { h.saudou = true; pede('comeco', [nome, fixa('comeco'), num('horda', s => s.wave)]); }
+      if (!h || S.wave < h.wave || S.wave > h.wave + 1 || S.time < h.tempo - 1) { fila.clear(); livre = 0; h = { tempo: S.time, nomeEm: -1e9, wave: S.wave, vidas: v, over: S.over, autoDe: S.wave, automatico, perdidas: 0, relatouHorda: S.wave, relatouEm: t, vistos: new Set(), bichos: 0, chefe: false, alertou: false, alertaEm: 0, limpaV: v, torres: new Set(S.towers.map(x => x.id)), dinheiro: S.money, semGastar: 0, paradoEm: -1e9, recorde: S.recorde, bateu: S.recorde > (S.recorde_antigo || 0) && S.wave > S.recorde, lote: null, explicados: new Set(), explicouNa: 0, relatos: 0, saudou: false, temas: 0 }; return; }
+      h.tempo = S.time;
+      // saúda quando dá para ouvir: com o som ligado e sem tela por cima. Antes saía no primeiro toque e se perdia atrás da tela de título
+      if (!h.saudou && ctx && ctx.state === 'running' && ligada && o.volume() > 0 && !tapado()) { h.saudou = true; pede('comeco', [chama, fixa('comeco'), num('horda', s => s.wave)]); }
       if (automatico !== h.automatico) { h.automatico = automatico; h.autoDe = S.wave; h.perdidas = 0; h.relatouHorda = S.wave; h.relatouEm = t; }
       if (S.over && !h.over) { fila.clear(); corte = !!fala; pede('fim', [fixa('fim')]); } h.over = S.over; if (S.over) return;
       if (v < h.vidas) { h.perdidas += h.vidas - v; h.vazou = true; } h.vidas = v;
@@ -164,9 +171,9 @@
       if (S.wave !== h.wave) { // virou a horda
         const limpa = v >= h.limpaV; h.wave = S.wave; h.limpaV = v; h.vistos.clear(); h.bichos = 0; h.alertou = false;
         h.semGastar = S.money >= h.dinheiro ? h.semGastar + 1 : 0; h.dinheiro = S.money;
-        if (h.chefe) { h.chefe = false; if (limpa) pede('chefecaiu', [fixa('chefecaiu')]); }
+        if (h.chefe) { h.chefe = false; if (limpa) pede('chefecaiu', [chama, fixa('chefecaiu')]); }
         else if (limpa && Math.random() < .5) pede('passou', [fixa('passou')]);
-        if (!h.bateu && S.recorde > h.recorde && h.recorde >= 5) { h.bateu = true; pede('recordenovo', [fixa('recordenovo')]); } h.recorde = S.recorde;
+        if (!h.bateu && S.recorde > h.recorde && h.recorde >= 5) { h.bateu = true; pede('recordenovo', [chama, fixa('recordenovo')]); } h.recorde = S.recorde;
       }
       const lider = correndo ? Math.max(0, ...S.zombies.map(z => F.andou(z, S))) : 0;
       if (lider >= F.PERTO && !h.alertou && t > h.alertaEm) { h.alertou = true; h.alertaEm = t + 15; const i = versao('perto', 4) + 1; pede('perto', [() => '15-perto' + i]); }
@@ -196,11 +203,12 @@
       fila.delete(melhor.tipo); fala = melhor; corte = false; toca(S);
     }
 
+    const tapado = () => !!document.querySelector('#abre,#abertura,#comeco'); // tela de título ou de nova partida por cima do jogo
     function olha(S) {
       if (!S || !S.proxima) return; ultimoS = S; percebe(S);
       // deixa na mão a frase de vida perdida, que não pode esperar rede
-      if (ctx) { const v = vidas(S); for (let k = Math.max(1, v - 5); k < v; k++) for (let i = 0; i < NUM.escapou.t.length; i++) if (NUM.escapou.v.includes(k)) carrega(`n-escapou${i}-${k}`); if (S.phase !== 'running' || S.auto) (S.proxima.bichos || []).forEach(b => BICHOS[b.nome] && carrega('n-voz-' + chave(b.nome))); }
-      if (!ligada || !(o.volume() > 0) || !ctx || ctx.state !== 'running' || (o.outraFalando && o.outraFalando())) return;
+      if (ctx) { const quem = nome(); if (typeof quem === 'string') carrega(quem); const v = vidas(S); for (let k = Math.max(1, v - 5); k < v; k++) for (let i = 0; i < NUM.escapou.t.length; i++) if (NUM.escapou.v.includes(k)) carrega(`n-escapou${i}-${k}`); if (S.phase !== 'running' || S.auto) (S.proxima.bichos || []).forEach(b => BICHOS[b.nome] && carrega('n-voz-' + chave(b.nome))); }
+      if (!ligada || !(o.volume() > 0) || !ctx || ctx.state !== 'running' || tapado() || (o.outraFalando && o.outraFalando())) return;
       escolhe(S);
     }
     const api = { olha, calar, registro, ocupado: () => !!fala && !fala.baixo, get ligada() { return ligada; }, liga(v) { ligada = v; try { localStorage.setItem('labirinton-falas', v ? '1' : '0'); } catch (e) {} if (v) FIXO.forEach(carrega); else calar(); } };
