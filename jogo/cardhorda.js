@@ -1,6 +1,6 @@
 // Card da horda no celular em pé. Parado: o caminho até o chefe (as cinco hordas do lote).
 // Com a horda andando: uma linha do tempo, da entrada à saída, com cada bicho no ponto em que está. Toque: detalhes.
-import './portoes.js?v=7ee10007d0';
+import './portoes.js?v=a7a7325ab5';
 const raiz = document.documentElement, el = id => document.getElementById(id);
 const cria = (classe, html = '', tag = 'div') => { const n = document.createElement(tag); n.className = classe; n.innerHTML = html; return n; };
 const estilo = document.createElement('style');

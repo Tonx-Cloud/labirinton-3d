@@ -54,7 +54,7 @@ function montaColuna() {
 }
 function contaCargas() { // recolhido, o número diz quantas cargas há para usar
   const S = LAB.S, n = S ? S.boosters.reduce((t, x) => t + (S.wave >= x.unlock ? x.cargas : 0), 0) : 0;
-  if (n !== cargas) { cargas = n; abre.lastChild.textContent = n; }
+  coluna.classList.toggle('tem-gratis', !!S && S.boosters.some(x => x.gratis)); if (n !== cargas) { cargas = n; abre.lastChild.textContent = n; }
 }
 (function segue(agora) {
   requestAnimationFrame(segue); const k = 1 - Math.exp(-Math.min(.1, (agora - antes) / 1000) * 3.5); antes = agora;

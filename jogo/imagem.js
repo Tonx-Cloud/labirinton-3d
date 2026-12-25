@@ -1,6 +1,6 @@
 // Janela da imagem: o próprio tabuleiro de agora, desenhado em cada qualidade, para escolher tocando.
 // Também liga e desliga as letras e os números do muro. A escolha das coordenadas fica guardada no aparelho.
-import { QUALIDADES } from './cena.js?v=7ee10007d0';
+import { QUALIDADES } from './cena.js?v=a7a7325ab5';
 
 const CHAVE = 'labirinton-coordenadas';
 // o que muda em cada uma, conferido com a tabela QUALIDADES
