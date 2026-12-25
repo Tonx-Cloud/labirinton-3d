@@ -1,8 +1,8 @@
 // Micro-organismos em 3D. A ficha (forma, raio, cores, marcas) é a mesma do lotes.js; aqui só muda o corpo.
 // Medidas em pixels do mapa antigo; o rosto fica virado para a câmera, que olha de cima e de frente.
-import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=bc44282a4b';
-import { X, Z } from './cena.js?v=bc44282a4b';
-import { corpoDoMundo } from './mundos3d.js?v=bc44282a4b';
+import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=04d1867baf';
+import { X, Z } from './cena.js?v=04d1867baf';
+import { corpoDoMundo } from './mundos3d.js?v=04d1867baf';
 export const fichaBicho = (lote, bi) => bi === 2 ? LOTES[lote][4] : LOTES[lote][3][bi];
 const S = Math.sin, C = Math.cos;
 // pontos espalhados por igual numa esfera

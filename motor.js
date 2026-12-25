@@ -1,15 +1,15 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=bc44282a4b';
-import './lotes.js?v=bc44282a4b';
-import './antidotos.js?v=bc44282a4b';
-import './carac.js?v=bc44282a4b';
-import './caminhos.js?v=bc44282a4b';
-import './guia.js?v=bc44282a4b';
-import { reorganiza } from './magia.js?v=bc44282a4b';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=bc44282a4b';
-import { caminho as rota } from './improvisa.js?v=bc44282a4b';
+import './torres.js?v=04d1867baf';
+import './lotes.js?v=04d1867baf';
+import './antidotos.js?v=04d1867baf';
+import './carac.js?v=04d1867baf';
+import './caminhos.js?v=04d1867baf';
+import './guia.js?v=04d1867baf';
+import { reorganiza } from './magia.js?v=04d1867baf';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=04d1867baf';
+import { caminho as rota } from './improvisa.js?v=04d1867baf';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -1426,7 +1426,7 @@ function especialDoOitavo(t, vistos, ar) {
     const z = vistos[0], p = pathCells().map(([c, r]) => cc(c, r)); let i = 0;
     p.forEach((q, j) => { if (Math.hypot(q.x - z.x, q.y - z.y) < Math.hypot(p[i].x - z.x, p[i].y - z.y)) i = j; });
     t.ate8 = G.time + t.tornado;
-    (G.tornados || (G.tornados = [])).push({ id: ++G.seq, de: t.id, x: z.x, y: z.y, rota: [{ x: z.x, y: z.y }, ...p.slice(0, i).reverse()], i: 1, andou: 0, t0: G.time, pegou: new Set() });
+    (G.tornados || (G.tornados = [])).push({ id: ++G.seq, de: t.id, x: z.x, y: z.y, rota: [{ x: z.x, y: z.y }, ...p.slice(0, i).reverse()], i: 1, andou: 0, t0: G.time, pegou: [] });
     ev({ type: 'tornado', tower: t.id, x: t.x, y: t.y, x2: Math.round(z.x), y2: Math.round(z.y) });
   }
 }
@@ -1468,8 +1468,9 @@ function oitavo(vidaRef) {
     let passo = TOR_VEL * DT;
     while (passo > 0 && o.i < o.rota.length) { const q = o.rota[o.i], d = Math.hypot(q.x - o.x, q.y - o.y); if (d > passo) { o.x += (q.x - o.x) / d * passo; o.y += (q.y - o.y) / d * passo; o.andou += passo; passo = 0; } else { o.x = q.x; o.y = q.y; o.i++; o.andou += d; passo -= d; } }
     for (const z of [...G.zombies]) {
-      if (z.voa || z.morto || o.pegou.has(z.id) || Math.hypot(z.x - o.x, z.y - o.y) > TOR_RAIO) continue;
-      o.pegou.add(z.id); golpe8(z, t, t.dmg * TOR_X, vidaRef);
+      if (!Array.isArray(o.pegou)) o.pegou = []; // lista, que o salvamento guarda; partida salva antes trazia {} aqui e quebrava o jogo
+      if (z.voa || z.morto || o.pegou.includes(z.id) || Math.hypot(z.x - o.x, z.y - o.y) > TOR_RAIO) continue;
+      o.pegou.push(z.id); golpe8(z, t, t.dmg * TOR_X, vidaRef);
       if (z.morto || z.maldito > G.time || z.limpo > G.time || (z.empurroes || 0) >= 6) continue;
       const longe = z.kind !== 'chefe' && (t.jogados = (t.jogados || 0) + 1) % 4 === 0, x1 = z.x, y1 = z.y; // um em cada quatro voa longe
       empurra(z, longe ? TOR_LONGE : t.empurra); z.vento = G.time + 2.5; z.empurroes = (z.empurroes || 0) + 1; t.xp += 1.5;
@@ -1711,7 +1712,7 @@ async function robo() {
     await espera(G.phase === 'running' ? Math.max(60, 300 / Math.max(1, G.speed)) : 60); if (!ativa || G.humano || G.speed <= 0) continue;
     try {
       comeca();
-      if (G.over) { await pausa(5000); manda({ type: G.coracoes ? 'revive' : 'reset' }); }
+      if (G.over) { G.humano = true; G.estrutura = null; } // perdeu: o automático desliga e fica na tela de derrota; quem decide o que fazer é a pessoa
       else if (G.phase !== 'running') {
         pensa = PENSA_MS; await pausa(PENSA_MS);
         // um erro no plano não pode prender a partida entre duas hordas: a horda é chamada de qualquer jeito

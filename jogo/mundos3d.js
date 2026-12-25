@@ -1,6 +1,6 @@
 // A cara de cada bicho dos dez mundos (hordas 101 a 200). Aqui só nasce o corpo e o que o distingue: orelha, chifre, asa, cauda, casco, arma.
 // Braços, pernas, andar, gestos e mortes vêm do bichos3d.js e valem para todos.
-import { M, T, mat, luz, PI, PI2 } from './kit.js?v=bc44282a4b';
+import { M, T, mat, luz, PI, PI2 } from './kit.js?v=04d1867baf';
 const S = Math.sin, C = Math.cos, lim = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const fosco = c => mat(c, .5, 0, .2), OSSO = '#efe3c4', ESCURO = '#1b1622';
 const ponta = (a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = d[0] ** 2 + d[1] ** 2 + d[2] ** 2; return (x, y, z) => lim(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / q); };
