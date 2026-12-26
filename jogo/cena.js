@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=52a1f09f28';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=52a1f09f28';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=67311adf96';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=67311adf96';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -122,8 +122,11 @@ export function criaCena(canvas, emPe = false) {
   }
 
   // ---------- coordenadas gravadas no alto do muro: colunas A a T, linhas 1 a 12 ----------
-  const letras = document.createElement('canvas'); letras.width = 768; letras.height = 384; const pintaLetras = () => { const g = letras.getContext('2d'); g.clearRect(0, 0, 768, 384); g.font = '800 68px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 32; i++) { const s = i < 20 ? String.fromCharCode(65 + i) : i - 19 + '', x = i % 8 * 96 + 48, y = (i >> 3) * 96 + 47; g.fillStyle = '#00000055'; g.fillText(s, x + 2, y + 11); g.fillStyle = K.letra[0]; for (let k = 7; k > 0; k--) g.fillText(s, x, y + k); g.fillStyle = K.letra[1]; g.fillText(s, x, y); } }; pintaLetras(); // letra em relevo: sombra, lateral escura e face clara
+  const letras = document.createElement('canvas'); letras.width = 768; letras.height = 384; const pintaLetras = () => { const g = letras.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 768, 384); g.font = '800 68px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 32; i++) { const s = i < 20 ? String.fromCharCode(65 + i) : i - 19 + '', x = i % 8 * 96 + 48, y = (i >> 3) * 96 + 47; g.fillStyle = '#00000055'; g.fillText(s, x + 2, y + 11); g.fillStyle = K.letra[0]; for (let k = 7; k > 0; k--) g.fillText(s, x, y + k); g.fillStyle = K.letra[1]; g.fillText(s, x, y); } }; pintaLetras(); // letra em relevo: sombra, lateral escura e face clara
   const txLetras = new T.CanvasTexture(letras); txLetras.colorSpace = T.SRGBColorSpace; txLetras.anisotropy = 4;
+  // na primeira página de um navegador recém-aberto a folha pode sair vazia, ou chegar vazia à placa, e não há aviso: confere, pinta de novo se preciso e manda outra vez
+  const mandaLetras = () => { const d = letras.getContext('2d').getImageData(0, 0, 768, 96).data; let tem = false; for (let i = 3; i < d.length && !tem; i += 4) tem = d[i] > 0; if (!tem) pintaLetras(); txLetras.needsUpdate = true; };
+  for (const s of [1, 3, 8, 20, 40]) setTimeout(mandaLetras, s * 1000);
   const placas = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ map: txLetras, transparent: true, depthWrite: false, opacity: .78 })); placas.renderOrder = 1; placas.frustumCulled = false; cena.add(placas);
   const gravaCoordenadas = () => { // sempre de pé para quem olha, nas duas posições da tela
     const lado = emPe ? .43 : .33; placas.material.opacity = 1; const p = [], u = [], idx = [], poe = (i, x, z) => { const n = p.length / 3; for (const [d, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [dx, dz] = emPe ? [b, -d] : [d, b]; p.push(x + dx * lado, .56, z + dz * lado); u.push((i % 8 + (d + 1) / 2) / 8, 1 - ((i >> 3) + (b + 1) / 2) / 4); } idx.push(n, n + 2, n + 1, n, n + 3, n + 2); };
@@ -325,7 +328,7 @@ export function criaCena(canvas, emPe = false) {
   // o vazio entra na fila, é pedido de novo até sair, e então pinta também as cópias que já estão na tela
   const vazios = []; let relogioR = 0;
   function tentaDeNovo() {
-    relogioR = 0; let n = 0; for (; vazios.length; n++) { const v = vazios[0]; if (!pintaRetrato(v.cv, ...v.pedido)) break; vazios.shift(); for (const c of v.cv.copias) c.getContext('2d').drawImage(v.cv, 0, 0); v.cv.copias = null; }
+    relogioR = 0; let n = 0; for (; vazios.length; n++) { const v = vazios[0]; if (!pintaRetrato(v.cv, ...v.pedido)) break; vazios.shift(); mandaLetras(); for (const c of v.cv.copias) c.getContext('2d').drawImage(v.cv, 0, 0); v.cv.copias = null; }
     if (vazios.length && (n || ++vazios[0].vezes < 60)) relogioR = setTimeout(tentaDeNovo, 500);
   }
   function retrato(partes, N = 144, o) {

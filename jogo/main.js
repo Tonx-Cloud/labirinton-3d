@@ -1,30 +1,30 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=52a1f09f28';
-import { criaImagem } from './imagem.js?v=52a1f09f28';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=52a1f09f28';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=52a1f09f28';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=52a1f09f28';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=52a1f09f28';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=52a1f09f28';
-import { som, somEvolucao, ligarSom } from './som.js?v=52a1f09f28';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera } from './ligacao.js?v=52a1f09f28';
-import { materialUnico } from './kit.js?v=52a1f09f28';
-import { POSES } from './pensador.js?v=52a1f09f28';
-import { comEspera } from './pensador.js?v=52a1f09f28';
-import { criaEstatua } from './estatua.js?v=52a1f09f28';
-import { criaPainel } from './painel.js?v=52a1f09f28';
-import { criaParidade } from './paridade.js?v=52a1f09f28';
-import './falas.js?v=52a1f09f28';
-import './locutor.js?v=52a1f09f28';
-import './estilo.js?v=52a1f09f28';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=52a1f09f28';
-import { volumeFala, abaixa } from './som.js?v=52a1f09f28';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=67311adf96';
+import { criaImagem } from './imagem.js?v=67311adf96';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=67311adf96';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=67311adf96';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=67311adf96';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=67311adf96';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=67311adf96';
+import { som, somEvolucao, ligarSom } from './som.js?v=67311adf96';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera } from './ligacao.js?v=67311adf96';
+import { materialUnico } from './kit.js?v=67311adf96';
+import { POSES } from './pensador.js?v=67311adf96';
+import { comEspera } from './pensador.js?v=67311adf96';
+import { criaEstatua } from './estatua.js?v=67311adf96';
+import { criaPainel } from './painel.js?v=67311adf96';
+import { criaParidade } from './paridade.js?v=67311adf96';
+import './falas.js?v=67311adf96';
+import './locutor.js?v=67311adf96';
+import './estilo.js?v=67311adf96';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=67311adf96';
+import { volumeFala, abaixa } from './som.js?v=67311adf96';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
 // na tela os números saem abreviados (12,3k, 1,4M)
-const num = v => { v = v < 100 ? Math.round(v * 10) / 10 : Math.round(v); const f = (x, s) => String(x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).replace('.', ',') + s; return v >= 999500 ? f(v / 1e6, 'M') : v >= 1000 ? f(v / 1e3, 'k') : String(v).replace('.', ','); };
-const abrevia = s => s.replace(/(\d+(?:,\d+)?) (?:milhão|milhões)\b/g, '$1M').replace(/(\d+(?:,\d+)?) mil\b/g, '$1k').replace(/(?<![$\d.])(?:\d{1,3}(?:\.\d{3})+|\d{4,})/g, n => num(+n.replace(/\./g, '')));
+const num = v => { v = v < 100 ? Math.round(v * 10) / 10 : Math.round(v); if (v >= 1e5 && v < 1e6) return String(Math.floor(v / 1e4) / 100).replace('.', ',') + 'M'; const f = (x, s) => String(x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).replace('.', ',') + s; return v >= 1e6 ? f(v / 1e6, 'M') : v >= 1000 ? f(v / 1e3, 'k') : String(v).replace('.', ','); };
+const abrevia = s => s.replace(/(\d+(?:,\d+)?) (?:milhão|milhões)\b/g, '$1M').replace(/(\d+(?:,\d+)?) mil\b/g, (s, n) => num(1000 * n.replace(',', '.'))).replace(/(?<![$\d.])(?:\d{1,3}(?:\.\d{3})+|\d{4,})/g, n => num(+n.replace(/\./g, '')));
 // movel = celular ou janela pequena: segue a posição do aparelho. V = tela em pé: a câmera olha pela saída. gira() leva "direita, para baixo" da tela para o mundo
 const raiz = document.documentElement, movel = par.has('movel') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 520; let V = movel ? innerHeight > innerWidth : par.has('vertical'), RUMO = V ? PI / 2 : 0;
 const gira = (d, b) => V ? [b, -d] : [d, b], fixo = () => movel || V || raiz.classList.contains('live'), caixinha = () => movel || V;
@@ -52,8 +52,8 @@ function desenhaEscolha(t) {
 }
 const C = criaCena(el('c'), V), cena = C.cena;
 TELACAM.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo') });
-TELACOMECO.liga({ estado: () => S, joga, comecou: tipo => { C.reinicia(); aoVer(); sel = troca = null; menu(false); if (tipo) { pick = tipo; aviso('Toque numa casa para colocar a torre pronta', true); } } });
-TELAGUIA.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo'), torre: (t, l) => l && window.RETRATO_T && RETRATO_T(t, l) || fotoT(t, l, 256), retrato: f => { const m = f.especie ? MODELO_NOVO[f.especie]() : modeloBicho(f.lote, f.bi), k = .46 / m.r; return C.retrato([[m.geo, new T.Matrix4().makeRotationY(.15).scale(new T.Vector3(k, k, k))]], 240, { alto: .06, dist: 5, elev: 28 }); } });
+TELACOMECO.liga({ estado: () => S, joga, act, comecou: tipo => { C.reinicia(); aoVer(); sel = troca = null; menu(false); if (tipo) { pick = tipo; aviso('Toque numa casa para colocar a torre pronta', true); } } });
+TELAGUIA.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo'), torre: (t, l) => l && window.RETRATO_T && RETRATO_T(t, l) || fotoT(t, l, 256), retrato: f => { const m = f.especie ? MODELO_NOVO[f.especie]() : f.necro ? modeloNecro(false) : modeloBicho(f.lote, f.bi), k = .46 / m.r; return C.retrato([[m.geo, new T.Matrix4().makeRotationY(.15).scale(new T.Vector3(k, k, k))]], 240, { alto: .06, dist: 5, elev: 28 }); }, anima: (onde, f, quieto) => estatua.bicho(onde, f, { quieto, leve: () => !TAM.ef.arcos }) });
 const fx = { part: new Particulas(cena), risco: new Riscos(cena), chao: new Marcas(cena), topo: new Marcas(cena, 80, true), barra: new Barras(cena), selo: new Selos(cena), coluna: new Colunas(cena) };
 // todo efeito de torre é desenhado entre corta(torre) e corta(): o que passaria do alcance dela não aparece
 const corta = (o, r = o && o.d.range / 40) => { fx.part.corte = fx.risco.corte = fx.chao.corte = fx.topo.corte = o ? [o.x, o.z, r + .03] : null; };
@@ -315,7 +315,7 @@ function lendo() {
     const golpe = GOLPES.has(e.type); if (golpe) dose(1, 1, 1, 1); else pleno();
     seenEv = e.seq; const x = e.x != null ? X(e.x) : 0, z = e.y != null ? Z(e.y) : 0;
     if (primeiro) continue;
-    if (paridade.evento(e, t)) continue;
+    if (e.type === 'boost' && e.id === 'tom') { ouroAte = t + .2; nOuro = 0; } if (paridade.evento(e, t)) continue;
     if (e.type === 'shot') { const o = torres.get(e.tower); if (!o) continue; o.ativo = t; if (e.kind === 'mage') { const q = tiros.find(s => s.o === o && s.alvo === e.alvo); if (q) { q.t0 = Math.max(q.t0, t - .1); continue; } } tiros.push({ o, alvo: e.alvo, mae: e.mae, kind: e.kind, lvl: o.d.lvl, x: X(e.x2), z: Z(e.y2), aoe: e.aoe / 40, h: e.voa ? VOO : bichos.get(e.alvo)?.d.kind === 'chefe' ? 1.45 : .4, voa: e.voa, t0: t + Math.min(passo, (e.t - t0ev) / Math.max(1, S.speed)) }); atirou = e.kind; som(e.kind); }
     else if (e.type === 'estilhaco') estilhas.push({ o: torres.get(e.tower), x, z, ate: e.ate.map(([a, b]) => [X(a), Z(b)]), t0: t + .2 });
     else if (e.type === 'coracao') { som('coracao'); C.tela.vida.value = .45; texto('+1 ♥ ROUBADO', x, 1.4, z, '#ff8fab', 'gde', 2.2); fx.part.estouro(x, .5, z, 26, ['#ff4d6d', '#ffd0dc'], { vel: 1.8, sobe: 1.8, grav: .6, vida: 1.2, tam: .16 }); fx.chao.onda(x, z, .2, 1.4, '#ff4d6d', .8); }
@@ -352,7 +352,9 @@ function lendo() {
     b.ax = b.x; b.az = b.z; b.bx = x; b.bz = z; b.t0 = t; b.d = d;
   }
   for (const [id, b] of bichos) if (!vistos.has(id)) {
-    bichos.delete(id); if (rearrumou) { fx.part.estouro(b.x, .4, b.z, 8, ['#e599f7', '#ffffff'], { vel: 1.2, sobe: 1.4, grav: 0, vida: .8 }); continue; } if (Math.hypot(b.bx - (C.jan.c1 - 10.5), b.bz - .5) < .8 || primeiro) continue; morreram++; moedas(b); const chefe = b.d.kind === 'chefe', m = b.l || modeloBicho(b.d.lote, b.d.bi), k = chefe ? 3 : b.d.sub ? 2 : 1;
+    bichos.delete(id); if (rearrumou) { fx.part.estouro(b.x, .4, b.z, 8, ['#e599f7', '#ffffff'], { vel: 1.2, sobe: 1.4, grav: 0, vida: .8 }); continue; } if (Math.hypot(b.bx - (C.jan.c1 - 10.5), b.bz - .5) < .8 || primeiro) continue; morreram++; moedas(b);
+    if (t < ouroAte) { if (nOuro++ < 6 + 18 * TAM.ef.dose) fx.part.estouro(b.x, .35, b.z, 8, ['#ffd43b', '#fff3bf', '#ffb800'], { vel: 1.6, sobe: 1.5, grav: -1.2, vida: .9, tam: .13 }); continue; } // Bombatom: só poeira de ouro, sem um estouro por bicho
+    const chefe = b.d.kind === 'chefe', m = b.l || modeloBicho(b.d.lote, b.d.bi), k = chefe ? 3 : b.d.sub ? 2 : 1;
     if (b.l && !b.d.invis && mortos.length < 40) mortos.push({ l: b.l, x: b.x, z: b.z, y: b.y, esc: b.esc, yaw: b.yaw, ciclo: b.ciclo, fase: b.fase, chefe, t0: agora(), dur: chefe ? 1.5 : .55 });
     fx.part.estouro(b.x, .35, b.z, 12 * k, [m.cor, '#ffffff'], { vel: 2.2 + k * .5, vida: .6 + k * .15, tam: .13 + k * .02, sobe: .6 }); fx.part.estouro(b.x, .3, b.z, 5 * k, m.cor, { brilho: 0, vel: .9 * k, grav: .3, vida: .8, tam: .3 * Math.sqrt(k), alfa: .5 }); fx.chao.onda(b.x, b.z, .1, .55 * k, m.cor, .4 + k * .12); fx.chao.onda(b.x, b.z, .5 * k, .55 * k, m.cor, 2.4, { tipo: 1, esp: 1.2, forca: .3 });
     if (chefe) { C.treme(.4); C.tela.clarao.value = .25; fx.coluna.nova(b.x, b.z, m.cor, 1, 5, 1.2); epico(b.d.especie ? b.d.nome.toUpperCase() + ' DERROTAD' + (b.d.especie === 'rainha' ? 'A!' : 'O!') : b.d.necro ? 'RESSUSCITADOR DERROTADO!' : 'CHEFÃO DERROTADO!', '#ffd43b'); }
@@ -362,7 +364,7 @@ function lendo() {
   TELACAM.passo(S); TELAGUIA.passo(S); C.horda(S.wave); C.mundo((TELACAM.piso(S) || {}).chao);
   falas.olha(S); hud(); primeiro = false;
 }
-const evolucoes = []; let relampagos = [], epicoAte = 0, mortos = [];
+const evolucoes = []; let relampagos = [], ouroAte = 0, nOuro = 0, epicoAte = 0, mortos = [];
 function epico(t, c) { if (performance.now() < epicoAte) return; epicoAte = performance.now() + 1100; texto(t, 0, 1, 0, c, 'epico', 1.9); }
 
 // ---------- quadro a quadro ----------
@@ -649,7 +651,7 @@ function desenha(dt) {
   if (fria > .3 && chance(70, dt)) fx.part.uma((Math.random() - .5) * 22, 4, (Math.random() - .5) * 15, .5, -1.4, .3, '#e8f7ff', { vida: 2.4, grav: -.5, tam: .13, freio: .3 });
   fx.chao.vive(t); fx.topo.vive(t); fx.coluna.anda(t);
   for (const l of Object.values(lotesT)) { l.b.envia(); l.c.envia(); } for (const l of Object.values(lotesB)) { l.l.envia(); l.f.envia(); l.l.m.castShadow = borda; for (const [i, e] of l.copias.entries()) { e.count = l.l.m.count; e.visible = l.l.m.visible && (i > 0 || borda); } } for (const l of soltos) l.envia(); for (const k of ['part', 'risco', 'chao', 'topo', 'barra', 'selo']) fx[k].envia();
-  C.render(dt, olhaPerto(dt)); if (!raiz.classList.contains('deperto')) estatua.anda(dt, performance.now());
+  C.render(dt, olhaPerto(dt)); if (!raiz.classList.contains('deperto') || estatua.vivo) estatua.anda(dt, performance.now());
 }
 // se a máquina não acompanha (menos de 24 quadros por 6 segundos), desce um degrau de qualidade sozinha
 function medeFps() { if (par.has('medir')) { const i = C.renderer.info.render; el('fps').style.display = 'block'; el('fps').textContent = `${fps.toFixed(0)} fps · ${i.calls} desenhos · ${(i.triangles / 1000).toFixed(0)} mil triângulos`; } if (document.hidden || par.has('q') || !document.hasFocus() && fps < 5) { lentos = 0; return; } lentos = fps < 24 ? lentos + 1 : 0; if (lentos >= 6) { lentos = 0; const o = Object.keys(QUALIDADES), i = o.indexOf(qual); if (i < o.length - 1) mudaQ(o[i + 1]); } }
@@ -771,13 +773,14 @@ function clica(e) {
   }
   const h = casaDe(e); if (!h || !C.dentro(h.c, h.r)) { sel = null; painel.solta(); return; } const hit = S.towers.find(t => t.col === h.c && t.row === h.r); if (hit) { painel.solta(); sel = hit.id; return; }
   const cacos = (S.entulhos || []).find(e => e.c === h.c && e.r === h.r); if (cacos && sel == null) { // dois toques: o primeiro mostra o preço, o segundo reconstrói
-    const t = agora(); if (refaz && refaz.c === h.c && refaz.r === h.r && t < refaz.ate) { refaz = null; joga({ type: 'reconstroi', col: h.c, row: h.r }); } else { refaz = { c: h.c, r: h.r, ate: t + 3 }; aviso(`${S.tower_defs[cacos.tipo].nome} destruída · reconstruir por $${GRANA(cacos.preco)}: toque de novo`, true); } return; }
+    const t = agora(); if (refaz && refaz.c === h.c && refaz.r === h.r && t < refaz.ate) { refaz = null; joga({ type: 'reconstroi', col: h.c, row: h.r }); } else { refaz = { c: h.c, r: h.r, ate: t + 3 }; aviso(`${S.tower_defs[cacos.tipo].nome} destruída · reconstruir por $${GRANA(cacos.preco, 1)}: toque de novo`, true); } return; }
   const aberta = caixinha() && sel != null; sel = null; painel.solta(); if (aberta || !podeMexer()) return; joga({ type: 'place', tower: pick, col: h.c, row: h.r });
 }
 el('b-vel').onclick = () => act({ type: 'speed', value: S.speed === 0 ? velAntes : VELS[(VELS.indexOf(S.speed) + 1) % VELS.length] }); el('b-pausa').onclick = pausa; el('b-start').onclick = () => play(); el('b-auto').onclick = () => act({ type: 'auto', on: !S.auto });
 // ---------- menu: o que se usa pouco; aberto, o jogo espera ----------
-function menu(abre) { motor('ativa', jogando && !abre && !document.hidden); if (abre && S?.mapa) { const T = window.TABULEIROS.POR[S.mapa.forma]; el('b-mapa').textContent = '🗺 Mapa: ' + MAPA[S.mapa.prox]; el('b-mapa').hidden = !!S.desafio || !!T && T.id !== 'classico'; } el('menu').classList.toggle('on', abre); }
+function menu(abre) { motor('ativa', jogando && !abre && !document.hidden); if (abre && S?.mapa) { const T = window.TABULEIROS.POR[S.mapa.forma]; el('b-mapa').textContent = '🗺 Mapa: ' + MAPA[S.mapa.prox]; el('b-partidas').hidden = !!S.desafio; el('b-mapa').hidden = !!S.desafio || !!T && T.id !== 'classico'; } el('menu').classList.toggle('on', abre); }
 el('b-menu').onclick = () => menu(!el('menu').classList.contains('on')); el('m-x').onclick = () => menu(false); el('menu').onclick = e => { if (e.target === el('menu')) menu(false); };
+ABASMENU.monta({ caixa: document.querySelector('#menu .cx'), cabeca: document.querySelector('#menu header'), grupos: ['.grade'], itens: ['.cx>label', '#volumes'] });
 function pergunta(titulo, frase, opcoes) {
   const q = el('pergunta'), cx = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'); cx.className = 'cx'; h.textContent = titulo; p.textContent = frase; cx.append(h, p);
   for (const [nome, classe, f] of [...opcoes, ['Cancelar', '', null]]) { const b = document.createElement('button'); b.textContent = nome; b.className = classe; b.onclick = () => { q.classList.remove('on'); if (f) f(); }; cx.append(b); } q.replaceChildren(cx); q.classList.add('on');
@@ -791,7 +794,7 @@ function novo() {
   if (S.desafio) { if (S.over) recomeca(); else pergunta('Recomeçar o desafio?', `Ele volta para a horda 1, sem as torres de agora. A sua partida normal não muda.`, [['Recomeçar o desafio', 'perigo', recomeca]]); return; }
   TELACOMECO.abre(); // a própria tela avisa que a partida de agora vai embora e oferece guardar
 }
-el('b-novo').onclick = novo;
+el('b-novo').onclick = novo; el('b-partidas').onclick = () => TELACOMECO.partidas();
 // recado que mora no lugar do card da horda, para nunca tapar o tabuleiro; com os menus recolhidos vai no aviso comum
 let recadoT = 0; function recado(html, ms = 4500) {
   const h = el('hordas'); let q = el('recado'); if (!h.offsetWidth) return aviso(html.replace(/<[^>]+>/g, ''), true);
@@ -895,14 +898,17 @@ inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
   const outro = el('outro'); outro.hidden = false; outro.textContent = DESAFIO ? '↩ Voltar para a minha partida' : '🎯 Desafio do dia'; outro.onclick = () => window.TROCA_DESAFIO(!DESAFIO);
   if (DESAFIO) el('abertura').querySelector('.cx p').innerHTML = `<b>🎯 Desafio do dia ${dia.slice(8)}/${dia.slice(5, 7)}</b><br>O mapa já vem com pedras e é o mesmo para todo mundo. Sempre no Normal e sem ressuscitar. A sua partida normal fica guardada.`;
   if (recusa) el('abertura').querySelector('.cx p').innerHTML = `<b>A sua partida${hordaRecusada ? ' da horda ' + hordaRecusada : ''} não abriu</b><br>Motivo: ${NAO_ABRE[recusa]}. Ela não foi apagada: fica guardada neste aparelho e volta a aparecer aqui quando o jogo conseguir abrir.`;
-  if (!recusa) if (!nova || velho) { const z = el('zera'); z.hidden = false; if (DESAFIO) z.textContent = velho ? 'Começar o de hoje' : 'Recomeçar o desafio';
-    z.onclick = !DESAFIO ? async () => { await abre(); menu(true); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.abre(); } : () => pergunta(z.textContent + '?', `O desafio da horda ${horda} é apagado. A sua partida normal não muda.`, [['Apagar e começar do zero', 'perigo', async () => { await assume(); await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
+  if (!recusa) if (!nova || velho || !DESAFIO && guarda.le('espaco')) { const z = el('zera'); z.hidden = false; z.textContent = '🗂 Partidas'; if (DESAFIO) z.textContent = velho ? 'Começar o de hoje' : 'Recomeçar o desafio';
+    z.onclick = !DESAFIO ? async () => { await abre(); menu(true); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.partidas(); } : () => pergunta(z.textContent + '?', `O desafio da horda ${horda} é apagado. A sua partida normal não muda.`, [['Apagar e começar do zero', 'perigo', async () => { await assume(); await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
 });
 window.LAB = { C, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=52a1f09f28'); // botão de detalhes da horda
+import('./previsao.js?v=67311adf96'); // botão de detalhes da horda
 
-import('./recolher.js?v=52a1f09f28'); // celular deitado: recolher os painéis
-import('./camera.js?v=52a1f09f28'); // câmera no bicho da frente
-import('./cardhorda.js?v=52a1f09f28'); // card da horda no celular em pé
-import('./tutorial.js?v=52a1f09f28'); // primeira partida: três flechas e o play
+// o aparelho não aceitou guardar: avisa na hora e, se continuar, a cada 2 minutos
+let avisouLugar = -1e9; addEventListener('sem-lugar', ({ detail }) => { if (detail !== 'guardada' && performance.now() - avisouLugar < 120000) return; avisouLugar = performance.now(); setTimeout(() => aviso(detail === 'guardada' ? 'Não coube no aparelho: continua valendo a salva anterior' : detail === 'bloco' ? 'Pouco lugar no aparelho: a volta à horda da derrota não ficou guardada' : 'Sem lugar no aparelho: a partida de agora NÃO está sendo guardada'), 300); });
+
+import('./recolher.js?v=67311adf96'); // celular deitado: recolher os painéis
+import('./camera.js?v=67311adf96'); // câmera no bicho da frente
+import('./cardhorda.js?v=67311adf96'); // card da horda no celular em pé
+import('./tutorial.js?v=67311adf96'); // primeira partida: três flechas e o play

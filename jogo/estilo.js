@@ -47,15 +47,19 @@ const E = { verde: '#2f8a42', verm: '#a5352c', azul: '#2f6397', on: '#d99a26' };
 export const ESTILOS = {
   1: { nome: 'Muralha', tx: '#fbe9c8', txBt: '#fff0d2', rel: '#2c1710', num: '#ffd257', fraco: '#dcc4a4', beira: '#96705a', trilho: '#8d6c58',
     painel: { cor: '#544440', junta: 'blocos', per: 128, raio: 16, aba: 6 }, janela: { cor: '#473833', junta: 'blocos', per: 128, raio: 26, aba: 8, aro: '#c99a3c', larg: 7 },
+    ficha: { cor: '#1f1512', grao: 'liso', raio: 18, aba: 5, bisel: 3, aro: '#a98264', larg: 4 },
     bt: { cor: '#6e5142' }, cor: { grao: 'pedra' }, nicho: { cor: '#2a1c16', fundo: true, raio: 18, aba: 0, forca: .6 }, fam: { cor: '#65504a', raio: 18 }, bola: { cor: '#7d5d4e' } },
   2: { nome: 'Portão', tx: '#ffeccb', txBt: '#fff2da', rel: '#2b1507', num: '#ffd257', fraco: '#e2c69c', beira: '#7d8794', trilho: '#8b6a45',
     painel: { cor: '#5b3819', grao: 'madeira', junta: 'tabuas', per: 128, raio: 14, aba: 6, aro: '#5f6a77', larg: 6 }, janela: { cor: '#55341a', grao: 'madeira', junta: 'tabuas', per: 128, raio: 20, aba: 8, aro: '#69747f', larg: 9, cravos: '#e8b23a', b: 36 },
+    ficha: { cor: '#21150b', grao: 'liso', raio: 16, aba: 5, bisel: 3, aro: '#a3743c', larg: 4 },
     bt: { cor: '#7c4d20', grao: 'madeira', raio: 14, forca: 1.2 }, cor: { grao: 'madeira', raio: 14, forca: .9 }, nicho: { cor: '#2c1a0d', grao: 'madeira', fundo: true, raio: 14, aba: 0, forca: .6 }, fam: { cor: '#7d5026', grao: 'madeira', raio: 14, forca: 1.1 }, bola: { cor: '#8a5a2b', grao: 'madeira', aro: '#7b8692', larg: 7 } },
   3: { nome: 'Ardósia e ouro', tx: '#f7ead0', txBt: '#fff3d9', rel: '#0c131c', num: '#ffd257', fraco: '#c4cbd3', beira: '#b88c37', trilho: '#7b6a42',
     painel: { cor: '#26303c', grao: 'ardosia', junta: 'blocos', per: 128, raio: 14, aba: 5, aro: '#b98a34', larg: 4 }, janela: { cor: '#222b37', grao: 'ardosia', junta: 'blocos', per: 128, raio: 24, aba: 8, aro: '#d0a03f', larg: 7 },
+    ficha: { cor: '#0f161f', grao: 'liso', raio: 16, aba: 5, bisel: 3, aro: '#8c7440', larg: 4 },
     bt: { cor: '#455364', grao: 'ardosia', aro: '#b98a34', larg: 4, bisel: 5 }, cor: { grao: 'ardosia', aro: '#d0a03f', larg: 4, bisel: 5 }, nicho: { cor: '#111821', grao: 'ardosia', fundo: true, raio: 18, aba: 0, forca: .6 }, fam: { cor: '#33404f', grao: 'ardosia', raio: 18 }, bola: { cor: '#3a4757', grao: 'ardosia', aro: '#c4943a', larg: 6 } },
   4: { nome: 'Pedra do portal', tx: '#fbe9c8', txBt: '#2e1c13', rel: '#2c1710', num: '#ffd257', fraco: '#dcc9ae', beira: '#bfb2a2', trilho: '#a89a89', claro: true,
     painel: { cor: '#463730', junta: 'blocos', per: 128, raio: 16, aba: 6 }, janela: { cor: '#3c2e28', junta: 'blocos', per: 128, raio: 26, aba: 9, aro: '#c2b5a4', larg: 10, b: 34 },
+    ficha: { cor: '#1c1411', grao: 'liso', raio: 18, aba: 5, bisel: 3, aro: '#b3a594', larg: 4 },
     bt: { cor: '#c4b4a4' }, cor: { grao: 'pedra' }, nicho: { cor: '#231813', fundo: true, raio: 18, aba: 0, forca: .6 }, fam: { cor: '#54433a', raio: 18, aro: '#b3a594', larg: 4 }, bola: { cor: '#5a483e', aro: '#c2b5a4', larg: 8 } },
 };
 
@@ -63,6 +67,8 @@ const memoria = {};
 function peles(n) {
   if (memoria[n]) return memoria[n]; const e = ESTILOS[n], t0 = performance.now(), v = {};
   v.painel = esculpe(e.painel); v.janela = esculpe(e.janela); v.bt = esculpe(e.bt); v.nicho = esculpe(e.nicho); v.fam = esculpe(e.fam); v.famon = esculpe({ ...e.fam, aro: '#ffcf4a', larg: 6 });
+  // cartão das telas cheias: escuro e liso, para não se misturar com a parede de fundo e a letra ficar limpa
+  v.ficha = esculpe(e.ficha); v.fichaon = esculpe({ ...e.ficha, aro: '#ffcf4a', larg: 6 });
   for (const k in E) v[k] = esculpe({ ...e.cor, cor: E[k], brilho: .2 });
   v.bola = esculpe({ ...e.bola, redondo: 128, aba: 8, bisel: 12 }); v.bolaAzul = esculpe({ ...e.bola, cor: E.azul, redondo: 128, aba: 8, bisel: 12, aro: '#e0a42c', larg: 7 });
   v.ms = performance.now() - t0; return memoria[n] = v;
@@ -102,13 +108,13 @@ ${r} #guia{${pele('janela')};${semBorda};color:${e.tx}}${r} #guia header{border-
 ${r} #guia button:not(.g-card){${pele('bt')};color:${e.txBt};${relBt}}${r} #guia .g-abas button{${pele('bt', 11)}}
 ${r} #guia .g-abas button.on{${pele('on', 11)};${escuro}}
 ${r} #guia .g-ref button.sim{${pele('verde')};${colorido}}${r} #guia .g-ref button.fogo{${pele('verm')};${colorido}}
-${r} #guia :is(.g-ref,.g-card){${pele('painel')};color:${e.tx}}${r} #guia .g-card.feito{outline:3px solid ${e.num};outline-offset:-5px}
+${r} #guia :is(.g-ref,.g-card){${pele('ficha')};color:${e.tx};text-shadow:none}${r} #guia :is(.g-ref,.g-card) :is(h3,b){text-shadow:none}${r} #guia .g-card.feito{${pele('fichaon')};background:none!important}
 ${r} #guia .l-caixa{${pele('nicho', 10)};${relevo};color:${e.num}}${r} #guia .l-aviso{color:${e.tx};${relevo}}
-${r} #guia .l-card{${pele('fam', 9)};color:${e.tx}}${r} #guia .l-card.pode{${pele('famon', 11)}}${r} #guia .l-card h3 small{color:${e.fraco}}${r} #guia .l-card p{${relevo}}
+${r} #guia .l-card{${pele('ficha', 9)};color:${e.tx}}${r} #guia .l-card.pode{${pele('fichaon', 11)}}${r} #guia .l-card h3 small{color:${e.fraco}}${r} #guia .l-card :is(h3,p){text-shadow:none}
 ${r} #guia .l-nicho{background:radial-gradient(ellipse 60% 64% at 36% 58%,color-mix(in srgb,var(--f) 70%,#0000),#0000),${e.rel}}${r} #guia .l-est .l-nicho{background:radial-gradient(ellipse 72% 64% at 50% 58%,color-mix(in srgb,var(--f) 70%,#0000),#0000),${e.rel}}
 ${r} #guia :is(.l-card,.g-ref) .l-bt.l-bt.pode{${pele('verde')};${colorido}}${r} #guia :is(.l-card,.g-ref) .l-bt.l-bt:is(.falta,.presa,.tem){${pele('nicho', 10)};${relevo}}${r} #guia :is(.l-card,.g-ref) .l-bt.l-bt.falta{color:#ffc9b5}${r} #guia .l-bt.falta b{color:${e.num}}${r} #guia :is(.l-card,.g-ref) .l-bt.l-bt.presa{color:${e.tx}}${r} #guia .l-bt.tem{color:#a9f2b6}
-${r} #guia .g-medalhas span{${pele('nicho', 10)};${semBorda}}${r} #guia .g-barra{background:#1b110c}${r} #guia .g-meta{border-top-color:${e.beira}}
-${r} #guia .g-ficha>div{${pele('janela')};${semBorda};color:${e.tx}}
+${r} #guia .g-medalhas span{${pele('nicho', 10)};${semBorda}}${r} #guia .g-barra{background:#0f0906;box-shadow:0 0 0 1px ${e.trilho}}${r} #guia .g-meta{border-top-color:${e.beira}}
+${r} #guia .g-ficha>div{${pele('ficha')};color:${e.tx};text-shadow:none}${r} #guia .g-ficha :is(h2,h3,p){text-shadow:none}
 ${r} :is(#g-conf>div,#info#info){${pele('janela')};color:${e.tx}}${r} :is(#g-conf,#info) button{${pele('bt')};color:${e.txBt};${relBt}}${r} :is(#g-conf,#info) :is(h2,h3){color:${e.num};${relevo}}
 ${r} .g-abre.g-abre{${pele('bt')};color:${e.num}!important;${relBt}}
 ${r} #fim section{${pele('painel')};color:${e.tx}}${r} #fim .bt button{${pele('bt')};color:${e.txBt};${relBt}}${r} #fim .bt button#rev{${pele('verde')};${colorido}}${r} #fim .bt button[data-desafio]{${pele('azul')};${colorido}}

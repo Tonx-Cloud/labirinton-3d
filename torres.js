@@ -64,11 +64,12 @@
   };
   // loja: libera = preço de comprar a torre uma vez na partida; liberaEvo = preço para soltar do 5º estágio em diante
   for (const [k, [libera, liberaEvo]] of Object.entries({ arrow: [0, 20], gun: [20, 30], ice: [15, 25], cannon: [30, 50], sniper: [45, 60], push: [20, 35], support: [40, 70], mage: [60, 100] })) Object.assign(TOWERS[k], { libera, liberaEvo });
-  // dinheiro na tela, sempre por aqui: até 999.999 o número inteiro; de 1 milhão em diante, 3 algarismos e a letra (1,01 M; 10,1 M; 101 M; depois B, T, Qa, Qi...).
-  // Arredonda para baixo, para nunca mostrar mais do que a pessoa tem. O espaço não quebra linha
+  // dinheiro na tela, sempre por aqui: até 99.999 o número inteiro; de 100 mil a 1 milhão, em M com até 2 casas (0,1 M; 0,99 M); daí em diante, 3 algarismos e a letra (1,01 M; 10,1 M; 101 M; depois B, T, Qa, Qi...).
+  // Arredonda para baixo, para nunca mostrar mais do que a pessoa tem; preço e o que falta (cima) arredondam para cima, para não parecer que já dá para comprar. O espaço não quebra linha
   const LETRAS = ['M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
-  const GRANA = v => {
-    v = Math.max(0, Math.floor(+v || 0)); if (v < 1e6) return String(v).replace(/\B(?=(\d{3})+$)/g, '.');
+  const GRANA = (v, cima) => {
+    v = Math.max(0, Math.floor(+v || 0)); if (v < 1e5) return String(v).replace(/\B(?=(\d{3})+$)/g, '.');
+    if (v < 1e6) { const c = cima ? Math.ceil(v / 1e4) : Math.floor(v / 1e4); if (c < 100) return String(c / 100).replace('.', ',') + '\u00a0M'; v = 1e6; }
     let i = 0, x = v / 1e6; while (x >= 1000 && i < LETRAS.length - 1) { x /= 1000; i++; }
     const casas = x >= 100 ? 0 : x >= 10 ? 1 : 2, n = Math.floor(x * 10 ** casas * (1 + 1e-12)) / 10 ** casas;
     return (x >= 1e4 ? x.toExponential(2) : n.toFixed(casas)).replace('.', ',') + '\u00a0' + LETRAS[i];

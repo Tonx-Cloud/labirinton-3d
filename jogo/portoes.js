@@ -43,7 +43,7 @@
 @keyframes ptao-clarao{0%{opacity:1}35%{opacity:.85}100%{opacity:0}}
 @keyframes ptao-tranco{25%{transform:translateX(-.12em)}50%{transform:translateX(.12em)}75%{transform:translateX(-.06em)}}
 @media (prefers-reduced-motion:reduce){.ptao .estrelas,.ptao.dano{animation:none}}`;
-  const curto = n => n >= 1e4 ? Math.floor(n / 1e3) + 'k' : String(n);
+  const curto = n => n >= 1e6 ? String(Math.floor(n / 1e5) / 10).replace('.', ',') + 'M' : n >= 1e5 ? String(Math.floor(n / 1e4) / 100).replace('.', ',') + 'M' : n >= 1e4 ? Math.floor(n / 1e3) + 'k' : String(n);
   const no = (classe, html) => { const n = document.createElement('span'); n.className = classe; n.innerHTML = html; return n; };
   let pronto = false;
   function monta() {

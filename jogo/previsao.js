@@ -1,6 +1,6 @@
 // Botão ✱ no card da horda: o que vem, o poder do tabuleiro e a chance, medida simulando a própria horda.
 const el = (tag, html = '', id = '') => { const e = document.createElement(tag); if (id) e.id = id; e.innerHTML = html; return e; };
-const curto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : (n < 100 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('pt-BR');
+const curto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' M' : n >= 1e5 ? String(Math.floor(n / 1e4) / 100).replace('.', ',') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : (n < 100 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('pt-BR');
 const estilo = el('style', `
 #b-info{position:absolute;z-index:4;border-radius:14px;border:2px solid #4b6079;background:#22344a;color:#ffd43b;font:900 30px system-ui,sans-serif;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .pe #b-info{right:3px;top:114px;width:44px;height:56px}.pe #hordas{right:51px!important}
@@ -28,7 +28,7 @@ async function abre() {
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=52a1f09f28').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=67311adf96').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -39,7 +39,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  sim = new Worker(new URL('../motor.js?v=52a1f09f28', import.meta.url), { type: 'module' });
+  sim = new Worker(new URL('../motor.js?v=67311adf96', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -61,4 +61,4 @@ document.addEventListener('labirinton-nivel', async e => {
   const q = document.getElementById('info'); if (!q || minha !== vez) return; const rolou = q.scrollTop; abre(); document.getElementById('info').scrollTop = rolou;
 });
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=52a1f09f28').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=67311adf96').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

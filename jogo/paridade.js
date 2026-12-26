@@ -1,7 +1,7 @@
 // O que a tela 2D tinha e a 3D não: passarinho dourado, quarentena, aliado enfeitiçado, defesa quebrada,
 // Bombatom e os especiais da torre mãe.
-import { X, Z } from './cena.js?v=52a1f09f28';
-import { PI } from './kit.js?v=52a1f09f28';
+import { X, Z } from './cena.js?v=67311adf96';
+import { PI } from './kit.js?v=67311adf96';
 
 const NOMES = { flechas: ['Chuva de flechas', '#8ce99a'], misseis: ['Salva de mísseis', '#ffa94d'], gelo: ['Raio de gelo', '#a5d8ff'], meteoro: ['Bombardeio', '#ffc078'], laser: ['Laser perfurante', '#d0bfff'], tornado: ['Tornado', '#fcc2d7'], tudo: ['TUDO DE UMA VEZ!', '#ffd43b'] };
 const DUR = 1.1;
@@ -23,7 +23,7 @@ export function criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, ch
     if (e.type === 'premio3') { som('premio3'); epico(e.triplo ? '★ BUSTER TRIPLO!' : '★ PASSARINHO ABATIDO', '#ffd43b'); texto(e.nomes.length ? '+ ' + e.nomes.join('  + ') : 'estoque cheio', 0, .2, 1.4, '#fff3bf', '', 3); if (e.x != null) fx.part.estouro(X(e.x), 2, Z(e.y), 60, ['#ffd43b', '#ffffff', '#ffb800'], { vel: 4, vida: 1.2, tam: .18 }); return true; }
     if (e.type === 'boost' && (e.id === 'tom' || e.id === 'quarentena' || e.id === 'vitamina')) {
       som(e.id);
-      if (e.id === 'tom') { fx.chao.onda(0, 0, .5, 15, '#ffd43b', .9, { esp: .25 }); fx.chao.onda(0, 0, .5, 15, '#ffffff', .9, { atraso: .06, esp: .1 }); epico('💣 BOMBATOM!', '#ffd43b'); C.treme(.2); }
+      if (e.id === 'tom') { fx.chao.onda(0, 0, .5, 15, '#ffc21f', 1.1, { esp: .55 }); fx.chao.onda(0, 0, .5, 15, '#fff3bf', 1.1, { atraso: .05, esp: .12 }); epico('BOMBATOM!', '#ffd43b'); C.treme(.2); } // cada bicho vira poeira de ouro em main.js
       else if (e.id === 'quarentena') epico('⛔ QUARENTENA!', '#b197fc');
       else { epico('🍊 VITAMINA! +5 VIDAS', '#94d82d'); C.tela.vida.value = .5; fx.part.estouro(C.jan.c1 - 10.5, .4, .5, 30, ['#94d82d', '#ffffff'], { vel: 2, sobe: 1.6, vida: 1.2 }); }
       return true;

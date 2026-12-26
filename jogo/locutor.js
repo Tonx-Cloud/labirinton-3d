@@ -88,13 +88,17 @@
   // prioridade e validade (s): passou da validade, a fala é jogada fora em vez de sair atrasada. De 70 para cima não espera o silêncio mínimo
   const TIPOS = { fim: [100, 6], escapou: [95, 3], perto: [90, 1.5], chefe: [85, 4], recordenovo: [80, 8], chefecaiu: [75, 4], comeco: [60, 30], relatorio: [50, 40], novato: [45, 12], parado: [40, 15], torre: [30, 8], vem: [25, 10], passou: [20, 4], voz: [10, 1.5] };
   const URGENTE = 70;
+  // quanto ele fala, à escolha de quem joga (labirinton-conversa). so: só estes tipos; vezes: divide o silêncio e o tempo entre relatórios; mais: frases e vozinhas a mais
+  const CONVERSA = { poucas: { nome: 'poucas', so: ['comeco', 'chefe', 'escapou', 'fim'], vezes: 1, mais: 0 }, normal: { nome: 'normal', vezes: 1, mais: 0 }, muitas: { nome: 'muitas', vezes: 2, mais: 1 } };
 
-  // opcoes: base, volume(), outraFalando(), aoMudar(falando) como em FALAS.cria; conversa: 1 normal, menor fala menos, maior fala mais;
+  // opcoes: base, volume(), outraFalando(), aoMudar(falando) como em FALAS.cria; conversa: ajuste do programa, multiplica a escolha de quem joga;
   // nomeNoAparelho: true deixa a voz do próprio aparelho dizer o nome que não foi gravado
   function cria(o) {
-    const F = raiz.FALAS, vezes = o.conversa || 1, agora = () => performance.now() / 1000;
+    const F = raiz.FALAS, agora = () => performance.now() / 1000;
+    let quanto = 'normal', vezes = 1; const poeQuanto = k => { quanto = CONVERSA[k] ? k : 'normal'; vezes = (o.conversa || 1) * CONVERSA[quanto].vezes; }, cabe = tipo => !CONVERSA[quanto].so || CONVERSA[quanto].so.includes(tipo);
+    try { poeQuanto(localStorage.getItem('labirinton-conversa')); } catch (e) { poeQuanto('normal'); }
     let ligada = true, ctx = null, ganho = null, fala = null, fonte = null, livre = 0, corte = false, ultimaVersao = {}, h = null, ultimoDono = 0;
-    const sons = new Map(), fila = new Map(), registro = [];
+    const ditas = new Map(), sons = new Map(), fila = new Map(), registro = [];
     try { ligada = localStorage.getItem('labirinton-falas') !== '0'; } catch (e) {}
     const abre = () => { if (!ctx) { ctx = new (raiz.AudioContext || raiz.webkitAudioContext)({ latencyHint: 'interactive' }); ganho = ctx.createGain(); ganho.connect(ctx.destination); FIXO.forEach(carrega); } if (ctx.state === 'suspended') ctx.resume(); };
     const FIXO = [...['chefe', 'chefecaiu', 'recordenovo', 'limpo', 'passou', 'comeco', 'fim', 'parado'].flatMap(k => FIXAS[k].map((_, i) => `n-${k}${i}`)), ...Object.keys(F.AVISOS).filter(k => /^perto/.test(k)).map(k => '15-' + k)];
@@ -117,7 +121,7 @@
     const fixa = k => { const i = versao(k, FIXAS[k].length); return () => `n-${k}${i}`; };
     const num = (k, valor) => { const i = versao(k, NUM[k].t.length); return S => { const n = valor(S); return n !== null && NUM[k].v.includes(n) ? `n-${k}${i}-${n}` : null; }; };
 
-    const pede = (tipo, pedacos, extra = {}) => { const [pri, vale] = TIPOS[tipo]; fila.set(tipo, { tipo, pri, ate: agora() + vale, nasceu: performance.now(), pedacos, ...extra }); };
+    const pede = (tipo, pedacos, extra = {}) => { if (!cabe(tipo)) return; let [pri, vale] = TIPOS[tipo]; if (tipo === 'passou' && CONVERSA[quanto].mais) [pri, vale] = [35, 8]; fila.set(tipo, { tipo, pri, ate: agora() + vale, nasceu: performance.now(), pedacos, ...extra }); };
     const seguidas = S => S.wave - h.autoDe;                       // hordas vencidas desde que o automático ligou
     const vidas = S => Math.max(0, Math.ceil(S.lives));
     function nome() { // lido na hora de falar: a pessoa pode ter acabado de digitar
@@ -142,15 +146,16 @@
     function toca(S) {
       while (fala && fala.pedacos.length && !corte) {
         const nomeArq = fala.pedacos.shift()(S); if (nomeArq && nomeArq.dizer) { h.nomeEm = agora(); registro.push({ t: performance.now(), tipo: fala.tipo, arquivo: 'aparelho:' + nomeArq.dizer, wave: S.wave, vel: S.speed }); dizNome(nomeArq.dizer); return; }
+        if (CONVERSA[quanto].mais && /^(n-(vidas|limpo|passou)|15-(vidas|ressur|boosters))/.test(nomeArq || '') && agora() - (ditas.get(nomeArq) ?? -1e9) < 120) continue; // falando mais, não repete a mesma notícia em seguida
         const s = nomeArq && carrega(nomeArq); if (!s || !s.pronto) continue; // número mudou e a frase nova ainda não chegou: pula, não fala o velho
         const f = fonte = ctx.createBufferSource(), v = Math.max(0, Math.min(1, o.volume())); f.buffer = s.buf; f.connect(ganho); ganho.gain.value = v * (fala.baixo ? .75 : 1);
         if (/^n-nome-/.test(nomeArq)) h.nomeEm = agora();
         const t = ctx.currentTime + (fala.comecou ? ritmo(S.speed || 1).pausa : 0); f.start(t, s.de, s.dur);
         if (!fala.comecou) { fala.comecou = true; if (!fala.baixo) o.aoMudar && o.aoMudar(true); }
-        registro.push({ t: performance.now(), tipo: fala.tipo, arquivo: nomeArq, espera: Math.round(performance.now() - fala.nasceu), saida: Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000), dur: +s.dur.toFixed(2), wave: S.wave, vel: S.speed, vidas: S.lives, dinheiro: S.money }); if (registro.length > 400) registro.shift();
+        ditas.set(nomeArq, agora()); registro.push({ t: performance.now(), tipo: fala.tipo, arquivo: nomeArq, espera: Math.round(performance.now() - fala.nasceu), saida: Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000), dur: +s.dur.toFixed(2), wave: S.wave, vel: S.speed, vidas: S.lives, dinheiro: S.money }); if (registro.length > 400) registro.shift();
         f.onended = () => { if (fonte === f) { fonte = null; toca(ultimoS); } }; return;
       }
-      if (fala) { if (corte && fala.tipo === 'relatorio' && fala.pedacos.length) pede('relatorio', fala.pedacos); const b = fala.baixo; livre = agora() + (b ? 1.2 : ritmo((ultimoS || S).speed || 1).silencio / vezes); fala = null; corte = false; if (!b) o.aoMudar && o.aoMudar(false); }
+      if (fala) { if (corte && fala.tipo === 'relatorio' && fala.pedacos.length) pede('relatorio', fala.pedacos); const b = fala.baixo; livre = agora() + (b || !fala.comecou && CONVERSA[quanto].mais ? 1.2 : ritmo((ultimoS || S).speed || 1).silencio / vezes); fala = null; corte = false; if (!b) o.aoMudar && o.aoMudar(false); }
     }
     let ultimoS = null;
     function vozLocal() { const s = raiz.speechSynthesis; return s && s.getVoices().find(v => /^pt[-_]BR/i.test(v.lang) && v.localService); } // só voz que mora no aparelho: as outras mandam o texto para a internet
@@ -172,14 +177,14 @@
         const limpa = v >= h.limpaV; h.wave = S.wave; h.limpaV = v; h.vistos.clear(); h.bichos = 0; h.alertou = false;
         h.semGastar = S.money >= h.dinheiro ? h.semGastar + 1 : 0; h.dinheiro = S.money;
         if (h.chefe) { h.chefe = false; if (limpa) pede('chefecaiu', [chama, fixa('chefecaiu')]); }
-        else if (limpa && Math.random() < .5) pede('passou', [fixa('passou')]);
+        else if (limpa && (CONVERSA[quanto].mais || Math.random() < .5)) pede('passou', [fixa('passou')]);
         if (!h.bateu && S.recorde > h.recorde && h.recorde >= 5) { h.bateu = true; pede('recordenovo', [chama, fixa('recordenovo')]); } h.recorde = S.recorde;
       }
       const lider = correndo ? Math.max(0, ...S.zombies.map(z => F.andou(z, S))) : 0;
       if (lider >= F.PERTO && !h.alertou && t > h.alertaEm) { h.alertou = true; h.alertaEm = t + 15; const i = versao('perto', 4) + 1; pede('perto', [() => '15-perto' + i]); }
       // bichos entrando: chefão com aviso, os outros com a vozinha deles
       if (correndo) for (const z of S.zombies) { if (h.vistos.has(z.nome) || z.bonus) continue; h.vistos.add(z.nome); const arq = BICHOS[z.nome] && 'n-voz-' + chave(z.nome);
-        if (z.kind === 'chefe') { h.chefe = true; pede('chefe', [fixa('chefe'), ...(arq ? [() => arq] : [])]); } else if (arq && h.bichos < r.bichos) { h.bichos++; pede('voz', [() => arq], { baixo: true }); } }
+        if (z.kind === 'chefe') { h.chefe = true; pede('chefe', [fixa('chefe'), ...(arq ? [() => arq] : [])]); } else if (arq && h.bichos < r.bichos + CONVERSA[quanto].mais) { h.bichos++; pede('voz', [() => arq], { baixo: true }); } }
       const novas = S.towers.filter(x => !h.torres.has(x.id)); if (novas.length) { novas.forEach(x => h.torres.add(x.id)); if (S.humano === false && t > ultimoDono) { ultimoDono = t + 45; const tipo = novas[0].type; pede('torre', [() => 'n-torre-' + tipo]); } }
       // dinheiro parado: três hordas sem gastar e dá para pagar a torre mais cara já liberada
       const T = raiz.TOWERS, cara = T ? Math.max(...Object.entries(T).filter(([k, x]) => S.tower_defs ? S.tower_defs[k].liberada : x.unlock <= S.wave).map(([, x]) => x.cost)) : Infinity;
@@ -188,7 +193,7 @@
       const p = S.proxima; if (p && !correndo && !automatico && t - (h.vemEm || -1e9) > 45 / vezes) { h.vemEm = t; const tema = ['vem', 'tela'][h.temas++ % 2]; pede('vem', F.pedacos(tema, S, null).slice(0, r.frases).map(x => x[0] === '15-abre' ? num('vem', s => s.wave) : () => x[0])); }
       if (p && p.lote !== h.lote) { h.lote = p.lote; h.explicados = new Set(); h.explicouNa = 0; }
       if (automatico && r.frases > 2 && p && h.explicouNa !== S.wave) { h.explicouNa = S.wave; const b = (p.bichos || []).find(b => b.qtd !== 0 && (b.i !== 2 || p.chefao) && !h.explicados.has(b.nome)); if (b) { h.explicados.add(b.nome); const l = F.pedacos('vem', { ...S, humano: false, proxima: { bichos: [b] } }, null); pede('novato', [num('horda', s => s.wave), ...l.map(x => () => x[0])]); } else if (r.frases > 3) pede('novato', [num('horda', s => s.wave)]); }
-      if (S.wave - h.relatouHorda >= r.hordas && t - h.relatouEm > r.segundos / vezes) { h.relatouHorda = S.wave; h.relatouEm = t; pede('relatorio', relatorio(S, r)); }
+      if (S.wave - h.relatouHorda >= Math.ceil(r.hordas / vezes) && t - h.relatouEm > r.segundos / vezes) { h.relatouHorda = S.wave; h.relatouEm = t; pede('relatorio', relatorio(S, r)); }
     }
 
     function escolhe(S) {
@@ -211,9 +216,13 @@
       if (!ligada || !(o.volume() > 0) || !ctx || ctx.state !== 'running' || tapado() || (o.outraFalando && o.outraFalando())) return;
       escolhe(S);
     }
-    const api = { olha, calar, registro, ocupado: () => !!fala && !fala.baixo, get ligada() { return ligada; }, liga(v) { ligada = v; try { localStorage.setItem('labirinton-falas', v ? '1' : '0'); } catch (e) {} if (v) FIXO.forEach(carrega); else calar(); } };
+    const api = { olha, calar, registro, ocupado: () => !!fala && !fala.baixo, get quanto() { return quanto; },
+      // vale na hora: o que não cabe no nível novo sai da fila, e a conversa em andamento acaba na frase que já está na boca
+      conversa(k) { poeQuanto(k); try { localStorage.setItem('labirinton-conversa', quanto); } catch (e) {} for (const t of [...fila.keys()]) if (!cabe(t)) fila.delete(t); if (fala && !cabe(fala.tipo)) fala.pedacos.length = 0; livre = Math.min(livre, agora() + ritmo((ultimoS || {}).speed || 1).silencio / vezes); },
+      get ligada() { return ligada; }, liga(v) { ligada = v; try { localStorage.setItem('labirinton-falas', v ? '1' : '0'); } catch (e) {} if (v) FIXO.forEach(carrega); else calar(); } };
     const botao = document.getElementById('b-falas');
-    if (botao) { const pinta = () => { botao.textContent = ligada ? '🗯 Falas ligadas' : '🗯 Falas mudas'; botao.className = ligada ? 'on' : ''; }; botao.onclick = () => { api.liga(!ligada); pinta(); }; pinta(); }
+    if (botao) { const pinta = () => { botao.textContent = ligada ? '🗯 Falas ligadas' : '🗯 Falas mudas'; botao.className = ligada ? 'on' : ''; }; botao.onclick = () => { api.liga(!ligada); pinta(); }; pinta();
+      const b = document.createElement('button'), diz = () => { b.textContent = '💬 Quantas falas: ' + CONVERSA[quanto].nome; }, k = Object.keys(CONVERSA); b.id = 'b-conversa'; b.title = 'poucas: só a saudação, chefe, vida perdida e fim'; b.onclick = () => { api.conversa(k[(k.indexOf(quanto) + 1) % k.length]); diz(); }; diz(); botao.after(b); }
     document.addEventListener('visibilitychange', () => { if (document.hidden) calar(); });
     return api;
   }
@@ -222,8 +231,8 @@
   function campoNome(antesDe) {
     if (!antesDe || document.getElementById('nome-jogador')) return;
     const l = document.createElement('label'), i = document.createElement('input'); l.style.cssText = 'display:block;margin:12px 0;font-size:18px;font-weight:700;text-align:left'; l.textContent = 'Como o narrador te chama? (se quiser)';
-    i.id = 'nome-jogador'; i.maxLength = 14; i.autocomplete = 'off'; i.placeholder = 'Seu nome'; i.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font-size:20px;border-radius:12px;border:2px solid #8a7a55;background:#fff;color:#222';
-    try { i.value = localStorage.getItem('labirinton-nome') || ''; } catch (e) {}
+    i.id = 'nome-jogador'; i.maxLength = 6; i.autocomplete = 'off'; i.placeholder = 'Seu nome'; i.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font-size:20px;border-radius:12px;border:2px solid #8a7a55;background:#fff;color:#222';
+    try { i.value = (localStorage.getItem('labirinton-nome') || '').slice(0, 6).trim(); } catch (e) {}
     i.oninput = () => { const v = i.value.replace(/[^\p{L}\p{M} '-]/gu, ''); if (v !== i.value) i.value = v; try { v.trim() ? localStorage.setItem('labirinton-nome', v.trim()) : localStorage.removeItem('labirinton-nome'); } catch (e) {} };
     l.append(i); antesDe.before(l);
   }
