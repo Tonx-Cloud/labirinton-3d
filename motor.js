@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=bfc3bd455d';
-import './lotes.js?v=bfc3bd455d';
-import './antidotos.js?v=bfc3bd455d';
-import './carac.js?v=bfc3bd455d';
-import './caminhos.js?v=bfc3bd455d';
-import './guia.js?v=bfc3bd455d';
-import './mapas.js?v=bfc3bd455d';
-import { reorganiza } from './magia.js?v=bfc3bd455d';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=bfc3bd455d';
-import { caminho as rota } from './improvisa.js?v=bfc3bd455d';
+import './torres.js?v=aad61ae244';
+import './lotes.js?v=aad61ae244';
+import './antidotos.js?v=aad61ae244';
+import './carac.js?v=aad61ae244';
+import './caminhos.js?v=aad61ae244';
+import './guia.js?v=aad61ae244';
+import './mapas.js?v=aad61ae244';
+import { reorganiza } from './magia.js?v=aad61ae244';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=aad61ae244';
+import { caminho as rota } from './improvisa.js?v=aad61ae244';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -1089,7 +1089,8 @@ function executa(a) {
   if (a.type === 'desafio') return trocaDesafio(a);
   if (G.desafio && (['guardar', 'voltar', 'bloco', 'revive', 'nivel', 'espacos', 'espaco', 'apagaEspaco'].includes(a.type) || a.type === 'mao' && !a.on)) return { ok: false, error: a.type === 'mao' ? 'no desafio do dia é você que joga' : 'isso não vale no desafio do dia' };
   if (a.type === 'mao') { if (G.humano && !a.on) G.estrutura = null; G.humano = !!a.on; say('sistema', G.humano ? 'você assumiu os controles' : 'o Claude voltou a jogar'); return { ok: true, humano: G.humano }; }
-  if (who === 'claude' && ['sell', 'merge', 'spec', 'troca'].includes(a.type) && G.towers.some(v => (v.id === a.id || v.id === a.com) && v.mae)) return { ok: false, error: 'só quem joga cria ou mexe na torre mãe' };
+  // a exceção é o pedido do jogo: para a mãe nova não engolir a antiga, o robô pode mudar a antiga de lugar
+  if (who === 'claude' && (['sell', 'merge', 'spec'].includes(a.type) || a.type === 'troca' && !G.pedeMae) && G.towers.some(v => (v.id === a.id || v.id === a.com) && v.mae)) return { ok: false, error: 'só quem joga cria ou mexe na torre mãe' };
   if (who === 'claude' && G.estrutura) {
     if (a.type === 'place' && !a.reforco && !G.estrutura.some(([c, r]) => c === a.col && r === a.row)) return { ok: false, error: 'fora da estrutura do jogador' };
   }

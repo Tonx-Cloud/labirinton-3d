@@ -1,6 +1,6 @@
 // O desenho de cada bicho dos dez mundos (hordas 101 a 200). Quase todos têm corpo inteiro próprio, com pernas, asas e braços que o nome pede.
 // Andar, gestos e mortes continuam no bichos3d.js.
-import { M, T, mat, luz, PI, PI2 } from './kit.js?v=bfc3bd455d';
+import { M, T, mat, luz, PI, PI2 } from './kit.js?v=aad61ae244';
 const S = Math.sin, C = Math.cos, lim = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const fosco = c => mat(c, .5, 0, .2), OSSO = '#efe3c4', ESCURO = '#1b1622';
 const ponta = (a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = d[0] ** 2 + d[1] ** 2 + d[2] ** 2; return (x, y, z) => lim(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / q); };

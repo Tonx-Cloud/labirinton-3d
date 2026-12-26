@@ -1,6 +1,6 @@
 // Fala com a simulação (motor.js), que roda num worker, e guarda a partida no aparelho.
-import { comEspera } from './pensador.js?v=bfc3bd455d';
-const w = new Worker(new URL('../motor.js?v=bfc3bd455d', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
+import { comEspera } from './pensador.js?v=aad61ae244';
+const w = new Worker(new URL('../motor.js?v=aad61ae244', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
 // o desafio do dia abre pelo endereço (?desafio) e guarda em chaves próprias: a partida normal não é lida nem escrita enquanto ele está aberto
 export const DESAFIO = new URLSearchParams(location.search).has('desafio'), hoje = () => new Date().toLocaleDateString('sv');
 const TRES = ['partida', 'guardada', 'bloco'], chave = k => 'labirinton-' + (DESAFIO && (TRES.includes(k) || k === 'vez' || k.startsWith('recusada-')) ? 'desafio-' : '') + k;

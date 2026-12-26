@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, mae: true, grupo: '', base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14 }, forja: true, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=bfc3bd455d';
-import './antidotos.js?v=bfc3bd455d';
-import './caminhos.js?v=bfc3bd455d';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=aad61ae244';
+import './antidotos.js?v=aad61ae244';
+import './caminhos.js?v=aad61ae244';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 // a loja abre por XP: quem sabe o que está aberto é o motor
 const abriu = (J, tipo) => J.G.abertas ? J.G.abertas.includes(tipo) : J.G.wave >= J.TOWERS[tipo].unlock;
@@ -305,14 +305,15 @@ async function gasta(J, o = PLANO) {
     for (const t of nas) {
       await folego();
       const some = nas.filter(v => v !== t && longe(v, t) <= raio);
-      if (some.length < MAE_MINIMO || some.filter(v => v.lvl >= 3).length < MAE_MINIMO / 2 || caixa < some.length * J.TOWERS.arrow.cost + 500) continue;
+      // mãe pedida pelo jogo (perdeu vida, gastou booster) sai mesmo sem ganho; a que o robô cria por conta própria só quando compensa
+      if (caixa < some.length * J.TOWERS.arrow.cost + 500 || !pedida && (some.length < MAE_MINIMO || some.filter(v => v.lvl >= 3).length < MAE_MINIMO / 2)) continue;
       // cada mãe antiga que está no raio precisa de um lugar fora dele
       if (tinha.some(m => longe(m, t) <= raio) && nas.filter(v => longe(v, t) > raio && v.type !== 'support').length < tinha.length) continue;
       const p = plano(t); if (p.cede.length < p.falta.length) continue;
       // a mãe bate em 6 ao mesmo tempo com a soma de todas, mas quem é engolida perde o caminho (101+). Só vale se atacar bem mais do que tudo o que some
       const dentro = new Set(some), resto = Math.max(0, ...J.G.towers.filter(v => v !== t && !dentro.has(v)).map(v => v.grau || 0));
       const nova = 6 * some.reduce((n, x) => n + semCaminho(x), 0) * cobre([t.c, t.r], 175) * CAM.forcaMae(resto), antes = some.reduce((n, x) => n + ataque(x), 0) + ataque(t);
-      if (nova < 1.5 * antes) continue;
+      if (!pedida && nova < 1.5 * antes) continue;
       const v = nova - antes - p.falta.length;
       if (!centro || v > centro.v) centro = { t, v, ...p };
     }

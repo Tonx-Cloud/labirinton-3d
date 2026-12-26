@@ -16,11 +16,11 @@ const botao = el('button', '✱', 'b-info'); botao.title = 'detalhes da horda'; 
 // para o narrador: dez partidas da horda numa cópia, à parte do jogo. Para em LIMITE com as que deu tempo; com menos de cinco, ou erro, ele não diz número
 let contando = null;
 export async function chance(TOTAL = 10, LIMITE = 15000) {
-  if (contando || sim) return null; const L = await import('./ligacao.js?v=bfc3bd455d').catch(() => null); if (!L) return null;
+  if (contando || sim) return null; const L = await import('./ligacao.js?v=aad61ae244').catch(() => null); if (!L) return null;
   if (L.preve) return (await L.preve()).res || null;
   const partida = await L.motor('foto'); if (contando || sim) return null;
   return new Promise(fim => {
-    const w = contando = new Worker(new URL('../motor.js?v=bfc3bd455d', import.meta.url), { type: 'module' }), res = [], acaba = r => { clearTimeout(q); w.terminate(); if (contando === w) contando = null; fim(r); }, q = setTimeout(() => acaba(res), LIMITE);
+    const w = contando = new Worker(new URL('../motor.js?v=aad61ae244', import.meta.url), { type: 'module' }), res = [], acaba = r => { clearTimeout(q); w.terminate(); if (contando === w) contando = null; fim(r); }, q = setTimeout(() => acaba(res), LIMITE);
     w.onerror = () => acaba(null); w.onmessage = ({ data }) => { if (data.n === undefined) return; if (!data.r || data.r.ok === false) return acaba(null); res.push(data.r); if (res.length >= TOTAL) acaba(res); else w.postMessage({ n: res.length, q: 'preve', d: partida }); };
     w.postMessage({ n: 0, q: 'preve', d: partida });
   });
@@ -40,7 +40,7 @@ async function abre() {
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=bfc3bd455d').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=aad61ae244').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -51,7 +51,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  contando?.terminate(); contando = null; sim = new Worker(new URL('../motor.js?v=bfc3bd455d', import.meta.url), { type: 'module' });
+  contando?.terminate(); contando = null; sim = new Worker(new URL('../motor.js?v=aad61ae244', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -73,4 +73,4 @@ document.addEventListener('labirinton-nivel', async e => {
   const q = document.getElementById('info'); if (!q || minha !== vez) return; const rolou = q.scrollTop; abre(); document.getElementById('info').scrollTop = rolou;
 });
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=bfc3bd455d').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=aad61ae244').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
