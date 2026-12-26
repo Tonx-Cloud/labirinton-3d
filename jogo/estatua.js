@@ -1,11 +1,11 @@
 // Estátua da carta: a torre escolhida em pé num pedestal, ora girando devagar, ora atirando, com raios de luz, faíscas, anel e colunas (pedido do Ton: a torre é o destaque).
 // Tem um desenhista próprio e pequeno, criado só na primeira vez que uma carta aparece. Sem WebGL sobrando, poe() devolve false e fica a foto.
-import { T, materialUnico, Lote, Obra, M as MAT, mat, luz, gelo, uni, CALMO, PI, PI2 } from './kit.js?v=ea185d9dc8';
-import { Particulas, Riscos, Marcas, malhaRedemoinho, matRedemoinho } from './efeitos.js?v=ea185d9dc8';
-import { modeloDoDegrau } from './corpos100.js?v=ea185d9dc8';
-import { modeloBicho, modeloNecro, modeloAsa, modeloCasca, cascaClareira, animaMaterial, animaLote, jeitoDeAndar, criaGestos, RITMO } from './bichos3d.js?v=ea185d9dc8';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloPassarinho } from './chefes3d.js?v=ea185d9dc8';
-import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR, BORDA } from './torres3d.js?v=ea185d9dc8';
+import { T, materialUnico, Lote, Obra, M as MAT, mat, luz, gelo, uni, CALMO, PI, PI2 } from './kit.js?v=81343f7363';
+import { Particulas, Riscos, Marcas, malhaRedemoinho, matRedemoinho } from './efeitos.js?v=81343f7363';
+import { modeloDoDegrau } from './corpos100.js?v=81343f7363';
+import { modeloBicho, modeloNecro, modeloAsa, modeloCasca, cascaClareira, animaMaterial, animaLote, jeitoDeAndar, criaGestos, RITMO } from './bichos3d.js?v=81343f7363';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloPassarinho } from './chefes3d.js?v=81343f7363';
+import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR, BORDA } from './torres3d.js?v=81343f7363';
 
 const RAIO = .85, ELEV = 23 * PI / 180, N = 1000, GUARDA = 10;
 const DUR = { arrow: .14, gun: .07, ice: .16, cannon: .24, sniper: .3, push: .3, mage: .5 }; // tempo de voo do tiro, como no tabuleiro
