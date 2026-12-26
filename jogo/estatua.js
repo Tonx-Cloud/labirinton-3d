@@ -1,9 +1,9 @@
 // Estátua da carta: a torre escolhida em pé num pedestal, girando devagar, com luz de estúdio e sombra.
 // Tem um desenhista próprio e pequeno, criado só na primeira vez que uma carta aparece. Sem WebGL sobrando, poe() devolve false e fica a foto.
-import { T, materialUnico, Lote, PI, PI2 } from './kit.js?v=beff61b414';
-import { modeloBicho, modeloNecro, modeloAsa, modeloCasca, cascaClareira, animaMaterial, animaLote, jeitoDeAndar, criaGestos, RITMO } from './bichos3d.js?v=beff61b414';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo } from './chefes3d.js?v=beff61b414';
-import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=beff61b414';
+import { T, materialUnico, Lote, PI, PI2 } from './kit.js?v=bfc3bd455d';
+import { modeloBicho, modeloNecro, modeloAsa, modeloCasca, cascaClareira, animaMaterial, animaLote, jeitoDeAndar, criaGestos, RITMO } from './bichos3d.js?v=bfc3bd455d';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloPassarinho } from './chefes3d.js?v=bfc3bd455d';
+import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=bfc3bd455d';
 
 const RAIO = .85, ELEV = 23 * PI / 180, N = 1000, GUARDA = 10;
 export function criaEstatua({ leve = false } = {}) {
@@ -48,7 +48,7 @@ export function criaEstatua({ leve = false } = {}) {
   function modeloVivo(f) {
     const k = 'bicho ' + f.id; let v = E.feitos.get(k); if (v) { E.feitos.delete(k); E.feitos.set(k, v); return v; }
     if (!E.pele) E.pele = animaMaterial(materialUnico({ bicho: true, rim: .5 }));
-    const b = f.especie ? MODELO_NOVO[f.especie]() : f.necro ? modeloNecro(false) : modeloBicho(f.lote, f.bi), esc = RB / b.r, ouro = f.id === 'dourado', lote = animaLote(new Lote(ouro ? dourada(b.geo) : b.geo, E.pele, 1)), grupo = new T.Group(), voa = f.voa || f.especie === 'rainha' ? .4 : 0; grupo.add(lote.m);
+    const b = f.especie ? MODELO_NOVO[f.especie]() : f.necro ? modeloNecro(false) : f.id === 'dourado' ? modeloPassarinho() : modeloBicho(f.lote, f.bi), esc = RB / b.r, ouro = f.id === 'dourado', lote = animaLote(new Lote(b.geo, E.pele, 1)), grupo = new T.Group(), voa = f.voa || f.especie === 'rainha' ? .4 : 0; grupo.add(lote.m);
     const x = { f, b, esc, lote, voa, asas: [], casca: null, golpe: GUIA.golpe(f, [...b.marcas]), chao: b.chao * esc + voa };
     if (f.voa) for (const s of [-1, 1]) { const a = peca(modeloAsa()); a.lado = s; x.asas.push(a); grupo.add(a); }
     if (b.marcas.has('casca') && !f.voa) grupo.add(x.casca = peca(f.lote < 5 ? cascaClareira() : modeloCasca()));

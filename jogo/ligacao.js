@@ -1,6 +1,6 @@
 // Fala com a simulação (motor.js), que roda num worker, e guarda a partida no aparelho.
-import { comEspera } from './pensador.js?v=beff61b414';
-const w = new Worker(new URL('../motor.js?v=beff61b414', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
+import { comEspera } from './pensador.js?v=bfc3bd455d';
+const w = new Worker(new URL('../motor.js?v=bfc3bd455d', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
 // o desafio do dia abre pelo endereço (?desafio) e guarda em chaves próprias: a partida normal não é lida nem escrita enquanto ele está aberto
 export const DESAFIO = new URLSearchParams(location.search).has('desafio'), hoje = () => new Date().toLocaleDateString('sv');
 const TRES = ['partida', 'guardada', 'bloco'], chave = k => 'labirinton-' + (DESAFIO && (TRES.includes(k) || k === 'vez' || k.startsWith('recusada-')) ? 'desafio-' : '') + k;
@@ -23,6 +23,7 @@ export function trocaDesafio(abre) { const u = new URL(location.href); if (abre)
 w.onmessage = ({ data }) => { if (data.salva) { guarda.poe('partida', data.salva); return; } if (data.ponto) { guarda.poe('guardada', data.ponto); return; } if (data.campanha) { guarda.poe('campanha', data.campanha); return; } if (data.bloco !== undefined) { guarda.poe('bloco', data.bloco); return; } const f = espera.get(data.n); espera.delete(data.n); if (f) f(data.r); };
 w.onerror = e => { if (!e.message) return window.NAO_BAIXOU(); document.getElementById('falha').textContent = 'O jogo não conseguiu começar neste navegador. Atualize o navegador e tente de novo. (' + e.message + ')'; };
 export const guardaFunciona = () => { const sim = crua('teste', '1'); some('teste'); return sim; };
+export const minhaVez = () => !larga(); // esta janela ainda é a que joga a partida
 let andando = false; // a tela pede o estado desde o primeiro quadro: até a partida estar aberta, o pedido espera aqui, senão volta um erro no lugar da partida
 let abriu; const aberta = new Promise(r => { abriu = r; }), manda = (q, d) => new Promise(r => { if (q === 'ativa') andando = d; espera.set(++n, r); w.postMessage({ n, q, d }); });
 export const motor = (q, d) => q === 'inicio' || q === 'confere' ? manda(q, d) : aberta.then(() => manda(q, d));

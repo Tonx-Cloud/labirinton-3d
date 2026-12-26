@@ -180,6 +180,9 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-guia]')) { e.preventDefault(); e.stopPropagation(); abre(); } }, true);
   // ---------- mostradores do topo: um desenho só para o 2D e o 3D, e o que cada um conta quando se toca nele ----------
   const ONDA = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M4 90C22 88 20 20 56 18C80 17 94 34 90 52C84 36 62 34 60 52C58 70 74 82 96 90Z" style="fill:#54cdeb;stroke:#0e3448;stroke-width:6;stroke-linejoin:round"/><path d="M30 50q5.5 7 11 0t11 0M20 66q11.5 7 23 0t23 0M14 80q18 7 36 0t36 0" style="fill:none;stroke:#bef0fa;stroke-width:7;stroke-linecap:round"/></svg>';
+  // passos e troféu também são desenho próprio: o emoji muda de cor em cada sistema (no Windows o pé é roxo-escuro e sumia no marrom)
+  const PASSOS = '<svg viewBox="0 0 100 100" aria-hidden="true"><g style="fill:#ffe9b8;stroke:#2b1a0c;stroke-width:6;stroke-linejoin:round"><path d="M26 34C42 34 49 50 44 70H13C5 50 11 34 26 34Z"/><path d="M15 77H43C44 90 38 97 29 97C20 97 14 90 15 77Z"/><path d="M74 3C90 3 96 19 88 39H57C51 19 58 3 74 3Z"/><path d="M57 46H86C87 59 81 66 72 66C63 66 57 59 57 46Z"/></g></svg>';
+  const TROFEU = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M26 22H10C8 42 18 54 34 54M74 22H90C92 42 82 54 66 54" style="fill:none;stroke:#2b1a0c;stroke-width:15;stroke-linecap:round"/><path d="M26 22H10C8 42 18 54 34 54M74 22H90C92 42 82 54 66 54" style="fill:none;stroke:#ffb92e;stroke-width:7;stroke-linecap:round"/><path d="M24 10H76V34C76 54 66 62 57 65V76H70V92H30V76H43V65C34 62 24 54 24 34Z" style="fill:#ffd43b;stroke:#2b1a0c;stroke-width:5;stroke-linejoin:round"/><path d="M36 20V36C36 44 39 49 43 52" style="fill:none;stroke:#fff6d0;stroke-width:7;stroke-linecap:round"/></svg>';
   const CONTA = {
     's-money': S => [`$${GRANA(S.money)} em caixa`, 'Vem de bicho abatido e de horda vencida. Paga torres e evoluções.', S.extras && 'Reforços'],
     's-wave': S => { const x = S.xp; return [`Horda ${S.wave}`, !x ? 'Vença para ir à próxima. Toque no ✱ para ver o que vem nela.' : x.tem >= x.quer ? `${GRANA(x.tem)} de XP. Vença o próximo chefe: o mapa fica ${x.nome}.` : `${GRANA(x.tem)} de ${GRANA(x.quer, 1)} de XP para ${x.tipo === 'mapa' ? 'o mapa ' + x.nome : 'abrir ' + x.nome}. Cada bicho abatido vale 1.`]; },
@@ -194,7 +197,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
     porNumero('s-money', `<b>$${GRANA(S.money)}</b>`);
     porNumero('s-wave', s(ONDA, GRANA(S.wave)) + (x ? `<i class="xp" style="--p:${Math.max(0, Math.min(100, 100 * (x.tem - x.de) / (x.quer - x.de))).toFixed(0)}%"></i>` : ''));
     porNumero('s-lives', s('♥', GRANA(TABULEIROS.vidas(S.lives)))); porNumero('s-cor', s('✚', S.coracoes, S.coracoes ? '' : ' gasto'));
-    porNumero('s-passos', s('👣', GRANA(S.path_steps)) + '<small>passos</small>'); porNumero('s-rec', s('🏆', GRANA(S.recorde)));
+    porNumero('s-passos', s(PASSOS, GRANA(S.path_steps)) + '<small>passos</small>'); porNumero('s-rec', s(TROFEU, GRANA(S.recorde)));
     if (cartao && cartao.isConnected) escreve(S);
   }
   let cartao = null, engole = false;

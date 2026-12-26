@@ -1,24 +1,25 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=beff61b414';
-import { criaImagem } from './imagem.js?v=beff61b414';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=beff61b414';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=beff61b414';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=beff61b414';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=beff61b414';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=beff61b414';
-import { som, somEvolucao, ligarSom } from './som.js?v=beff61b414';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona } from './ligacao.js?v=beff61b414';
-import { materialUnico } from './kit.js?v=beff61b414';
-import { POSES } from './pensador.js?v=beff61b414';
-import { comEspera } from './pensador.js?v=beff61b414';
-import { criaEstatua } from './estatua.js?v=beff61b414';
-import { criaPainel } from './painel.js?v=beff61b414';
-import { criaParidade } from './paridade.js?v=beff61b414';
-import './falas.js?v=beff61b414';
-import './locutor.js?v=beff61b414';
-import './estilo.js?v=beff61b414';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=beff61b414';
-import { volumeFala, abaixa } from './som.js?v=beff61b414';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=bfc3bd455d';
+import { criaImagem } from './imagem.js?v=bfc3bd455d';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=bfc3bd455d';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=bfc3bd455d';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=bfc3bd455d';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=bfc3bd455d';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=bfc3bd455d';
+import { som, somEvolucao, ligarSom } from './som.js?v=bfc3bd455d';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=bfc3bd455d';
+import { criaFundo } from './fundo.js?v=bfc3bd455d';
+import { materialUnico } from './kit.js?v=bfc3bd455d';
+import { POSES } from './pensador.js?v=bfc3bd455d';
+import { comEspera } from './pensador.js?v=bfc3bd455d';
+import { criaEstatua } from './estatua.js?v=bfc3bd455d';
+import { criaPainel } from './painel.js?v=bfc3bd455d';
+import { criaParidade } from './paridade.js?v=bfc3bd455d';
+import './falas.js?v=bfc3bd455d';
+import './locutor.js?v=bfc3bd455d';
+import './estilo.js?v=bfc3bd455d';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=bfc3bd455d';
+import { volumeFala, abaixa } from './som.js?v=bfc3bd455d';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -66,7 +67,7 @@ function ondaFina(x, z, r, c, fila = 'poder') {
   f.push(t + .45); fx.chao.onda(x, z, .3, r, c, .45, { tipo: 5, esp: .07, forca: .55 });
 }
 let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
-const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=beff61b414').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
+const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=bfc3bd455d').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
 window.LOCUTOR.campoNome(document.getElementById('comeca') || document.getElementById('volumes')); // na abertura do celular; no PC, dentro do menu
 let dtq = .016; const paridade = criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, chance: n => chance(n, dtq) });
 
@@ -78,7 +79,7 @@ const gestos = criaGestos({ fx }); // defesa contra tiro e o gesto de cada poder
 const espelho = (l, m, ordem) => { const e = new T.InstancedMesh(l.g, m, 1); e.instanceMatrix = l.m.instanceMatrix; e.frustumCulled = false; e.renderOrder = ordem; cena.add(e); return e; };
 const assenta = geo => { const p = geo.attributes.position, c = geo.attributes.color; for (let i = 0; i < p.count; i++) { const k = .42 + .58 * Math.min(1, Math.max(0, p.getY(i) / .32)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } return geo; }; // a base escurece perto do chão: volume sem custo por quadro
 const loteTorre = (tipo, lvl, mae) => { const k = tipo + lvl + (mae ? 'mae' : ''); if (!lotesT[k]) { const m = modeloTorre(tipo, lvl), n = mae ? 4 : 260, v = mae ? dourada : g => g; lotesT[k] = { ...m, mae: !!mae, b: new Lote(assenta(v(m.base).clone()), C.unico, n), c: new Lote(v(m.cabeca), C.unico, n) }; cena.add(lotesT[k].b.m, lotesT[k].c.m); } return lotesT[k]; };
-const loteBicho = (lote, bi, necro, ouro, novo) => { const k = novo ? 'novo' + novo : necro ? 'necro' + necro : (ouro ? 'ouro' : '') + (lote * 3 + bi); if (!lotesB[k]) { let m = novo ? MODELO_NOVO[novo]() : necro ? modeloNecro(necro === 2) : modeloBicho(lote, bi); if (ouro) m = { ...m, geo: dourada(m.geo), cor: '#ffd43b' }; lotesB[k] = { ...m, l: animaLote(new Lote(m.geo, matB, 200)), f: animaLote(new Lote(m.geo, fantasma, 200, false)) }; lotesB[k].f.m.renderOrder = 4; cena.add(lotesB[k].l.m, lotesB[k].f.m); const l = lotesB[k].l; lotesB[k].copias = [espelho(l, bordaB[0], 10), espelho(l, bordaB[1], 11), espelho(l, matFrente, 12)]; } return lotesB[k]; };
+const loteBicho = (lote, bi, necro, ouro, novo) => { const k = novo ? 'novo' + novo : necro ? 'necro' + necro : (ouro ? 'ouro' : '') + (lote * 3 + bi); if (!lotesB[k]) { let m = novo ? MODELO_NOVO[novo]() : necro ? modeloNecro(necro === 2) : ouro ? modeloPassarinho() : modeloBicho(lote, bi); lotesB[k] = { ...m, l: animaLote(new Lote(m.geo, matB, 200)), f: animaLote(new Lote(m.geo, fantasma, 200, false)) }; lotesB[k].f.m.renderOrder = 4; cena.add(lotesB[k].l.m, lotesB[k].f.m); const l = lotesB[k].l; lotesB[k].copias = [espelho(l, bordaB[0], 10), espelho(l, bordaB[1], 11), espelho(l, matFrente, 12)]; } return lotesB[k]; };
 const cascaC = new Lote(cascaClareira(), C.unico, 200), casca = new Lote(modeloCasca(), C.unico, 200), escudo = new Lote(new T.SphereGeometry(1, 24, 16), matEscudo(), 200, false); escudo.m.renderOrder = 5;
 const bala = new Lote(new Obra().bola(1, mat('#2b3038', .3, .8), {}, 12).fim(), C.unico, 60), dardo = new Lote(new Obra().barra([-.24, 0, 0], [.1, 0, 0], .02, mat('#ffe8c2', .5, 0, .3), {}, 5).cone(.06, .15, M.aco, { pos: [.16, 0, 0], rot: [0, 0, -PI / 2] }, 5).caixa(.1, .012, .11, M.pena, { pos: [-.21, 0, 0] }, .002).caixa(.1, .11, .012, M.pena, { pos: [-.21, 0, 0] }, .002).fim(), C.unico, 140), caco = new Lote(new Obra().cristal(.075, .34, gelo('#cfeaff', 1.1), { pos: [-.17, 0, 0], rot: [0, 0, -PI / 2] }, 5).fim(), C.unico, 80);
 const nevoa = new Nevoa(cena), giroG = malhaRedemoinho(), brisa = new Lote(giroG, matRedemoinho(.3), 260, false), ventania = new Lote(giroG, matRedemoinho(.45), 460, false);
@@ -640,7 +641,7 @@ function desenhaExtras(t, dt) {
 
 let antes = 0, quadros = 0, marcoFps = 0, fps = 0, lentos = 0; const teto = +par.get('fps') || 60;
 function quadro(ms) {
-  requestAnimationFrame(quadro); if (ms - antes < 1000 / teto - 2) return; const dt = Math.min(.1, (ms - antes) / 1000); antes = ms; if (!S) return; desenha(dt); quadros++; if (ms - marcoFps > 1000) { fps = quadros * 1000 / (ms - marcoFps); quadros = 0; marcoFps = ms; medeFps(); }
+  requestAnimationFrame(quadro); if (ms - antes < 1000 / teto - 2) return; const dt = Math.min(.1, (ms - antes) / 1000); antes = ms; if (!S) return; if (FUNDO.cobre) return void (marcoFps = ms, quadros = 0); desenha(dt); quadros++; if (ms - marcoFps > 1000) { fps = quadros * 1000 / (ms - marcoFps); quadros = 0; marcoFps = ms; medeFps(); }
 }
 function desenha(dt) {
   uni.uT.value += dt; const t = agora(); limpo = S.wave >= 30 || bichos.size > 14; const cheia = bichos.size > 14, ef = TAM.ef, borda = !cheia || ef.borda; C.ritmo.sombra = limpo ? ef.sombra : 1; C.ritmo.brilho = ef.brilho;
@@ -874,24 +875,25 @@ addEventListener('resize', () => { if (movel && innerHeight > innerWidth !== V) 
   if (i >= 0) painel.pega(i); else if (k === ' ') { e.preventDefault(); joga({ type: 'start_wave' }); } else if (t && k === 'u') joga({ type: 'upgrade', id: t.id }); else if (t && k === 'f') joga({ type: 'merge', id: t.id }); else if (t && k === 'v') { joga({ type: 'sell', id: t.id }); sel = null; } });
 
 let erroVisto = '';
-async function poll() { try { S = await motor('estado'); lendo(); } catch (e) { if (String(e) !== erroVisto) { erroVisto = String(e); console.error('leitura do jogo:', e); } } setTimeout(poll, 80); }
+async function poll() { try { if (!FUNDO.quieto) { S = await motor('estado'); lendo(); } } catch (e) { if (String(e) !== erroVisto) { erroVisto = String(e); console.error('leitura do jogo:', e); } } setTimeout(poll, 80); }
 const qIni = par.get('q') || guarda.le('q3d'); C.tamanho(1600, 900, 1); // placa integrada (Intel) começa na Média; as outras, na Alta
 const gl = C.renderer.getContext(), nomeGpu = String(gl.getParameter((gl.getExtension('WEBGL_debug_renderer_info') || {}).UNMASKED_RENDERER_WEBGL || gl.RENDERER));
 mudaQ(QUALIDADES[qIni] ? qIni : movel ? 'baixa' : /Intel/i.test(nomeGpu) ? 'media' : 'alta');
 arruma();
-// fora da vista o jogo para e a partida fica guardada no aparelho
+// fora da vista o jogo para e a partida fica guardada no aparelho; com o automático jogando, ele segue (fundo.js)
 let jogando = false; const guardaPartida = async () => guarda.poe('partida', await motor('foto'));
-document.addEventListener('visibilitychange', () => { motor('ativa', jogando && !document.hidden && !el('menu').classList.contains('on')); if (document.hidden && jogando) guardaPartida(); }); setInterval(() => { if (jogando && !document.hidden) guardaPartida(); }, 10000);
+const FUNDO = criaFundo({ motor, act, guarda, desafio: DESAFIO, jogando: () => jogando, automatico: () => !!S && !S.humano && !S.over && S.speed > 0, menuAberto: () => el('menu').classList.contains('on'), minhaVez, releitura: novoJogo });
+document.addEventListener('visibilitychange', () => { if (document.hidden && jogando) guardaPartida(); FUNDO.visibilidade(); }); setInterval(() => { if (jogando && (!document.hidden || FUNDO.longe)) guardaPartida(); }, 10000);
 // antes de trocar de partida, a que está aberta é guardada como está
 window.TROCA_DESAFIO = async vai => { if (jogando) { await motor('ativa', false); await guardaPartida(); jogando = false; } trocaDesafio(vai); };
 // outra janela passou a jogar esta partida: esta para e não grava mais nada
 const CASA = el('abertura').parentElement; addEventListener('outra-janela', () => {
-  jogando = false; motor('ativa', false); ligarSom(false); const d = document.createElement('div'); d.id = 'abertura'; d.className = 'outra';
+  jogando = false; motor('ativa', false); FUNDO.larga(); ligarSom(false); const d = document.createElement('div'); d.id = 'abertura'; d.className = 'outra';
   d.innerHTML = '<div class="cx"><p><b>O jogo continuou em outra janela</b></p><p>Esta parou aqui e não grava mais nada, para não apagar o que foi jogado na outra.</p><button id="comeca">↻ Recarregar e jogar aqui</button></div>'; CASA.append(d); d.querySelector('button').onclick = () => location.reload();
 });
 const NAO_ABRE = { cortada: 'o que estava salvo chegou incompleto', regras: 'ela é de outra versão das regras', torre: 'ela tem uma torre que esta versão não conhece', erro: 'ela tem algo que esta versão não conhece' };
 inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
-  const nova = !torres && horda === 1, velho = DESAFIO && dia !== hoje(), b = el('comeca'), abre = async () => { ligarSom(true); guarda.poe('som', '1'); await assume(); if (!el('abertura')) return; el('abertura').remove(); jogando = true; motor('ativa', true); };
+  const nova = !torres && horda === 1, velho = DESAFIO && dia !== hoje(), b = el('comeca'), abre = async () => { ligarSom(true); guarda.poe('som', '1'); await assume(); if (!el('abertura')) return; el('abertura').remove(); jogando = true; motor('ativa', true); FUNDO.retoma(); };
   b.textContent = DESAFIO ? '🎯 ' + (nova ? 'Jogar o desafio' : 'Continuar na horda ' + horda) : nova ? '▶ Jogar' : '▶ Continuar na horda ' + horda; b.disabled = false; b.onclick = nova && !DESAFIO ? async () => { await abre(); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.abre(); } : abre;
   if (nova && !DESAFIO) el('nome-jogador')?.parentElement.remove(); // a tela de começo já pergunta o nome
   if (recusa) { // a partida salva continua onde estava até a pessoa escolher
@@ -909,12 +911,12 @@ inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
 });
 window.LAB = { C, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=beff61b414'); // botão de detalhes da horda
+import('./previsao.js?v=bfc3bd455d'); // botão de detalhes da horda
 
 // o aparelho não aceitou guardar: avisa na hora e, se continuar, a cada 2 minutos
 let avisouLugar = -1e9; addEventListener('sem-lugar', ({ detail }) => { if (detail !== 'guardada' && performance.now() - avisouLugar < 120000) return; avisouLugar = performance.now(); setTimeout(() => aviso(detail === 'guardada' ? 'Não coube no aparelho: continua valendo a salva anterior' : detail === 'bloco' ? 'Pouco lugar no aparelho: a volta à horda da derrota não ficou guardada' : 'Sem lugar no aparelho: a partida de agora NÃO está sendo guardada'), 300); });
 
-import('./recolher.js?v=beff61b414'); // celular deitado: recolher os painéis
-import('./camera.js?v=beff61b414'); // câmera no bicho da frente
-import('./cardhorda.js?v=beff61b414'); // card da horda no celular em pé
-import('./tutorial.js?v=beff61b414'); // primeira partida: três flechas e o play
+import('./recolher.js?v=bfc3bd455d'); // celular deitado: recolher os painéis
+import('./camera.js?v=bfc3bd455d'); // câmera no bicho da frente
+import('./cardhorda.js?v=bfc3bd455d'); // card da horda no celular em pé
+import('./tutorial.js?v=bfc3bd455d'); // primeira partida: três flechas e o play

@@ -1,9 +1,9 @@
 // Página evolucao.html: retrato 3D das 64 torres e de todos os inimigos, com os números de cada estágio.
-import { T } from './kit.js?v=beff61b414';
-import { criaCena } from './cena.js?v=beff61b414';
-import { modeloTorre, COR } from './torres3d.js?v=beff61b414';
-import { evolucao } from './timbres.js?v=beff61b414';
-import { modeloBicho, fichaBicho } from './bichos3d.js?v=beff61b414';
+import { T } from './kit.js?v=bfc3bd455d';
+import { criaCena } from './cena.js?v=bfc3bd455d';
+import { modeloTorre, COR } from './torres3d.js?v=bfc3bd455d';
+import { evolucao } from './timbres.js?v=bfc3bd455d';
+import { modeloBicho, fichaBicho } from './bichos3d.js?v=bfc3bd455d';
 const C = criaCena(document.getElementById('oficina')), M4 = () => new T.Matrix4(), el = id => document.getElementById(id);
 const partes = (tipo, i, x = 0, z = 0) => { const m = modeloTorre(tipo, i), g = tipo === 'mage' ? -.95 : m.vira ? .45 : 0; return [[m.base, M4().setPosition(x, 0, z)], [m.cabeca, M4().makeRotationY(g).setPosition(x, m.altura, z)]]; };
 const num = v => v < 100 ? String(Math.round(v * 10) / 10).replace('.', ',') : GRANA(Math.round(v)), respira = () => new Promise(r => setTimeout(r));
@@ -29,7 +29,9 @@ for (const [id, lista] of [['antes', [[1, 1, 2], [0, 0, 1], [2, 0, 1], [0, 1, 1]
 for (let l = 0; l < LOTES.length; l++) {
   const h = document.createElement('h2'), fila = document.createElement('div'); h.textContent = l < 20 ? `Lote ${l + 1} · ${LOTES[l][0]}` : l < 40 ? `Mundo ${Math.floor((l - 20) / 2) + 1} · ${LOTES[l][0]}, parte ${l % 2 + 1}` : LOTES[l][0]; h.style.color = LOTES[l][2]; fila.className = 'fila tres'; el('inimigos').append(h, fila);
   for (let b = 0; b < (l < 40 ? 3 : l === 40 ? 2 : 1); b++) {
-    const f = fichaBicho(l, b), m = modeloBicho(l, b), k = .42 / m.r, card = document.createElement('div'); card.className = 'card';
+    const f = fichaBicho(l, b), m = modeloBicho(l, b), card = document.createElement('div'); card.className = 'card';
+    // quem tem asa aberta ou rabo comprido encolhe um pouco no quadrinho, para não sair cortado
+    const p = m.geo.attributes.position; let longe = 0; for (let i = 0; i < p.count; i++) longe = Math.max(longe, Math.abs(p.getX(i)), Math.abs(p.getY(i)), Math.abs(p.getZ(i))); const k = Math.min(.42 / m.r, .8 / longe);
     card.appendChild(C.retrato([[m.geo, M4().makeScale(k, k, k)]], 240, { alto: .08, dist: 4, elev: 35 })); card.insertAdjacentHTML('beforeend', `<div class="nome">${b === 2 ? '👑 ' : ''}${f[0]}</div><small>${f[6]}</small>`); fila.appendChild(card);
   }
   await respira();

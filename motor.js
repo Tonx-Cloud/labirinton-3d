@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=beff61b414';
-import './lotes.js?v=beff61b414';
-import './antidotos.js?v=beff61b414';
-import './carac.js?v=beff61b414';
-import './caminhos.js?v=beff61b414';
-import './guia.js?v=beff61b414';
-import './mapas.js?v=beff61b414';
-import { reorganiza } from './magia.js?v=beff61b414';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=beff61b414';
-import { caminho as rota } from './improvisa.js?v=beff61b414';
+import './torres.js?v=bfc3bd455d';
+import './lotes.js?v=bfc3bd455d';
+import './antidotos.js?v=bfc3bd455d';
+import './carac.js?v=bfc3bd455d';
+import './caminhos.js?v=bfc3bd455d';
+import './guia.js?v=bfc3bd455d';
+import './mapas.js?v=bfc3bd455d';
+import { reorganiza } from './magia.js?v=bfc3bd455d';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=bfc3bd455d';
+import { caminho as rota } from './improvisa.js?v=bfc3bd455d';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -2062,9 +2062,9 @@ function morreu(z) {
   if (z.p.muco) { const t = torresPerto(z, 62)[0]; if (t) desliga(t, z.p.muco); }
   if (z.p.divide && !z.filho && !z.dissolvido && G.zombies.length < (nova() ? TETO_NOVO : TETO_VIVOS) * 1.5) for (let i = 0; i < 2; i++) G.zombies.push(nasce({ ...z, hp: z.maxhp * .35, maxhp: z.maxhp * .35, filho: 1, reward: nova() ? Math.min(1, z.reward) : 1, speed: z.speed * (1 + i * .12) }, { x: z.x, y: z.y, tc: z.tc, tr: z.tr }));
 }
-let ativa = false; // só anda com a página aberta e à vista
+let ativa = false; // só anda com a página aberta e à vista, ou em segundo plano com o automático jogando
 // no aparelho fraco, com horda grande em 10x, os passos não cabem no intervalo: o jogo anda um pouco mais devagar em vez de deixar os botões sem resposta
-setInterval(() => { if (!ativa || G.over || G.speed <= 0) return; G.acelerado = finalzinho(); const ate = performance.now() + 60; for (let i = 0, n = Math.max(Math.round(G.speed), G.acelerado ? 6 : 0); i < n && !G.over; i++) { tick(); if (performance.now() > ate) break; } }, 33);
+setInterval(() => { relogio(); if (!ativa || voo || G.over || G.speed <= 0) return; G.acelerado = finalzinho(); const ate = performance.now() + 60; for (let i = 0, n = Math.max(Math.round(G.speed), G.acelerado ? 6 : 0); i < n && !G.over; i++) { tick(); if (performance.now() > ate) break; } }, 33);
 
 function state() {
   const p = pathCells(), extras = reforcos(), parDe = new Map();
@@ -2088,10 +2088,11 @@ const agora = () => performance.now(), cobra = () => { const t = agora(); gasto 
 function comeca() { alvo = { jogo: G, onda: G.wave, fase: G.phase }; fatia = agora(); gasto = 0; recusas = 0; }
 // pegaram o controle, soltaram a horda ou a partida virou outra: o que estava sendo planejado morre aqui
 const confere = () => { if (G.humano || G !== alvo.jogo || G.wave !== alvo.onda || G.phase !== alvo.fase) throw PARA; };
-async function folego() { if (agora() - fatia < FATIA) return; cobra(); do await espera(G.speed > 0 && ativa ? 0 : 100); while (G.speed <= 0 || !ativa); fatia = agora(); confere(); }
+async function folego() { if (voo) { await respira(); return confere(); } if (agora() - fatia < FATIA) return; cobra(); do await espera(G.speed > 0 && ativa ? 0 : 100); while (!voo && (G.speed <= 0 || !ativa)); fatia = agora(); confere(); }
 // pausa que encolhe com a velocidade; mudar a velocidade no meio vale na hora, e no pausado ela espera
 let sobra = 0;
-async function pausa(ms) { cobra(); let feito = Math.min(sobra, ms); for (let antes = agora(); feito < ms;) { await espera(Math.min(30, Math.max(4, (ms - feito) / Math.max(1, G.speed)))); const t = agora(); if (ativa && G.speed > 0) feito += (t - antes) * Math.max(1, G.speed); antes = t; confere(); } sobra = Math.max(0, sobra - ms, feito - ms); fatia = agora(); }
+// voando, o relógio é o do jogo: a pausa vira passos dados na hora
+async function pausa(ms) { if (voo) { passa(ms); await respira(); return confere(); } cobra(); let feito = Math.min(sobra, ms); for (let antes = agora(); feito < ms;) { await espera(Math.min(30, Math.max(4, (ms - feito) / Math.max(1, G.speed)))); if (voo) throw PARA; const t = agora(); if (ativa && G.speed > 0) feito += (t - antes) * Math.max(1, G.speed); antes = t; confere(); } sobra = Math.max(0, sobra - ms, feito - ms); fatia = agora(); }
 let rotaDe = null, rota_ = null, ocupaDe = null, ocupa_ = null, maeDe = null, maeN = 0, mae_ = 0;
 const J = { TOWERS, grid: GRADE, partida: 0, vagas: new Set(), estrutura: () => G.estrutura, pede: () => proximaHorda().antidotos,
   folego, parar: () => recusas > 40 || (cobra(), gasto > TETO),
@@ -2130,10 +2131,14 @@ let pensa = 0; const PENSA_MS = 3200; // quanto o robô fica pensando antes de a
 async function robo() {
   let passo = 0;
   for (;;) {
-    await espera(G.phase === 'running' ? Math.max(60, 300 / Math.max(1, G.speed)) : 60); if (!ativa || G.humano || G.speed <= 0) continue;
+    if (voo) { if (pousa()) continue; await respira(); if (voo) passa(G.phase === 'running' ? Math.max(60 * G.speed, 300) : 60 * G.speed); } // a mesma volta, sem esperar o relógio
+    else await espera(G.phase === 'running' ? Math.max(60, 300 / Math.max(1, G.speed)) : 60);
+    if (!voo && !ativa || G.humano || G.speed <= 0) continue;
     try {
       comeca();
-      if (G.over) { G.humano = true; G.estrutura = null; } // perdeu: o automático desliga e fica na tela de derrota; quem decide o que fazer é a pessoa
+      // perdeu: em segundo plano o automático ressuscita enquanto houver coração. Sem coração, ou com a pessoa olhando, desliga e fica na tela de derrota; quem decide o que fazer é a pessoa
+      if (G.over && (longe || voo) && G.coracoes > 0) manda({ type: 'revive' });
+      else if (G.over) { G.humano = true; G.estrutura = null; }
       else if (G.phase !== 'running') {
         pensa = PENSA_MS; await pausa(PENSA_MS);
         // um erro no plano não pode prender a partida entre duas hordas: a horda é chamada de qualquer jeito
@@ -2155,17 +2160,42 @@ function preve(partida) {
   for (let i = 0; i < 60000 && G.wave === n && !G.over; i++) tick();
   return { venceu: !G.over && G.wave > n, perdeu: vidas - Math.max(0, G.lives), vidas };
 }
+// ---------- segundo plano: só com o automático jogando ----------
+// Escondida, a página pede para ele seguir. Onde o navegador deixa o worker andar, o jogo anda ao vivo; o tempo em que o navegador segurou o relógio fica anotado
+// e, na volta, é jogado adiantado (voo), pelo mesmo robô e as mesmas regras. O salvamento de fim de horda continua valendo o caminho todo
+const VAO = 500, DIVIDA_MIN = 5000, VOO_HORDAS = 50, VOO_CONTA = 45000, VOO_FATIA = 60;
+let longe = null, voo = null, pouso = null;
+const retrato = hora => ({ onda: G.wave, vidas: +G.lives.toFixed(1), coracoes: G.coracoes, dinheiro: G.money, hora: hora || Date.now() });
+function relogio() { if (!longe) return; const t = Date.now(), d = t - longe.visto; longe.visto = t; if (d > VAO && G.speed > 0 && !G.over && !G.humano) longe.divida += d; }
+const relata = (a, fim) => ({ de: a.onda, onda: G.wave, hordas: G.wave - a.onda, vidas: [a.vidas, +G.lives.toFixed(1)], revividas: a.coracoes - G.coracoes, coracoes: G.coracoes, dinheiro: [a.dinheiro, G.money], fora: Date.now() - a.hora, derrota: !!G.over, fim: fim || null });
+function saiu(hora) { if (voo) return false; longe = null; if (G.humano || G.desafio || G.over || G.speed <= 0) return false; longe = { antes: retrato(hora), visto: hora || Date.now(), divida: 0 }; return true; }
+function voltou() {
+  if (!longe) return null; relogio(); const l = longe; longe = null;
+  if (l.divida < DIVIDA_MIN || G.over || G.humano || G.speed <= 0) return { resumo: relata(l.antes) };
+  pouso = null; voo = { antes: l.antes, passos: Math.round(l.divida * .03 * G.speed), feitos: 0, resto: 0, conta: 0, desde: agora(), parar: false }; return { voando: true };
+}
+function passa(ms) { voo.resto += ms * .03; while (voo.resto >= 1 && voo.feitos < voo.passos && !G.over) { tick(); voo.resto--; voo.feitos++; } }
+// de tempos em tempos devolve o worker: a página pergunta o andamento e pode mandar parar
+async function respira() { const t = agora(); if (t - voo.desde < VOO_FATIA) return; voo.conta += t - voo.desde; await espera(0); if (voo) voo.desde = agora(); } // partida trocada no meio: quem percebe é o confere()
+function pousa() {
+  const limite = voo.parar ? 'parou' : voo.conta >= VOO_CONTA || G.wave - voo.antes.onda >= VOO_HORDAS ? 'limite' : null;
+  // caiu e ainda há coração: ressuscita antes de encerrar, a não ser que a pessoa tenha mandado parar
+  if (!(G.humano || G.speed <= 0 || voo.parar || (limite || voo.feitos >= voo.passos) && !(G.over && G.coracoes > 0))) return false;
+  pouso = relata(voo.antes, limite); voo = null; salvar(); return true;
+}
+const andamento = () => voo ? { parte: Math.min(1, Math.max(voo.feitos / voo.passos, (G.wave - voo.antes.onda) / VOO_HORDAS, voo.conta / VOO_CONTA)), hordas: G.wave - voo.antes.onda } : { resumo: pouso };
 // ---------- conversa com a página: { n, q, d } vira { n, r } ----------
 let andaRobo = false;
 const RESPONDE = {
   confere: olhaPartida,
-  inicio: ({ partida, guardada, bloco: ini, desafio, campanha: ganhos }) => { try { Object.assign(campanha, JSON.parse(ganhos || '{}')); } catch (e) {} DIA = desafio || null; reset(); passos.length = 0; bloco = null; blocoHorda = 0; J.vagas.clear(); const recusa = partida ? carregar(partida) : null;
+  saiu: d => { ativa = saiu(d); return ativa; }, voltou: () => voltou(), andamento: () => andamento(), chega: () => { if (voo) voo.parar = true; return true; },
+  inicio: ({ partida, guardada, bloco: ini, desafio, campanha: ganhos }) => { try { Object.assign(campanha, JSON.parse(ganhos || '{}')); } catch (e) {} DIA = desafio || null; longe = voo = null; reset(); passos.length = 0; bloco = null; blocoHorda = 0; J.vagas.clear(); const recusa = partida ? carregar(partida) : null;
     // desafio de outro dia só continua se estava no meio; senão vem o de hoje
     if (DIA && (!G.desafio || G.desafio.dia !== DIA && (G.over || G.wave === 1 && !G.towers.length))) reset();
     G.humano = true; G.auto = false; ponto = DIA ? null : guardada; if (ini && !DIA) poeBloco(ini); if (!andaRobo) { andaRobo = true; robo(); } return { recusa, horda: G.wave, torres: G.towers.length, dia: G.desafio ? G.desafio.dia : null }; },
   ativa: v => { ativa = v; return true; }, estado: () => ({ ...state(), pensa }), act: a => act(a), foto, preve: d => preve(d), resumo: () => resumoDaPartida(),
   // troca a partida em jogo por outra (ou por nenhuma). Recorde, prêmios e tabuleiros abertos são da pessoa, não do espaço
-  troca: ({ partida, guardada, bloco: b }) => { const recorde = G.recorde, antes = foto(); reset(); J.vagas.clear(); if (partida) { const ruim = carregar(partida); if (ruim) { carregar(antes); return ruim; } } bloco = null; blocoHorda = 0; passos.length = 0; G.recorde = Math.max(G.recorde, recorde); G.humano = true; G.auto = false; ponto = guardada || null; if (b) poeBloco(b); return null; },
+  troca: ({ partida, guardada, bloco: b }) => { longe = voo = null; const recorde = G.recorde, antes = foto(); reset();J.vagas.clear(); if (partida) { const ruim = carregar(partida); if (ruim) { carregar(antes); return ruim; } } bloco = null; blocoHorda = 0; passos.length = 0; G.recorde = Math.max(G.recorde, recorde); G.humano = true; G.auto = false; ponto = guardada || null; if (b) poeBloco(b); return null; },
   pode: a => testa(a.type, a.col, a.row),
 };
 onmessage = ({ data: { n, q, d } }) => { let r; try { r = RESPONDE[q](d); } catch (e) { r = { ok: false, error: String(e) }; } postMessage({ n, r }); };

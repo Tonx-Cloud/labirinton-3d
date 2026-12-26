@@ -1,6 +1,6 @@
 // Chefes novos: Barão Mola (pula-pula) e Rainha Zum-Zum (voadora), com a vespa e a formiga dela, e o entulho da torre esmagada.
 // Medidas em raios do bicho. O rosto olha para (0, .52, .85), onde fica a câmera.
-import { Obra, M, mat, luz, PI, PI2 } from './kit.js?v=beff61b414';
+import { Obra, M, mat, luz, PI, PI2 } from './kit.js?v=bfc3bd455d';
 const S = Math.sin, C = Math.cos, lim = v => v < 0 ? 0 : v > 1 ? 1 : v, F = (c, e = .2) => mat(c, .55, 0, e), PRETO = mat('#14101a', .35);
 const cache = {};
 // mesmas partes móveis do resto dos bichos: [tipo, peso, fase, medida]
@@ -84,6 +84,18 @@ export const MODELO_NOVO = { mola: modeloMola, rainha: modeloRainha, vespa: mode
 export const modeloEntulho = () => { const o = new Obra(), p = mat('#7b7f88', .95, 0), e = mat('#565a63', .95, 0), t = mat('#a5532f', .9, 0); o.caixa(.8, .1, .8, e, { pos: [0, .05, 0], ao: .4 }, .04);
   for (const [x, y, z, w, h, d, ry, rz, m] of [[-.2, .2, .1, .34, .26, .3, .5, .2, p], [.2, .17, -.16, .3, .22, .34, -.4, -.25, t], [.22, .16, .2, .24, .2, .22, .9, .4, e], [-.18, .16, -.22, .26, .18, .24, -.8, .1, t], [.02, .32, .02, .26, .2, .22, .3, .5, p]]) o.caixa(w, h, d, m, { pos: [x, y, z], rot: [0, ry, rz] }, .03);
   o.barra([-.3, .1, -.3], [.12, .62, .12], .035, M.aco, {}, 5).barra([.3, .1, -.05], [.34, .5, .2], .03, M.aco, {}, 5); return o.fim(); };
+// Passarinho dourado: gorducho, de bico laranja, topete e rabo em leque (as asas quem põe é o jogo, batendo)
+export function modeloPassarinho() {
+  if (cache.passarinho) return cache.passarinho; const r = 19, k = mao(r), ouro = mat('#ffc61a', .3, .45, .3), escuro = mat('#e8930a', .35, .35, .2), claro = F('#ffe996', .4), bico = F('#ff6a13', .3);
+  k.bola([0, -.08, -.14], .74, ouro, { esc: [1, .92, 1.12] }, 18); k.bola([0, -.28, .22], .52, claro, { esc: [1, .9, .9] }, 13);
+  k.bola([0, .58, .46], .56, ouro, {}, 16);
+  for (const s of [-1, 1]) k.olho(s * .3, .68, .9, .2, false);
+  k.cone([0, .48, 1.17], .2, .5, bico, { rot: [PI / 2, 0, 0] }, 7); k.cone([0, .34, 1.08], .13, .32, escuro, { rot: [PI / 2 + .25, 0, 0] }, 6);
+  for (const [x, z, h] of [[0, .46, .5], [-.16, .34, .36], [.16, .34, .36]]) k.barra([x * .4, 1.04, .42], [x * 1.6, 1.04 + h, z - .26], .09, escuro, {}, 5, .02);
+  for (const x of [-.55, 0, .55]) k.barra([x * .2, 0, -.86], [x, .3, -1.72], .12, x ? escuro : ouro, { mv: [3, peso([0, 0, -.86], [0, .3, -1.72]), 0, .6 * k.K] }, 6, .22);
+  for (const s of [-1, 1]) { k.barra([s * .26, -.68, -.02], [s * .3, -1.02, .06], .07, bico, {}, 5); for (const d of [-.16, .02, .2]) k.barra([s * .3, -1.02, .06], [s * .3 + d, -1.06, .38], .05, bico, {}, 4); }
+  return cache.passarinho = { geo: k.o.fim(1 / 40), r: r / 40, cor: '#ffd43b', forma: 'passarinho', marcas: new Set(), chao: 0 };
+}
 export const RITMO_NOVO = { mola: 6, rainha: 3, vespa: 16, formiga: 17 };
 export function andarNovo(forma, p, c, a, r) {
   if (forma === 'mola') { const h = Math.abs(S(c * .5)), cai = 1 - Math.min(1, h * 2.4); p.y = h * r * 1.1 * a; p.sy = 1 + (.08 * h - .2 * cai) * a; p.sx = p.sz = 1 + .1 * cai * a; p.rx = C(c * .5) * (S(c * .5) < 0 ? -1 : 1) * .12 * a; }

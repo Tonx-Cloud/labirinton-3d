@@ -1,9 +1,9 @@
 // Micro-organismos em 3D. A ficha (forma, raio, cores, marcas) é a mesma do lotes.js; aqui só muda o corpo.
 // Medidas em pixels do mapa antigo; o rosto fica virado para a câmera, que olha de cima e de frente.
-import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=beff61b414';
-import { X, Z } from './cena.js?v=beff61b414';
-import { temClareira, modeloClareira, cascaClareira, ANDAR_CLAREIRA, RITMO_CLAREIRA, MORRE_COMO } from './clareira.js?v=beff61b414';
-import { corpoDoMundo } from './mundos3d.js?v=beff61b414';
+import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=bfc3bd455d';
+import { X, Z } from './cena.js?v=bfc3bd455d';
+import { temClareira, modeloClareira, cascaClareira, ANDAR_CLAREIRA, RITMO_CLAREIRA, MORRE_COMO } from './clareira.js?v=bfc3bd455d';
+import { corpoDoMundo } from './mundos3d.js?v=bfc3bd455d';
 export const fichaBicho = (lote, bi) => bi === 2 ? LOTES[lote][4] : LOTES[lote][3][bi];
 const S = Math.sin, C = Math.cos;
 // pontos espalhados por igual numa esfera
@@ -82,12 +82,12 @@ export function modeloBicho(lote, bi) {
   const [, forma, r, cor, esc, marcas] = fichaBicho(lote, bi), lista = marcas.split(' ').filter(Boolean); if (temClareira(lote, bi)) return cache[k] = modeloClareira(lote, bi, r, lista); const o = new Obra(); o.fino = bi === 2 ? .8 : .62; o.anima = true;
   const A = mat(cor, .3, 0, .16), B = mat(esc, .42, 0, .22);
   // das hordas 101 em diante cada bicho tem corpo e cara próprios; a forma segue mandando no andar, nos membros e na morte
-  const comum = () => FORMA[forma](o, r, A, B), id = lote >= 20 && window.CAR ? CAR.deQuem(lote, bi) : null, dono = id ? corpoDoMundo(o, r, id, forma, A, B, CORPO[forma].R, rosto, comum, lista.includes('coroa')) : null;
+  const comum = () => FORMA[forma](o, r, A, B), id = window.animalDe?.(fichaBicho(lote, bi)[0]) || (lote >= 20 && window.CAR ? CAR.deQuem(lote, bi) : null), dono = id ? corpoDoMundo(o, r, id, A, B, lista.includes('coroa')) : null;
   if (dono && dono.bola) { if (!dono.pronto) rosto(o, r, lista.includes('coroa'), cor, [0, 0, 0], dono.esc); }
   else if (!(dono ? dono.pronto : comum())) rosto(o, forma === 'fago' ? r * .95 : r, lista.includes('coroa'), cor, [0, forma === 'fago' ? r * .3 : 0, 0], forma === 'bacilo' ? [1.05, .86, .86] : forma === 'polvo' ? [1, 1.1, 1] : [1, 1, 1]);
   // quem corre (bactéria de rastro) ganha um flagelo que abana atrás
   if (forma === 'bacilo' && lista.includes('rastro')) o.tubo(Array.from({ length: 7 }, (_, i) => [0, r * .05 * i, -r * .7 - i * r * .3]), r * .15, B, { mv: (x, y, z) => [3, limita((-z - r * .7) / (r * 1.8)), 0, r / 40] }, 12, 5);
-  for (const m of lista) if (MARCA[m]) MARCA[m](o, r, A, dono && dono.coroa);
+  for (const m of lista) if (MARCA[m] && !dono?.semMarca?.includes(m)) MARCA[m](o, r, A, dono && dono.coroa); // semMarca: o corpo já traz o fogo desenhado
   if (dono && dono.inteiro) return cache[k] = { geo: o.fim(1 / 40), r: r / 40, cor, forma: dono.anda, vira: dono.vira, marcas: new Set(lista), chao: dono.pe * r / 40 };
   membros(o, r, forma, cor, B, dono && dono.bola);
   return cache[k] = { geo: o.fim(1 / 40), r: r / 40, cor, forma, marcas: new Set(lista), chao: CORPO[forma].pe * r / 40 };
