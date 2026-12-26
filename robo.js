@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
-const PLANO = { dupla: true, mae: true, grupo: '', base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: { de: 14 }, forja: true, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=073cedb8d9';
-import './antidotos.js?v=073cedb8d9';
-import './caminhos.js?v=073cedb8d9';
+const PLANO = { dupla: true, mae: true, grupo: '', base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: true, forja: true, antidotos: { cada: 4, flechas: 12 } };
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=8a118e7d9b';
+import './antidotos.js?v=8a118e7d9b';
+import './caminhos.js?v=8a118e7d9b';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 // a loja abre por XP: quem sabe o que está aberto é o motor
 const abriu = (J, tipo) => J.G.abertas ? J.G.abertas.includes(tipo) : J.G.wave >= J.TOWERS[tipo].unlock;
@@ -18,9 +18,7 @@ const encostadas = (s, t) => { let cabe = 24 - t.fundidas, n = 0; for (const v o
 // Trocas de lugar: há teto por horda e uma torre não volta a uma casa de onde saiu há menos de TROCA_MEMORIA hordas,
 // então nenhuma sequência de trocas se repete.
 const TROCAS_POR_HORDA = 8, TROCA_MEMORIA = 5;
-// a experiência do robô cresce com as hordas: primeiro constrói e evolui; depois treina e funde, cria recrutas e, por fim, várias torres mãe
-const NIVEL_TREINA = 14, NIVEL_RECRUTA = 22, MAES_NA_HORDA = [25, 45, 60];
-const MAE_RAIO = 280, MAE_MINIMO = 20; // alcance que a mãe devora (px) e o mínimo de torres que justifica criar uma
+const MAE_RAIO = 280, MAE_MINIMO = 20, MAE_LEVA = .8, MAE_REFAZ = .25; // alcance que a mãe devora (px) e o mínimo de torres que justifica criar uma
 const ACOES = 120; // teto de compras por rodada, para a rodada não se arrastar na tela
 const FUNDEM = ['arrow', 'gun', 'cannon', 'sniper'], CONTROLE = ['ice', 'push', 'mage']; // quem segura o bicho não é engolido
 function memoriaDeTrocas(J, onda = J.G.wave) { // J.G monta um objeto novo a cada leitura: aqui se lê uma vez só
@@ -194,7 +192,7 @@ async function gasta(J, o = PLANO) {
   const juntas = t => { let cabe = 24 - t.fundidas; return J.G.towers.filter(v => perto(v, t) && v.type === t.type && !v.spec && !v.mae && (v.cam || null) === (t.cam || null)).sort((a, b) => b.lvl - a.lvl || b.xp - a.xp).filter(v => { if (1 + v.fundidas > cabe) return false; cabe -= 1 + v.fundidas; return true; }); };
   const semFusao = new Set();
   const funde = async () => {
-    if (!o.funde || !nivel(o.funde.de)) return false;
+    if (!o.funde || andando) return false;
     const fortes = J.G.towers.filter(t => FUNDEM.includes(t.type) && !t.mae && t.fundidas < 24 && t.lvl >= 3 && !semFusao.has(t.id)).sort((a, b) => quente(b) - quente(a) || ataque(b) - ataque(a));
     for (const t of fortes) {
       const saem = juntas(t);
@@ -240,7 +238,7 @@ async function gasta(J, o = PLANO) {
     const trancadas = {}; for (const t of s) if (tranca(t)) trancadas[t.type] = (trancadas[t.type] || 0) + 1;
     s.forEach((t, i) => {
       const u = !t.mae && J.TOWERS[t.type].up[t.lvl]; if (!u || u.onda > G.wave || fora.has('u' + t.id)) return;
-      const falta = Math.max(0, Math.ceil(u.xp - t.xp)); if (falta && !nivel(NIVEL_TREINA)) return;
+      const falta = Math.max(0, Math.ceil(u.xp - t.xp)); if (falta && andando) return;
       if (u.cost + 20 * falta + tranca(t) > caixa) return;
       const a = estagio(t.type, t.lvl), d = estagio(t.type, t.lvl + 1);
       let v;
@@ -263,7 +261,7 @@ async function gasta(J, o = PLANO) {
         if (v > 0) lista.push({ v, custo, k: 'g' + t.id, faz: async () => (await J.act({ type: 'caminho', id: t.id, cam: t.cam ? null : cam })).ok });
       });
     }
-    if (o.forja && nivel(NIVEL_RECRUTA)) {
+    if (o.forja && !andando) {
       const fortes = s.filter(t => FUNDEM.includes(t.type) && !t.mae && t.fundidas < 24 && t.lvl >= alto(t.type) && !fora.has('r' + t.id)).sort((a, b) => (b.alvos || 1) * cobre([b.c, b.r], alcanceDe(b)) - (a.alvos || 1) * cobre([a.c, a.r], alcanceDe(a)));
       for (const t of fortes) { const x = recruta(t, caixa); if (x) { lista.push(x); break; } }
     }
@@ -285,16 +283,14 @@ async function gasta(J, o = PLANO) {
     }
   };
   if (agrupa('j')) await juntaGrupos();
-  // O que o robô já sabe fazer depende de quanto a partida andou: cada degrau libera uma jogada melhor
-  const nivel = de => !andando && J.G.wave >= de;
-  // torres mãe: até 3, em pontos diferentes. A nova devora tudo em volta, então antes a antiga sai de perto (troca de lugar: o labirinto não muda)
+  // Perdeu vida ou usou 3 boosters na mesma horda, o jogo pede uma torre mãe. Daí em diante ele junta quantas couberem, em pontos diferentes. A nova devora tudo em volta, então antes a antiga sai de perto (troca de lugar: o labirinto não muda)
   const maes = () => J.G.towers.filter(t => t.mae), longe = (a, b) => Math.hypot(a.c - b.c, a.r - b.r) * 40;
   const fazMae = async () => {
     const raio = MAE_RAIO * (J.G.largura || 22) / 22; // como no servidor: no mapa menor a mãe engole menos
-    const pedida = J.G.pedeMae, quer = Math.max(pedida ? 1 : 0, MAES_NA_HORDA.filter(h => J.G.wave >= h).length);
+    const pedida = J.G.pedeMae; if (!pedida && !J.G.juntaMaes) return false;
     const familias = Object.keys(J.TOWERS), ao = (v, c, r) => Math.max(Math.abs(v.c - c), Math.abs(v.r - r)) <= 2;
     const tinha = maes(), caixa = J.G.money + (J.reserva || 0);
-    if (tinha.length >= (pedida ? MAES_NA_HORDA.length : quer) || caixa < 1000 || familias.some(f => !J.G.towers.some(t => t.type === f && !t.mae) && !abriu(J, f))) return false;
+    if (caixa < 1000 || familias.some(f => !J.G.towers.some(t => t.type === f && !t.mae) && !abriu(J, f))) return false;
     const plano = t => { // quem já está por perto, o que falta e quem pode ceder o lugar (família repetida, a mais fraca primeiro)
       const viz = J.G.towers.filter(v => !v.mae && ao(v, t.c, t.r)), n = {}; for (const v of viz) n[v.type] = (n[v.type] || 0) + 1;
       const cede = viz.filter(v => v.id !== t.id).sort((a, b) => (b.type === 'arrow') - (a.type === 'arrow') || a.lvl - b.lvl || a.fundidas - b.fundidas).filter(v => n[v.type] > 1 && n[v.type]-- > 1);
@@ -305,15 +301,15 @@ async function gasta(J, o = PLANO) {
     for (const t of nas) {
       await folego();
       const some = nas.filter(v => v !== t && longe(v, t) <= raio);
-      // mãe pedida pelo jogo (perdeu vida, gastou booster) sai mesmo sem ganho; a que o robô cria por conta própria só quando compensa
-      if (caixa < some.length * J.TOWERS.arrow.cost + 500 || !pedida && (some.length < MAE_MINIMO || some.filter(v => v.lvl >= 3).length < MAE_MINIMO / 2)) continue;
+      // mãe pedida pelo jogo (perdeu vida, gastou booster) sai mesmo sem ganho; a que ele junta depois, só quando bate mais que as torres que somem e o caixa já paga um bom pedaço delas de novo
+      if (caixa < some.length * J.TOWERS.arrow.cost + 500 || !pedida && (caixa < MAE_REFAZ * some.reduce((n, v) => n + (v.spent ?? (v.venda || 0) / .7), 0) || some.length < MAE_MINIMO || some.filter(v => v.lvl >= 3).length < MAE_MINIMO / 2)) continue;
       // cada mãe antiga que está no raio precisa de um lugar fora dele
       if (tinha.some(m => longe(m, t) <= raio) && nas.filter(v => longe(v, t) > raio && v.type !== 'support').length < tinha.length) continue;
       const p = plano(t); if (p.cede.length < p.falta.length) continue;
       // a mãe bate em 6 ao mesmo tempo com a soma de todas, mas quem é engolida perde o caminho (101+). Só vale se atacar bem mais do que tudo o que some
       const dentro = new Set(some), resto = Math.max(0, ...J.G.towers.filter(v => v !== t && !dentro.has(v)).map(v => v.grau || 0));
-      const nova = 6 * some.reduce((n, x) => n + semCaminho(x), 0) * cobre([t.c, t.r], 175) * CAM.forcaMae(resto), antes = some.reduce((n, x) => n + ataque(x), 0) + ataque(t);
-      if (!pedida && nova < 1.5 * antes) continue;
+      const nova = 6 * (semCaminho(t) + MAE_LEVA * some.reduce((n, x) => n + semCaminho(x), 0)) * cobre([t.c, t.r], 175) * CAM.forcaMae(resto), antes = some.reduce((n, x) => n + ataque(x), 0) + ataque(t);
+      if (!pedida && nova < antes) continue;
       const v = nova - antes - p.falta.length;
       if (!centro || v > centro.v) centro = { t, v, ...p };
     }
@@ -451,7 +447,7 @@ async function gasta(J, o = PLANO) {
         if (onde) { if (J.G.occ[onde[1]][onde[0]] > 0) await J.act({ type: 'sell', id: troca.id }); if (await poe(tipo, onde)) continue; }
       }
     }
-    if (falta && feitos < meta) { if (G.money < J.TOWERS.arrow.cost) break; if (await poe('arrow', falta)) continue; }
+    if (falta && feitos < meta) { if (G.money < J.TOWERS.arrow.cost) { guardar = J.TOWERS.arrow.cost; break; } if (await poe('arrow', falta)) continue; } // com o labirinto por fazer, o troco espera a próxima parede
     if (o.evoluiFlecha && s.length >= o.evoluiFlecha && await evolui(t => t.type === 'arrow')) continue;
     if (await evolui(t => t.type !== 'arrow')) continue;
     if (await evolui(() => true)) continue;
@@ -463,9 +459,10 @@ async function gasta(J, o = PLANO) {
   return forjas;
 }
 // bombatom:inicio
-// Bombatom recarrega sozinho e não acumula: vale gastar sempre, no melhor momento. v = { total, faltam, zumbis: [{ resto, chefe, forte, vida }] }
+// Bombatom volta a cada 10 hordas e não acumula: fica guardado para o aperto. Na última horda antes de voltar (v.sobra) a carga se perderia, então vale gastar no melhor momento. v = { total, faltam, sobra, zumbis: [{ resto, chefe, forte, vida }] }
 function horaDoTom(v) {
   const perto = f => v.zumbis.filter(z => z.resto <= v.total * f), chefe = v.zumbis.find(z => z.chefe);
+  if (!v.sobra) return perto(.15).length >= 4 ? 'muitos bichos na porta da saída' : chefe && chefe.resto <= v.total * .2 ? 'o chefão está chegando na saída' : null;
   if (perto(.35).length >= 4) return 'muitos bichos perto da saída';
   if (chefe) return chefe.resto <= v.total * .5 ? 'o chefão passou da metade do caminho' : chefe.vida <= .35 ? 'o chefão está fraco, é hora de apertar' : null;
   if (perto(.5).some(z => z.forte)) return 'tem subchefe na metade final do caminho';
@@ -479,10 +476,10 @@ function socorro(v) {
   const tem = id => { const b = v.boosters.find(b => b.id === id); return !!b && b.cargas > 0 && !(b.ativo > 0); };
   if (v.vidas <= (v.cheia || 20) - 5 && tem('vitamina')) return 'vitamina'; // no Difícil cheio são 10, não 20
   if (perto(.45).some(z => z.chefe || z.forte) && tem('quarentena')) return 'quarentena';
-  if (grave(.4) && tem('tom')) return 'tom'; // recarrega de graça: vai antes dos que são raros
   if (grave(.4) && tem('turbo')) return 'turbo';
   if (grave(.25) && tem('gelo')) return 'gelo';
   if (grave(.18) && tem('bomba')) return 'bomba';
+  if (grave(.15) && tem('tom')) return 'tom'; // só volta a cada 10 hordas: vai depois dos outros
   // último recurso: nada ativo e os bichos quase saindo
   if (grave(.15) && tem('magia') && !v.boosters.some(b => b.ativo > 0)) return 'magia';
   return null;

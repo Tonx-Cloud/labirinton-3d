@@ -1,7 +1,7 @@
 // O que a tela 2D tinha e a 3D não: passarinho dourado, aliado enfeitiçado, defesa quebrada
 // e os especiais da torre mãe. Os reforços ficam em efeitos.js.
-import { X, Z } from './cena.js?v=073cedb8d9';
-import { PI } from './kit.js?v=073cedb8d9';
+import { X, Z } from './cena.js?v=8a118e7d9b';
+import { PI } from './kit.js?v=8a118e7d9b';
 
 const NOMES = { flechas: ['Chuva de flechas', '#8ce99a'], misseis: ['Salva de mísseis', '#ffa94d'], gelo: ['Raio de gelo', '#a5d8ff'], meteoro: ['Bombardeio', '#ffc078'], laser: ['Laser perfurante', '#d0bfff'], tornado: ['Tornado', '#fcc2d7'], tudo: ['TUDO DE UMA VEZ!', '#ffd43b'] };
 const DUR = 1.1;
@@ -25,9 +25,9 @@ export function criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, ch
   }
 
   // passarinho dourado: asas de ouro, contagem até a fuga e anel vermelho nos últimos 6 s
-  function dourado(b, y, r, t, asa, monta, V, RUMO) {
+  function dourado(b, y, r, t, asa, monta) {
     const d = b.d, fim = d.foge <= 6, bate = .25 + .7 * Math.sin(t * 15 + b.fase), q = r * 2.9;
-    for (const s of [-1, 1]) asa.poe(monta(b.x + (V ? 0 : s * r * .9), y + r * .4, b.z + (V ? -s * r * .9 : 0), 0, RUMO + (s < 0 ? PI : 0), bate, q), b.fase);
+    for (const s of [-1, 1]) asa.poe(monta(b.x + Math.cos(b.yaw) * s * r * .9, y + r * .4, b.z - Math.sin(b.yaw) * s * r * .9, 0, b.yaw + (s < 0 ? PI : 0), bate, q), b.fase);
     fx.barra.poe(b.x, y + r * 1.9, b.z, 1.25, .17, d.hp / d.maxhp, '#ffd43b');
     fx.chao.poe(b.x, .06, b.z, .8, fim ? '#ff6b6b' : '#ffd43b', .9, 2); fx.risco.poe(b.x, .1, b.z, b.x, y - r, b.z, '#ffd43b', .07, .6, 1.4);
     fx.topo.poe(b.x, y, b.z, r * 2 + (fim ? .12 * Math.sin(t * 12) : 0), fim ? '#ff6b6b' : '#ffd43b', .9, 0, .1);
