@@ -16,11 +16,11 @@ const botao = el('button', '✱', 'b-info'); botao.title = 'detalhes da horda'; 
 // para o narrador: dez partidas da horda numa cópia, à parte do jogo. Para em LIMITE com as que deu tempo; com menos de cinco, ou erro, ele não diz número
 let contando = null;
 export async function chance(TOTAL = 10, LIMITE = 15000) {
-  if (contando || sim) return null; const L = await import('./ligacao.js?v=12bd6dba16').catch(() => null); if (!L) return null;
+  if (contando || sim) return null; const L = await import('./ligacao.js?v=10feb2648a').catch(() => null); if (!L) return null;
   if (L.preve) return (await L.preve()).res || null;
   const partida = await L.motor('foto'); if (contando || sim) return null;
   return new Promise(fim => {
-    const w = contando = new Worker(new URL('../motor.js?v=12bd6dba16', import.meta.url), { type: 'module' }), res = [], acaba = r => { clearTimeout(q); w.terminate(); if (contando === w) contando = null; fim(r); }, q = setTimeout(() => acaba(res), LIMITE);
+    const w = contando = new Worker(new URL('../motor.js?v=10feb2648a', import.meta.url), { type: 'module' }), res = [], acaba = r => { clearTimeout(q); w.terminate(); if (contando === w) contando = null; fim(r); }, q = setTimeout(() => acaba(res), LIMITE);
     w.onerror = () => acaba(null); w.onmessage = ({ data }) => { if (data.n === undefined) return; if (!data.r || data.r.ok === false) return acaba(null); res.push(data.r); if (res.length >= TOTAL) acaba(res); else w.postMessage({ n: res.length, q: 'preve', d: partida }); };
     w.postMessage({ n: 0, q: 'preve', d: partida });
   });
@@ -32,15 +32,15 @@ async function abre() {
   const atiram = S.towers.filter(t => t.dmg > 0 && (t.mae || t.type !== 'support' && t.type !== 'push')), forca = atiram.reduce((s, t) => s + t.dmg * (t.alvos || 1) / t.rate, 0);
   const q = el('div', `<button aria-label="fechar">✕</button><h2>${p.chefao ? '👑 ' : ''}Horda ${p.horda}: ${p.lote_nome}</h2>
     <h3>Bichos</h3><ul>${p.bichos.filter(b => b.qtd).map(b => `<li><b>${b.qtd}× ${b.nome}</b>: ${b.poder}</li>`).join('')}</ul>
-    <h3>Vida somada dos bichos</h3><div><b>${curto(p.vida_total)}</b> · ${p.micro} bichos, ${curto(p.vida_cada)} cada${p.vida_chefe ? ` · chefão ${curto(p.vida_chefe)}` : ''}</div>
+    <h3>Vida somada dos bichos</h3><div><b>${curto(p.vida_total)}</b> · ${curto(p.micro)} bichos, ${curto(p.vida_cada)} cada${p.vida_chefe ? ` · chefão ${curto(p.vida_chefe)}` : ''}</div>
     ${p.antidotos.length ? `<h3>Antídoto</h3><div>${p.antidotos.map(id => ANTIDOTOS[id].nome).join(', ')}</div>` : ''}
-    <h3>Tática deles</h3><div>${p.tatica}</div>${p.sub ? '<div>⭐ Tem subchefe: quem o derruba dá XP às torres vizinhas.</div>' : ''}${p.sem_magia ? `<div>🛡 <b>${p.sem_magia}</b> à prova de magia: o Mago não os fere, não suga e não enfeitiça. Use as outras torres.</div>` : ''}${p.voador ? '<div>🕊 Tem voador: ele puxa o tiro das torres que o alcançam para o bando veloz passar. Derrube e ganhe um booster.</div>' : ''}
+    ${p.dura ? '<h3 class="dura">🔥 Horda dura</h3><div>Os bichos desta vêm com muito mais vida. Gaste o dinheiro antes e guarde boosters para ela.</div>' : ''}<h3>Tática deles</h3><div>${p.tatica}</div>${p.sub ? '<div>⭐ Tem subchefe: quem o derruba dá XP às torres vizinhas.</div>' : ''}${p.sem_magia ? `<div>🛡 <b>${p.sem_magia}</b> à prova de magia: o Mago não os fere, não suga e não enfeitiça. Use as outras torres.</div>` : ''}${p.voador ? '<div>🕊 Tem voador: ele puxa o tiro das torres que o alcançam para o bando veloz passar. Derrube e ganhe um booster.</div>' : ''}
     ${TELACAM.extras(S)}
     ${TELAGUIA.botao}
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=12bd6dba16').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=10feb2648a').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -51,7 +51,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  contando?.terminate(); contando = null; sim = new Worker(new URL('../motor.js?v=12bd6dba16', import.meta.url), { type: 'module' });
+  contando?.terminate(); contando = null; sim = new Worker(new URL('../motor.js?v=10feb2648a', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -73,4 +73,4 @@ document.addEventListener('labirinton-nivel', async e => {
   const q = document.getElementById('info'); if (!q || minha !== vez) return; const rolou = q.scrollTop; abre(); document.getElementById('info').scrollTop = rolou;
 });
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=12bd6dba16').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=10feb2648a').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

@@ -38,7 +38,7 @@
   // os arquivos de um assunto, na ordem em que tocam: [[nome, texto]]
   function pedacos(tema, S, perdidas) {
     if (tema === 'resumo') return [perdidas > 0 ? numero('perdeu', perdidas) : aviso('limpa')];
-    if (tema === 'tela') return [numero('vidas', S.lives), numero('ressurreicoes', S.coracoes), numero('boosters', (S.boosters || []).reduce((n, b) => n + (b.cargas || 0), 0))];
+    if (tema === 'tela') return [['vidas', S.lives], ['ressurreicoes', S.coracoes], ['boosters', (S.boosters || []).reduce((n, b) => n + (b.cargas || 0), 0)]].filter(([k, n]) => n <= NUMEROS[k][0]).map(([k, n]) => numero(k, n)); // sem gravação do número, não diz um errado
     const p = S.proxima, vem = (p.bichos || []).filter(b => b.qtd !== 0);
     // no automático a horda começa logo e corta o resto: sem a abertura, o primeiro que se ouve já é o bicho
     return [...(S.humano === false ? [] : [aviso('abre')]), ...(p.chefao ? [aviso('chefao')] : []), ...vem.map(bicho), ...['sub', 'voador', 'dourado'].filter(k => p[k]).map(aviso)];

@@ -1,8 +1,8 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=12bd6dba16';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=12bd6dba16';
-import { montaEspecial, FUNDO } from './especiais3d.js?v=12bd6dba16';
-import { montaRota, arRota, TEMAS_ROTA } from './rota3d.js?v=12bd6dba16';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=10feb2648a';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=10feb2648a';
+import { montaEspecial, FUNDO } from './especiais3d.js?v=10feb2648a';
+import { montaRota, arRota, TEMAS_ROTA } from './rota3d.js?v=10feb2648a';
 Object.assign(TEMAS, TEMAS_ROTA);
 
 export const QUALIDADES = {

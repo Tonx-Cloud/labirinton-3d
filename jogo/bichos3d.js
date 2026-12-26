@@ -1,9 +1,9 @@
 // Micro-organismos em 3D. A ficha (forma, raio, cores, marcas) é a mesma do lotes.js; aqui só muda o corpo.
 // Medidas em pixels do mapa antigo; o rosto fica virado para a câmera, que olha de cima e de frente.
-import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=12bd6dba16';
-import { X, Z } from './cena.js?v=12bd6dba16';
-import { temClareira, modeloClareira, cascaClareira, ANDAR_CLAREIRA, RITMO_CLAREIRA, MORRE_COMO } from './clareira.js?v=12bd6dba16';
-import { corpoDoMundo } from './mundos3d.js?v=12bd6dba16';
+import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=10feb2648a';
+import { X, Z } from './cena.js?v=10feb2648a';
+import { temClareira, modeloClareira, cascaClareira, ANDAR_CLAREIRA, RITMO_CLAREIRA, MORRE_COMO } from './clareira.js?v=10feb2648a';
+import { corpoDoMundo } from './mundos3d.js?v=10feb2648a';
 export const fichaBicho = (lote, bi) => bi === 2 ? LOTES[lote][4] : LOTES[lote][3][bi];
 const S = Math.sin, C = Math.cos;
 // pontos espalhados por igual numa esfera
@@ -77,9 +77,11 @@ function membros(o, r, forma, cor, B, redondo) {
 }
 
 const cache = {};
-export function modeloBicho(lote, bi) {
-  const k = lote * 3 + bi; if (cache[k]) return cache[k];
-  const [, forma, r, cor, esc, marcas] = fichaBicho(lote, bi), lista = marcas.split(' ').filter(Boolean); if (temClareira(lote, bi)) return cache[k] = modeloClareira(lote, bi, r, lista); const o = new Obra(); o.fino = bi === 2 ? .8 : .62; o.anima = true;
+export const poeCoroa = MARCA.coroa;
+// raio: só a escada dos 100 passa (corpos100.js); sem ele vale o do lotes.js
+export function modeloBicho(lote, bi, raio) {
+  const k = lote * 3 + bi + (raio ? '/' + raio : ''); if (cache[k]) return cache[k];
+  const [, forma, r0, cor, esc, marcas] = fichaBicho(lote, bi), r = raio || r0, lista = marcas.split(' ').filter(Boolean); if (temClareira(lote, bi)) return cache[k] = modeloClareira(lote, bi, r, lista); const o = new Obra(); o.fino = bi === 2 ? .8 : .62; o.anima = true;
   const A = mat(cor, .3, 0, .16), B = mat(esc, .42, 0, .22);
   // das hordas 101 em diante cada bicho tem corpo e cara próprios; a forma segue mandando no andar, nos membros e na morte
   const comum = () => FORMA[forma](o, r, A, B), id = window.animalDe?.(fichaBicho(lote, bi)[0]) || (lote >= 20 && window.CAR ? CAR.deQuem(lote, bi) : null), dono = id ? corpoDoMundo(o, r, id, A, B, lista.includes('coroa')) : null;
@@ -220,7 +222,7 @@ export function criaGestos({ fx }) {
       if (primeiro) break; const x = e.x != null ? X(e.x) : 0, z = e.y != null ? Z(e.y) : 0;
       if (e.type === 'pulso') { ultimoPulso = t; const b = perto(vivos, x, z, 1.4, o => o.gs.m.has('raio') || o.gs.m.has('chama') || o.d.kind === 'chefe'); if (b) b.cimaAte = t + .9; }
       else if (e.type === 'pulo') { const b = perto(vivos, X(e.x2), Z(e.y2), 1.4, () => true); if (b) b.cimaAte = t + .9; }
-      else if (e.type === 'cuspe') { const b = perto(vivos, x, z, 1.5, o => o.d.necro); if (b) b.cimaAte = t + 1.2; }
+      else if (e.type === 'cuspe') { const b = perto(vivos, x, z, 1.5, o => o.d.necro || o.l?.cospe); if (b) b.cimaAte = t + 1.2; }
     }
     // torre que acabou de apagar ou enfraquecer: o culpado é quem está encostado (faísca, ácido, fogo ou a poça de quem morreu)
     for (const o of torres.values()) {

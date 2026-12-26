@@ -41,6 +41,7 @@
     ilesa: { v: faixa(0, 10), t: [n => n === 10 ? 'E sem perder nenhuma vida!' : n === 0 ? 'Mas sempre perdendo vida.' : `Sem perder vida: ${extenso(n * 10)} por cento.`] },
   });
   const FIXAS = {
+    furou: ['Escapou bicho! Segura a defesa!', 'Ai, passou! Olha as vidas!', 'Furou a defesa!'], // com mais vidas do que há número gravado
     leitura: ['Olhando o tabuleiro:', 'Vamos ver essa defesa:', 'Deixa eu ver como ficou:', 'Conferindo as torres:'],
     mudou: ['As torres mudaram de lugar.', 'Teve torre que mudou de casa.', 'A defesa foi rearrumada.'],
     limpo: ['Nenhuma vida perdida!', 'E ninguém escapou.', 'Zero vida perdida.', 'Defesa perfeita!', 'Nem um arranhão!'],
@@ -73,6 +74,47 @@
   const COMO = { ton: 'tom' }; // apelido que soa igual a um nome já gravado usa a gravação dele, sem sair do aparelho
   // vozinha de cada bicho: [fala, tom em Hz no gerador, velocidade no gerador, tom depois (1 = igual), voz]
   const BICHOS = {
+    'Lebre mutante': ['Pula, pula, pula!', 40, 20, 1.45, 'F'],
+    'Javali parrudo': ['Ronc! Sai da frente!', -20, 5, 0.78, 'M'],
+    'Zebra relâmpago': ['Piscou, passei!', 25, 30, 1.3, 'F'],
+    'Aranha de gelo': ['Frio? Eu nasci nele.', 30, 5, 1.35, 'F'],
+    'Beija-flor cata-vento': ['Zuim! Nem o vento me pega!', 50, 30, 1.55, 'F'],
+    'Sapo feiticeiro': ['Abracadabra, croac!', -5, 5, 0.95, 'M'],
+    'Raposa gelada': ['Que friozinho gostoso!', 25, 15, 1.3, 'F'],
+    'Pangolim-folha': ['Fechei as escamas!', 5, 10, 1.15, 'M'],
+    'Esquilo cata-vento': ['Roda, roda, cata-vento!', 45, 30, 1.5, 'F'],
+    'Louva-a-deus camuflado': ['Você não me viu.', 15, -10, 1.2, 'M'],
+    'Carneiro campeão': ['Cabeçada de campeão!', -10, 20, 0.88, 'M'],
+    'Naja encantada': ['Sss, dança comigo.', 10, -10, 1.12, 'F'],
+    'Harpia da ventania': ['O vento é meu!', 30, 15, 1.25, 'F'],
+    'Verme da areia': ['Estou aí embaixo.', -30, -15, 0.72, 'M'],
+    'Gênio encantado': ['Três desejos? Nenhum!', 0, 10, 0.95, 'M'],
+    'Tatuzinho de espelho': ['Olha você em mim!', 35, 15, 1.42, 'M'],
+    'Dimetrodonte gelado': ['Minha vela não congela.', -15, -5, 0.84, 'M'],
+    'Medusa amaldiçoada': ['Olha nos meus olhos.', 5, -10, 1.08, 'F'],
+    'Crocodilo faraó': ['Nhac! Ordem do faraó!', -25, 10, 0.76, 'M'],
+    'Camelo encantado': ['Atravessei um deserto por isso.', -10, -15, 0.86, 'M'],
+    'Camaleão camuflado': ['Agora sou da cor do chão.', 20, -5, 1.22, 'M'],
+    'Pinguim da nevasca': ['Escorregando com estilo!', 35, 25, 1.4, 'M'],
+    'Peixe-espada furioso': ['En garde!', 10, 25, 1.1, 'M'],
+    'Narval da neve': ['Chifrada gelada!', 15, 15, 1.18, 'M'],
+    'Oni encantado': ['Vou esmagar tudo!', -35, 0, 0.7, 'M'],
+    'Ermitão de cristal': ['Casa nova, casa brilhante.', 20, -5, 1.28, 'M'],
+    'Mariposa da lua': ['Cadê a luz?', 35, 0, 1.4, 'F'],
+    'Peixe-abissal fantasma': ['Vem ver a minha luzinha.', -15, -15, 0.8, 'M'],
+    'Arraia da tempestade': ['Trovão debaixo da asa!', 5, 20, 1.05, 'F'],
+    'Cavalo-marinho gelado': ['Galopando na onda fria!', 35, 20, 1.38, 'M'],
+    'Mamute da nevasca': ['O chão treme comigo.', -40, -20, 0.66, 'M'],
+    'Espantalho': ['Quem disse que eu fico parado?', 0, -5, 0.98, 'M'],
+    'Touro de ferro': ['Cadê o pano vermelho?', -30, 15, 0.72, 'M'],
+    'Robô de guerra': ['Alvo localizado.', -20, -5, 0.82, 'M'],
+    'Assombração': ['Buuu! Assustou?', 20, -20, 1.25, 'F'],
+    'Cometa': ['Saiam de baixo!', 10, 30, 1.12, 'M'],
+    'Mapinguari parrudo': ['A mata inteira tem medo de mim.', -40, -10, 0.68, 'M'],
+    'Minotauro encantado': ['De labirinto eu entendo!', -30, 0, 0.72, 'M'],
+    'Salamandra do vulcão': ['Está quente, está quente!', 25, 30, 1.3, 'F'],
+    'Aracne das sombras': ['Caiu na minha teia.', -5, -15, 0.92, 'F'],
+    'Hidra suprema': ['Corta uma, nasce outra!', -25, -5, 0.76, 'M'],
     'Coelho mutante': ['Pula, pula, pula!', 40, 20, 1.45, 'F'],
     'Potro de capim': ['Ninguém me pega!', 10, 25, 1.18, 'M'],
     'Galhadão': ['Abram alas!', -20, -10, .74, 'M'],
@@ -239,7 +281,7 @@
   ];
   const ritmo = v => RITMO.find(r => v <= r.ate);
   // prioridade e validade (s): passou da validade, a fala é jogada fora em vez de sair atrasada. De 70 para cima não espera o silêncio mínimo
-  const TIPOS = { fim: [100, 6], escapou: [95, 3], perto: [90, 1.5], chefemeio: [89, 3], meio: [88, 2.5], ultimo: [87, 4], chefe: [85, 12], sub: [84, 12], recordenovo: [80, 8], ufa: [75, 3], resumo: [72, 8], comeco: [60, 30], relatorio: [50, 40], leitura: [48, 25], novato: [45, 12], parado: [40, 15], torre: [30, 8], vem: [25, 10], voz: [10, 10] };
+  const TIPOS = { fim: [100, 6], escapou: [95, 3], perto: [90, 1.5], chefemeio: [89, 3], meio: [88, 2.5], ultimo: [87, 4], chefe: [85, 12], sub: [84, 12], ouro: [83, 12], recordenovo: [80, 8], ufa: [75, 3], resumo: [72, 8], comeco: [60, 30], relatorio: [50, 40], leitura: [48, 25], novato: [45, 12], parado: [40, 15], torre: [30, 8], vem: [25, 10], voz: [10, 10] };
   // alertas: quanto do caminho o bicho já andou (0 a 1)
   const MEIO = .5, PORTA = .8, QUASE = .88;
   // segundos de relógio entre um aviso e o próximo do mesmo tipo (em "muitas" caem pela metade). CAMPO: quanto um tipo de bicho fica no mapa até falar de novo
@@ -258,7 +300,7 @@
     const ditas = new Map(), sons = new Map(), fila = new Map(), registro = [];
     try { ligada = localStorage.getItem('labirinton-falas') !== '0'; } catch (e) {}
     const abre = () => { if (!ctx) { ctx = new (raiz.AudioContext || raiz.webkitAudioContext)({ latencyHint: 'interactive' }); ganho = ctx.createGain(); ganho.connect(ctx.destination); FIXO.forEach(carrega); } if (ctx.state === 'suspended') ctx.resume(); };
-    const FIXO = [...['chefe', 'chefecaiu', 'recordenovo', 'limpo', 'passou', 'comeco', 'fim', 'parado', 'meio', 'porta', 'chefemeio', 'ultimo', 'ufa'].flatMap(k => FIXAS[k].map((_, i) => `n-${k}${i}`)), ...Object.keys(F.AVISOS).filter(k => /^perto/.test(k)).map(k => '15-' + k)];
+    const FIXO = [...['chefe', 'chefecaiu', 'recordenovo', 'limpo', 'passou', 'comeco', 'fim', 'parado', 'meio', 'porta', 'chefemeio', 'ultimo', 'ufa', 'furou'].flatMap(k => FIXAS[k].map((_, i) => `n-${k}${i}`)), ...Object.keys(F.AVISOS).filter(k => /^perto/.test(k)).map(k => '15-' + k)];
     for (const e of ['pointerdown', 'pointerup', 'click']) addEventListener(e, abre); // no toque, o celular só libera o som quando o dedo sobe
     addEventListener('keydown', abre);
 
@@ -331,7 +373,7 @@
       if (S.over && !h.over) { fila.clear(); corte = !!fala; pede('fim', [fixa('fim')]); } h.over = S.over; if (S.over) return;
       if (v < h.vidas) { h.perdidas += h.vidas - v; h.vazou = true; } h.vidas = v;
       if (S.lives < h.cru - .001) h.perdeu += h.cru - S.lives; h.cru = S.lives; // a Vitamina e o Mago devolvem vida no meio da horda: conta o que saiu, não a diferença do fim
-      if (h.vazou && t > (h.escapouEm || 0)) { h.vazou = false; h.escapouEm = t + 7; pede('escapou', [num('escapou', vidas)]); }
+      if (h.vazou && t > (h.escapouEm || 0)) { h.vazou = false; h.escapouEm = t + 7; pede('escapou', [vidas(S) > 20 ? fixa('furou') : num('escapou', vidas)]); }
       // ufa: um bicho que estava na porta sumiu porque morreu (não vazou nem voltou para a fila pelo Reorganizar)
       const mortos = (S.stats || {}).kills || 0, vazados = (S.stats || {}).leaked || 0;
       if (h.naPorta.length && mortos > h.abates && vazados === h.vazados && !(S.queue_restante > h.resto) && t > h.ufaEm && h.naPorta.some(id => !S.zombies.some(z => z.id === id))) { h.ufaEm = t + UFA_CADA / vezes; pede('ufa', [fixa('ufa')]); }
@@ -365,6 +407,7 @@
         if (z.kind === 'chefe') { h.chefe = true; pede('chefe', [fixa('chefe'), ...voz], { chave: 'chefe:' + visto }); }
         else if (!voz.length) continue;
         else if (z.kind === 'sub') pede('sub', voz, { chave: 'sub:' + visto, curta: true });
+        else if (z.bonus) pede('ouro', voz, { chave: 'ouro', curta: true }); // o passarinho fala em qualquer velocidade: é raro e vale prêmio
         else if (h.bichos < r.bichos + CONVERSA[quanto].mais) { h.bichos++; pede('voz', voz, { chave: 'voz:' + visto, baixo: true }); }
       }
       const novas = S.towers.filter(x => !h.torres.has(x.id)); if (novas.length) { novas.forEach(x => h.torres.add(x.id)); if (S.humano === false && t > ultimoDono) { ultimoDono = t + 45; const tipo = novas[0].type; if (TORRES[tipo]) pede('torre', [um('torre-' + tipo, TORRE_DIZ.map((_, i) => arqTorre(tipo, i)))]); } }

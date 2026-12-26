@@ -1,6 +1,6 @@
 // Sons gerados na hora pelo navegador, sem nenhum arquivo de áudio.
-import{evolucao}from'./timbres.js?v=12bd6dba16';
-import{guarda}from'./ligacao.js?v=12bd6dba16';
+import{evolucao}from'./timbres.js?v=10feb2648a';
+import{guarda}from'./ligacao.js?v=10feb2648a';
 let AC=null,mestre=null,ruidoBuf=null,somLigado=false,ultimo={},abafa=1;
 const nivel=id=>document.getElementById(id).value/100;
 export function ligarSom(liga){
@@ -51,7 +51,7 @@ const SONS={
  vazou:()=>{nota(660,220,.35,'square',.25)},
  fim:()=>[392,330,262,196].forEach((f,i)=>nota(f,f*.97,.4,'sawtooth',.2,i*.3)),
  tom:()=>{nota(150,45,.35,'sine',.26);chiado(.2,500,.09);nota(660,990,.16,'triangle',.05,.06)},
- bonus:()=>[988,1319,1568,1319,1976].forEach((f,i)=>nota(f,f,.2,'sine',.09,i*.14)),
+ bonus:()=>[988,1319,1568,1319,1976].forEach((f,i)=>nota(f,f,.2,'sine',.2,i*.14)),
  premio3:()=>[784,988,1175,1568,1976].forEach((f,i)=>nota(f,f,.25,'triangle',.14,i*.08)),
  quarentena:()=>{nota(500,120,.5,'triangle',.18);chiado(.3,900,.12)},
  vitamina:()=>[523,784,1047].forEach((f,i)=>nota(f,f,.22,'sine',.18,i*.1)),

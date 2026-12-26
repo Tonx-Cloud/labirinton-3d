@@ -1,6 +1,6 @@
 // Kit de modelagem: junta peças simples numa geometria só (1 desenho por modelo) e um material único
 // que lê de cada vértice a cor, a aspereza, o metal e o brilho, mais a animação (balanço e giros).
-import * as T from '../vendor/three.module.min.js?v=12bd6dba16';
+import * as T from '../vendor/three.module.min.js?v=10feb2648a';
 export { T };
 // quem pediu menos movimento no aparelho não recebe tremor nem clarão forte
 export const CALMO = matchMedia('(prefers-reduced-motion:reduce)');
@@ -108,8 +108,9 @@ export function materialUnico({ bicho = false, rim = .25 } = {}) {
         if(fx.x!=0.)transformed+=normal*fx.x*(sin(ft*2.6+position.x*9.+position.y*7.)+.6*sin(ft*3.7+position.z*11.));
         if(fx.y!=0.)transformed.xz+=fx.y*vec2(sin(ft*6.+position.y*9.+position.x*5.),cos(ft*5.+position.y*8.+position.z*5.));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMat; varying vec4 vInst; uniform float uT,uGelo,uTurbo;')
+      // pouco azul na tinta (bicho laranja com muito azul vira lilás claro e perde as listras): quem diz que está gelado é a borda e o gelo nos pés
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${bicho ? 'float fr=max(vInst.w,uGelo*.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.46,1.),fr*.42);' : 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))*.35),vInst.z*.85);'}`)
+        ${bicho ? 'float fr=max(vInst.w,uGelo*.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.46,1.),fr*.18);' : 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))*.35),vInst.z*.85);'}`)
       .replace('#include <emissivemap_fragment>', `
         float borda=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
         totalEmissiveRadiance+=diffuseColor.rgb*vMat.z*(1.-vInst.z*.95)${bicho ? '' : '*.72*(1.-.8*vInst.w)*(1.+uTurbo*(1.-vInst.w)*(.5+.5*sin(uT*16.+vInst.x)))'};

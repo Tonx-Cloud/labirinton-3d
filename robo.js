@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, mae: true, grupo: '', base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: true, forja: true, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=12bd6dba16';
-import './antidotos.js?v=12bd6dba16';
-import './caminhos.js?v=12bd6dba16';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=10feb2648a';
+import './antidotos.js?v=10feb2648a';
+import './caminhos.js?v=10feb2648a';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 // a loja abre por XP: quem sabe o que está aberto é o motor
 const abriu = (J, tipo) => J.G.abertas ? J.G.abertas.includes(tipo) : J.G.wave >= J.TOWERS[tipo].unlock;
@@ -257,7 +257,7 @@ async function gasta(J, o = PLANO) {
       const melhor = Math.max(0, ...s.map(t => t.grau || 0)), nasMaes = s.reduce((n, t, i) => n + (t.mae ? V[i] : 0), 0);
       s.forEach((t, i) => {
         const g = (t.grau || 0) + 1; if (t.mae || g > grauMax || t.lvl < alto(t.type) || fora.has('g' + t.id)) return;
-        const cam = t.cam || CAMINHO_DE[t.type].reduce((a, b) => s.filter(v => v.cam === b).length < s.filter(v => v.cam === a).length ? b : a), custo = CAM.precoGrau(cam, g); if (custo > caixa) return;
+        const cam = t.cam || CAMINHO_DE[t.type].reduce((a, b) => s.filter(v => v.cam === b).length < s.filter(v => v.cam === a).length ? b : a), custo = CAM.precoGrau(cam, g, G.mesada); if (custo > caixa) return;
         const peso = CAM.CAMINHOS[cam].peso, ganho = (CAM.forca(g) - CAM.forca(g - 1)) * peso / (1 + (CAM.forca(g - 1) - 1) * peso);
         const v = (t.type === 'support' ? .3 * aoRedor(t) : V[i] * ganho) + (g > melhor ? nasMaes * (CAM.forcaMae(g) / CAM.forcaMae(melhor) - 1) : 0);
         if (v > 0) lista.push({ v, custo, k: 'g' + t.id, faz: async () => (await J.act({ type: 'caminho', id: t.id, cam: t.cam ? null : cam })).ok });
@@ -476,7 +476,7 @@ function socorro(v) {
   const perto = f => v.zumbis.filter(z => z.resto <= v.total * f);
   const grave = f => { const p = perto(f); return p.some(z => z.chefe) || p.length >= Math.min(4, v.vidas); };
   const tem = id => { const b = v.boosters.find(b => b.id === id); return !!b && b.cargas > 0 && !(b.ativo > 0); };
-  if (v.vidas <= (v.cheia || 20) - 5 && tem('vitamina')) return 'vitamina'; // no Difícil cheio são 10, não 20
+  if (v.vidas <= (v.cheia > 20 ? v.cheia * .75 : (v.cheia || 20) - 5) && tem('vitamina')) return 'vitamina'; // no Difícil cheio são 10, não 20
   if (perto(.45).some(z => z.chefe || z.forte) && tem('quarentena')) return 'quarentena';
   if (grave(.4) && tem('turbo')) return 'turbo';
   if (grave(.25) && tem('gelo')) return 'gelo';
@@ -496,7 +496,7 @@ async function sobeCaminhos(J, max = 400) {
   while (n < max) {
     const teto = CAM.grauMax(J.G.wave), l = J.G.towers.filter(t => !t.mae && t.lvl >= J.TOWERS[t.type].up.filter(u => !u.onda).length && (t.grau || 0) < teto && !feitos.has(t.id)).map(t => {
       const op = CAMINHO_DE[t.type], conta = c => J.G.towers.filter(v => v.cam === c).length, cam = t.cam || op.reduce((a, b) => conta(b) < conta(a) ? b : a);
-      return { t, cam, preco: CAM.precoGrau(cam, (t.grau || 0) + 1) };
+      return { t, cam, preco: CAM.precoGrau(cam, (t.grau || 0) + 1, J.G.mesada) };
     }).filter(x => x.preco <= J.G.money).sort((a, b) => (a.t.grau || 0) - (b.t.grau || 0) || (b.t.type === 'support') - (a.t.type === 'support') || b.t.dano - a.t.dano);
     if (!l.length) return n;
     const { t, cam } = l[0]; if ((await J.act({ type: 'caminho', id: t.id, cam: t.cam ? null : cam })).ok) n++; else feitos.add(t.id);

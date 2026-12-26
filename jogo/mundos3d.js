@@ -1,6 +1,6 @@
 // O desenho de cada bicho dos dez mundos (hordas 101 a 200). Quase todos têm corpo inteiro próprio, com pernas, asas e braços que o nome pede.
 // Andar, gestos e mortes continuam no bichos3d.js.
-import { M, T, mat, luz, PI, PI2 } from './kit.js?v=12bd6dba16';
+import { M, T, mat, luz, PI, PI2 } from './kit.js?v=10feb2648a';
 const S = Math.sin, C = Math.cos, lim = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const fosco = c => mat(c, .5, 0, .2), OSSO = '#efe3c4', ESCURO = '#1b1622';
 const ponta = (a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = d[0] ** 2 + d[1] ** 2 + d[2] ** 2; return (x, y, z) => lim(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / q); };
@@ -19,7 +19,7 @@ const PECA = {
 // ---------- dinossauros de duas pernas: corpo inteiro próprio, sem a bola nem as luvas dos outros ----------
 // de perfil é tronco deitado para a frente, cabeça grande e cauda reta fazendo contrapeso; por isso ele também vira mais de lado ao andar (vira)
 const TEROPODE = {
-  trex: { largo: 1, pescoco: [0, .82, .98], gordo: .4, cabeca: [0, 1.16, 1.3], cab: 1, coxa: 1, braco: .5, grosso: .5, cauda: 1.62, garra: 0, barriga: '#e2b07a', faixa: 1, coroa: [1.5, 1.05, .8], pe: 1.52 },
+  trex: { largo: 1, pescoco: [0, .82, .98], gordo: .4, cabeca: [0, 1.2, 1.4], cab: 1.3, coxa: 1, braco: .5, grosso: .5, cauda: 1.62, garra: 0, barriga: '#e2b07a', faixa: 1, coroa: [1.66, 1.1, 1.08], pe: 1.52 },
   raptor: { largo: .74, pescoco: [0, .98, .86], gordo: .24, cabeca: [0, 1.28, 1.14], cab: .72, coxa: .72, braco: 1, grosso: .3, cauda: 1.9, garra: 1, barriga: '#ffe0b0', faixa: 1, crista: '#c2362b', pe: 1.45 },
   compy: { largo: .72, pescoco: [0, .98, .74], gordo: .22, cabeca: [0, 1.26, .98], cab: .78, coxa: .7, braco: .8, grosso: .28, cauda: 1.8, garra: 0, barriga: '#fff0c4', faixa: 0, crista: '#5f8a3a', pe: 1.4 },
 };
@@ -159,6 +159,7 @@ const PROPRIO = {
 };
 // ---------- peças dos corpos próprios: tudo medido em raios, chão em -pe, cara virada para +z ----------
 const K40 = r => r / 40;
+export { pecas as pecasDeBicho };
 function pecas(o, r, bravo) {
   const k = kitBicho(o, r, bravo), { K, P, sg, olho } = k, preto = mat(ESCURO, .5), branco = mat('#fffaf0', .3, 0, .3), vinho = mat('#4a0a14', .6);
   const oval = (m, p, e, seg = 12, op = {}) => o.bola(r, m, { pos: P(...p), esc: e, ...op }, sg(seg));

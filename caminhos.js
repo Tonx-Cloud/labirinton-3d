@@ -43,6 +43,8 @@ const forca = g => g ? FORCA_1 * Math.pow(FORCA_GRAU, g - 1) : 1, forcaMae = g =
 const PESO = { chuva: .6, enxame: .6, terremoto: .7, fogos: .7, prisma: .75, tornado: .5, geleira: .5, aurora: .5, trovoada: .8, tita: 1.4 };
 const CAMINHOS = {}; for (const f of FAMILIAS) for (const [id, nome, cor, faz, graus, tres, cinco] of f.c) CAMINHOS[id] = { id, torre: f.t, nome, cor, faz, graus, tres, cinco, preco: f.preco * 1e6, peso: PESO[id] || 1 };
 const doTipo = t => Object.values(CAMINHOS).filter(c => c.torre === t);
-const precoGrau = (id, g) => Math.round(CAMINHOS[id].preco * GRAUS[g - 1].mult), grauMax = horda => GRAUS.filter(g => horda >= g.horda).length;
+// com a mesada da 101 em diante (guia.js) entra muito menos dinheiro: os graus encolhem junto, menos do que ele, para faltar a quem não tem torre rendendo
+const PRECO_MESADA = 1 / 60;
+const precoGrau = (id, g, mesada) => Math.round(CAMINHOS[id].preco * GRAUS[g - 1].mult * (mesada ? PRECO_MESADA : 1)), grauMax = horda => GRAUS.filter(g => horda >= g.horda).length;
 Object.assign(raiz, { CAM: { CAMINHOS, GRAUS, doTipo, precoGrau, grauMax, forca, forcaMae } });
 })(globalThis);
