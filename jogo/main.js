@@ -1,25 +1,25 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=730f8badae';
-import { criaImagem } from './imagem.js?v=730f8badae';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=730f8badae';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=730f8badae';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=730f8badae';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=730f8badae';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=730f8badae';
-import { som, somEvolucao, ligarSom } from './som.js?v=730f8badae';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=730f8badae';
-import { criaFundo } from './fundo.js?v=730f8badae';
-import { materialUnico } from './kit.js?v=730f8badae';
-import { POSES } from './pensador.js?v=730f8badae';
-import { comEspera } from './pensador.js?v=730f8badae';
-import { criaEstatua } from './estatua.js?v=730f8badae';
-import { criaPainel } from './painel.js?v=730f8badae';
-import { criaParidade } from './paridade.js?v=730f8badae';
-import './falas.js?v=730f8badae';
-import './locutor.js?v=730f8badae';
-import './estilo.js?v=730f8badae';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=730f8badae';
-import { volumeFala, abaixa } from './som.js?v=730f8badae';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=073cedb8d9';
+import { criaImagem } from './imagem.js?v=073cedb8d9';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=073cedb8d9';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=073cedb8d9';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=073cedb8d9';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=073cedb8d9';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=073cedb8d9';
+import { som, somEvolucao, ligarSom } from './som.js?v=073cedb8d9';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=073cedb8d9';
+import { criaFundo } from './fundo.js?v=073cedb8d9';
+import { materialUnico } from './kit.js?v=073cedb8d9';
+import { POSES } from './pensador.js?v=073cedb8d9';
+import { comEspera } from './pensador.js?v=073cedb8d9';
+import { criaEstatua } from './estatua.js?v=073cedb8d9';
+import { criaPainel } from './painel.js?v=073cedb8d9';
+import { criaParidade } from './paridade.js?v=073cedb8d9';
+import './falas.js?v=073cedb8d9';
+import './locutor.js?v=073cedb8d9';
+import './estilo.js?v=073cedb8d9';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=073cedb8d9';
+import { volumeFala, abaixa } from './som.js?v=073cedb8d9';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -67,7 +67,7 @@ function ondaFina(x, z, r, c, fila = 'poder') {
   f.push(t + .45); fx.chao.onda(x, z, .3, r, c, .45, { tipo: 5, esp: .07, forca: .55 });
 }
 let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
-const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=730f8badae').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
+const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=073cedb8d9').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
 window.LOCUTOR.campoNome(document.getElementById('comeca') || document.getElementById('volumes')); // na abertura do celular; no PC, dentro do menu
 let dtq = .016; const paridade = criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, chance: n => chance(n, dtq) });
 
@@ -847,10 +847,12 @@ el('b-q').onclick = () => janelaImagem.abre();
 chaveTamanho(() => menu(false), { faixa: INCLINA, graus: () => C.elev, poe: g => { const v = C.inclina(g); if (S) aoVer(); return v; } });
 function escala(soQuadro) {
   const b = document.body, f = fixo(), [W, H] = movel ? (V ? [540, Math.round(540 * innerHeight / innerWidth)] : [Math.round(540 * innerWidth / innerHeight), 540]) : V ? [1080, 1920] : [1600, 900]; let k = 1; b.style.width = movel ? W + 'px' : ''; b.style.height = movel ? H + 'px' : ''; if (f) { k = Math.min(innerWidth / W, innerHeight / H); b.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; } else b.style.transform = '';
-  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; if (soQuadro !== true) C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 112, w: W - 6, h: H - 112 - (semBarras() ? Math.max(72, fichaBaixa().h + 69) : Math.max(185, fichaBaixa().h + 91)) - folga() } : (document.documentElement.classList.contains('recolhido') ? { x: 96, y: 4, w: W - 96 - Math.max(40, fichaBaixa().w), h: H - 8 } : { x: 190, y: 4, w: W - 190 - 208, h: H - 66 })) : V ? { x: 6, y: 232, w: 1068, h: 1516 } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
+  const w = f ? W : el('mapa').clientWidth, a = f ? H : el('mapa').clientHeight; if (soQuadro !== true) C.tamanho(w, a, k * devicePixelRatio); C.enquadra(movel ? (V ? { x: 3, y: 112, w: W - 6, h: H - 112 - (semBarras() ? Math.max(72, fichaBaixa().h + 69) : Math.max(185, fichaBaixa().h + 91)) - folga() } : (document.documentElement.classList.contains('recolhido') ? { x: 96, y: 4, w: W - 96 - Math.max(40, fichaBaixa().w), h: H - 8 } : { x: 190, y: 4, w: W - 190 - Math.max(208, fichaBaixa().w), h: H - 12 - Math.max(54, el('bolas') ? el('bolas').offsetHeight : 0) })) : V ? { x: 6, y: 232, w: 1068, h: 1516 - cardEmPe() } : f ? { x: 10, y: 98, w: 1274, h: 790 } : { x: 6, y: 6, w: w - 12, h: a - 12 }); aoVer();
 }
-// ficha baixa aberta: o tabuleiro se ajeita no espaço que sobra, para nada dele ficar escondido
-function fichaBaixa() { const t = el('tam').classList.contains('on'), q = el(t ? 'tam' : 'sel'), b = t || q.classList.contains('compacta'); return { h: b ? q.offsetHeight + 6 : 0, w: b ? q.offsetWidth + 6 : 0 }; }
+// ficha aberta: o tabuleiro se ajeita no espaço que sobra, para nada dele ficar escondido
+function fichaBaixa() { const t = el('tam').classList.contains('on'), q = el(t ? 'tam' : 'sel'), b = t || q.classList.contains('on'); return { h: b ? q.offsetHeight + 6 : 0, w: b ? q.offsetWidth + 6 : 0 }; }
+// tela em pé do computador: o card fica embaixo e o tabuleiro sobe para o espaço que sobra
+function cardEmPe() { const q = el('sel'); return raiz.classList.contains('vertical') && q.classList.contains('on') ? q.getBoundingClientRect().height * 1080 / document.body.getBoundingClientRect().width + 8 : 0; }
 // espaço da barrinha de gestos do aparelho, na medida do quadro de 540
 const fresta = document.createElement('div'); fresta.style.cssText = 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)'; document.documentElement.append(fresta); function folga() { return fresta.offsetHeight * 540 / innerWidth; }
 // barras de baixo recolhidas (celular em pé): some a das torres e a do play vira uma fileira baixa de botões
@@ -911,12 +913,12 @@ inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
 });
 window.LAB = { C, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=730f8badae'); // botão de detalhes da horda
+import('./previsao.js?v=073cedb8d9'); // botão de detalhes da horda
 
 // o aparelho não aceitou guardar: avisa na hora e, se continuar, a cada 2 minutos
 let avisouLugar = -1e9; addEventListener('sem-lugar', ({ detail }) => { if (detail !== 'guardada' && performance.now() - avisouLugar < 120000) return; avisouLugar = performance.now(); setTimeout(() => aviso(detail === 'guardada' ? 'Não coube no aparelho: continua valendo a salva anterior' : detail === 'bloco' ? 'Pouco lugar no aparelho: a volta à horda da derrota não ficou guardada' : 'Sem lugar no aparelho: a partida de agora NÃO está sendo guardada'), 300); });
 
-import('./recolher.js?v=730f8badae'); // celular deitado: recolher os painéis
-import('./camera.js?v=730f8badae'); // câmera no bicho da frente
-import('./cardhorda.js?v=730f8badae'); // card da horda no celular em pé
-import('./tutorial.js?v=730f8badae'); // primeira partida: três flechas e o play
+import('./recolher.js?v=073cedb8d9'); // celular deitado: recolher os painéis
+import('./camera.js?v=073cedb8d9'); // câmera no bicho da frente
+import('./cardhorda.js?v=073cedb8d9'); // card da horda no celular em pé
+import('./tutorial.js?v=073cedb8d9'); // primeira partida: três flechas e o play

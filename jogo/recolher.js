@@ -10,8 +10,7 @@ estilo.textContent = `
 .deitado #b-recolher{display:block;left:3px;top:496px;width:184px;height:41px;border-radius:12px;font-size:19px}
 .deitado.recolhido :is(#topo,#hordas,#torres,#b-info,#b-recolher){display:none!important}
 .deitado.recolhido .barrinha{display:block;top:4px;bottom:4px;width:32px;border-radius:12px;font-size:30px;color:#ffd43b}
-.barrinha.esq{left:3px}.barrinha.dir{right:3px}
-.deitado.recolhido #sel.on{left:40px}`;
+.barrinha.esq{left:3px}.barrinha.dir{right:3px}`;
 document.head.append(estilo);
 const poe = () => dispatchEvent(new Event('resize')); // o tabuleiro se reenquadra no espaço novo
 const troca = sim => { raiz.classList.toggle('recolhido', sim); anota(CHAVE, sim ? '1' : '0'); poe(); };

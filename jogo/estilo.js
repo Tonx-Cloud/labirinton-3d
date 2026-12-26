@@ -79,15 +79,14 @@ const folha = n => {
   return `
 ${r}{--ouro:${e.num};--txt:${e.tx};--fraco:${e.fraco};--linha:${e.beira};--trilho:${e.trilho}}
 ${r} button{transition:transform .12s ease-out,filter .12s}${r} button:active:not(:disabled){transform:translateY(3px);filter:brightness(.86)}
-${r} #sel button[data-s]{background:${e.bt.cor};color:${e.txBt}}
 ${r} :is(#topo,#torres){${pele('painel')}}
 ${r}.pe #botoes#botoes{${pele('painel')};background:${e.painel.cor}!important}
 ${r} .stats span{${pele('nicho', 10)};${relevo}}
-${r} :is(#botoes button,#menu .grade>*,#m-x,#sel button:not([data-s]),#pergunta button,#abertura button,#b-info#b-info){${pele('bt')};color:${e.txBt};${relBt}}
-${r} :is(#b-start,#up,#b-guarda,.ok,#comeca)#b-start#b-start,${r} :is(#sel #up#up,#menu .grade>#b-guarda#b-guarda,#pergunta .ok.ok.ok,#abertura #comeca#comeca){${pele('verde')};${colorido}}
-${r} :is(#sel #vd#vd,#pergunta .perigo.perigo.perigo){${pele('verm')};${colorido}}
-${r} :is(#sel #tr#tr,#menu .grade>#b-opina#b-opina,#abertura #outro#outro,#botoes #b-mao.on.on,#botoes #b-start.seguido.seguido.seguido.seguido){${pele('azul')};${colorido}}
-${r} :is(#botoes #b-pausa.on,#menu .grade>.on.on,#sel #mae#mae){${pele('on')};${escuro}}
+${r} :is(#botoes button,#menu .grade>*,#m-x,#pergunta button,#abertura button,#b-info#b-info){${pele('bt')};color:${e.txBt};${relBt}}
+${r} :is(#b-start,#up,#b-guarda,.ok,#comeca)#b-start#b-start,${r} :is(#menu .grade>#b-guarda#b-guarda,#pergunta .ok.ok.ok,#abertura #comeca#comeca){${pele('verde')};${colorido}}
+${r} :is(#pergunta .perigo.perigo.perigo){${pele('verm')};${colorido}}
+${r} :is(#menu .grade>#b-opina#b-opina,#abertura #outro#outro,#botoes #b-mao.on.on,#botoes #b-start.seguido.seguido.seguido.seguido){${pele('azul')};${colorido}}
+${r} :is(#botoes #b-pausa.on,#menu .grade>.on.on){${pele('on')};${escuro}}
 ${r} .cardh-x,${r}.cardh .faixa{${pele('painel')};color:${e.tx};${relevo}}
 ${r}.cardh .trilho::before{background:${e.trilho}}
 ${r}.cardh .no{${pele('nicho', 10)};${relevo}}${r}.cardh .no.agora{${pele('bt', 11)};color:${e.txBt};${relBt}}${r}.cardh .no.rei{${pele('famon', 11)};color:${e.tx};${relevo}}
@@ -101,8 +100,6 @@ ${r} .bst circle{fill:#0000}${r} .bst.ativo circle{fill:var(--c)}${r} .bst .tril
 ${r}${r.slice(4)}.movel.movel #bolas kbd{background:${e.rel};color:${e.tx};border-color:${e.beira}}
 ${r} :is(#menu,#pergunta) .cx,${r} #abertura .cx{${pele('janela')};color:${e.tx}}${r} :is(#menu,#pergunta) h3{${relevo}}
 ${r} #volumes input::-webkit-slider-runnable-track{border-color:${e.beira};background:linear-gradient(90deg,var(--ouro) var(--v,50%),#1b110c 0)}${r} #volumes input::-webkit-slider-thumb{background:${v.bola.url} 50%/100% 100%;border:0}
-${r} #sel#sel.on{${pele('janela')};color:${e.tx}}${r} #sel .nums div{${pele('nicho', 10)};${semBorda};${relevo}}${r} #sel .nome{color:${e.tx};${relevo}}${r} #sel :is(.rot,.ci,.casa small,.nivel small){color:${e.fraco}!important}${r} #sel .xpb{background:#1b110c}${r} #sel .xpb i{background:${e.num}}
-${r} #sel .palco{box-shadow:inset 0 -4px 0 var(--b);background:radial-gradient(ellipse 60% 58% at 50% 60%,color-mix(in srgb,var(--f) 34%,#0000),#0000)}
 ${r} #guia{${pele('janela')};${semBorda};color:${e.tx}}${r} #guia header{border-bottom-color:${e.beira}}${r} #guia :is(h2,h3){color:${e.num};background:none;${relevo}}${r} #guia :is(header small,.g-tem,.nota,.g-ref p.nota){color:${e.fraco}}
 ${r} #guia button:not(.g-card){${pele('bt')};color:${e.txBt};${relBt}}${r} #guia .g-abas button{${pele('bt', 11)}}
 ${r} #guia .g-abas button.on{${pele('on', 11)};${escuro}}

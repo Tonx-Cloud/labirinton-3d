@@ -1,5 +1,6 @@
 // Barra lateral e boosters: carta da torre, horda atual e as duas seguintes, quadro das famílias com as evoluções.
 // Só mostra o que a simulação manda; os botões da carta chamam as mesmas ações de sempre.
+import { criaCard } from './cardtorre.js?v=073cedb8d9';
 const FAMILIAS = ['arrow', 'gun', 'ice', 'cannon', 'sniper', 'push', 'support', 'mage'], NOTA = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const no = (tag, html = '', classe = '') => { const n = document.createElement(tag); n.innerHTML = html; n.className = classe; return n; };
 
@@ -15,7 +16,7 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
     : [n.empurra && !n.mae ? ['Empurra', casas(n.empurra)] : ['Força', num(n.dmg)], ['Alcance', NOTA(n.range / 40) + ' casas · área ' + areaCasas(n.range)], ['Tiros/s', NOTA((1 + (d && d.apoio ? d.apoio.vel : 0)) / n.rate)], ...(d ? [['Dano total', curto(d.dano)], ['Abates', num(d.kills)], ['Venda', '$' + GRANA(d.venda)]] : [])];
   const maestria = d => `Maestria ${d.maestria}: ` + (d.type === 'support' && !d.mae ? `apoio +${forcaM(d.maestria)}%` : `força +${forcaM(d.maestria)}%, fura ${Math.round(d.perfura * 100)}%`);
   // torre mãe: o botão pede um segundo toque, porque as outras torres somem
-  let armada = null, armadaEm = 0; const armou = id => armada === id && performance.now() - armadaEm < 6000;
+  let vendeMae = -1e9, armada = null, armadaEm = 0; const armou = id => armada === id && performance.now() - armadaEm < 6000;
   const textoMae = d => armou(d.id) ? `Confirmar: somem ${d.mae_leva} torres` : '👑 Criar torre mãe', faltaMae = d => d.mae_falta && d.mae_falta.length ? '👑 Torre mãe: falta a até 2 casas: ' + d.mae_falta.map(f => TOWERS[f].nome).join(', ') : '', prontaMae = d => !!(d.mae_falta && !d.mae_falta.length);
   const criaMae = id => { if (!armou(id)) { armada = id; armadaEm = performance.now(); return; } armada = null; joga({ type: 'mae', id }).then(r => { if (r.ok) seleciona(null); }); };
   const fatia = v => (v * 100).toFixed(2).replace(/0$/, '').replace('.', ',') + '%';
@@ -40,7 +41,7 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
   const palco = (tipo, lvl, d) => `<div class="palco">${d ? `<div class="casa" ${boia(0)}><small>CASA</small>${casa(d)}</div>` : ''}<div class="nivel${d && d.mae || lvl >= fim(tipo) - 1 ? ' max' : ''}" ${boia(1800)}><small>NÍVEL</small>${d && d.mae ? 'MÃE' : lvl + 1}</div></div>`;
   const resumo = '<div class="rot"></div><div class="dps"></div><div class="vira"></div><div class="mais"></div>';
   const poeResumo = (q, tipo, lvl, d) => { const p = poder(tipo, lvl, d); for (const [k, v] of [['rot', p.rotulo], ['dps', p.valor], ['vira', p.vira], ['mais', p.mais]]) { const n = q.querySelector('.' + k); if (n.textContent !== v) n.textContent = v; } q.querySelector('.rot').dataset.c = { 'DANO POR SEGUNDO': 'DANO/S', 'APOIO ÀS VIZINHAS': 'APOIO' }[p.rotulo] || p.rotulo; q.querySelector('.vira').classList.toggle('max', !p.mais); };
-  const poeEstatua = (q, tipo, lvl, d) => { const onde = q.querySelector('.palco'); if (!estatua.poe(onde, tipo, lvl, d && d.mae, d ? d.id : null)) onde.append(fotoT(tipo, lvl, 320)); };
+  const poeEstatua = (q, tipo, lvl, d) => { const onde = q.querySelector('.palco'); if (!estatua.poe(onde, tipo, lvl, d && d.mae, d ? d.id : null, { rate: (d || tabela(tipo, lvl)).rate, aoe: (d || tabela(tipo, lvl)).aoe, apoioVel: d && d.apoio ? d.apoio.vel : 0 })) onde.append(fotoT(tipo, lvl, 320)); };
 
   // ---------- carta ----------
   // a carta acompanha a torre em que se mexe; o que a pessoa clica fica até Esc, ✕ ou um minuto sem mouse
@@ -67,58 +68,22 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
   function carta() {
     const S = pega(), e = escolhida(), { d, tipo, lvl } = e; vitrine = !!e.vitrine; if (caixinha()) return caixa(e); const mexe = !!e.clicada && podeMexer(); naCarta = e.anel ? { id: d.id, desde: cartaz.desde } : null; const q = el('carta'), up = subida(d, tipo, lvl), n = d || tabela(tipo, lvl), k = [d && d.id, d && d.col, d && d.row, tipo, lvl, e.titulo, d && d.spec, d && d.fundidas, mexe, d && d.suga && S.almas[0], d && [d.mae, d.maestria, d.apoio && d.apoio.vel, prontaMae(d), TELACAM.chave(d, S), d.dupla]].join();
     if (k !== kCarta) {
-      kCarta = k; kHordas = ''; el('lado').classList.toggle('escolheu', !!e.clicada); q.style.setProperty('--f', COR[tipo]); q.style.setProperty('--b', cor(tipo, lvl)); const a = d && d.spec && ANTIDOTOS[d.spec], fx = [...efeitos(n, d)]; if (n.quente == null && tabela(tipo, lvl).quente) fx.push('age até em quem tem febre');
+      kCarta = k; kHordas = ''; vendeMae = -1e9; el('lado').classList.toggle('escolheu', !!e.clicada); q.style.setProperty('--f', COR[tipo]); q.style.setProperty('--b', cor(tipo, lvl)); const a = d && d.spec && ANTIDOTOS[d.spec], fx = [...efeitos(n, d)]; if (n.quente == null && tabela(tipo, lvl).quente) fx.push('age até em quem tem febre');
       const mae = d && d.mae, tiros = d && (tipo !== 'support' || d.mae) ? `alcance ${NOTA(d.range / 40)} casas (área ${areaCasas(d.range)}) · ${NOTA((1 + (d.apoio ? d.apoio.vel : 0)) / d.rate)} tiros/s${d.suga ? `<br>suga ${fatia(d.suga)} da vida/s, sugado leva +${Math.round(d.fraco * 100)}% · ♥ em ${S.almas[1] - S.almas[0]} alma${S.almas[1] - S.almas[0] === 1 ? '' : 's'}` : ''}` : fx[0] || '';
       q.innerHTML = `<div class="miolo">${palco(tipo, lvl, d)}<div class="tipo">${TOWERS[tipo].nome} · ${e.titulo}${d && d.dupla ? ' · ⚡' + d.dupla : ''}</div><div class="nome">${mae ? 'Torre Mãe' : ESTAGIOS[tipo][lvl]}</div>${resumo}
        ${mexe ? `<div class="fx">${a ? `<b style="color:${a.cor}">Antídoto ${a.nome}</b> contra ${a.alvo}` : tiros}</div>` : ''}${d ? '<div class="xp"><i></i><span></span></div>' : ''}${e.clicada && !mexe ? `<div class="row">${ASSUMIR}</div>` : ''}
        ${mexe ? `<div class="row"><button id="up">⬆ Evoluir</button><button id="fu"></button><button id="vd">Vender</button><button id="fx" aria-label="fechar">✕</button></div><div class="row"><button id="tr">⇄ Trocar de lugar</button>${prontaMae(d) ? '<button id="mae"></button>' : ''}</div>${TELACAM.bloco(d, S)}<div class="pq"></div>${lvl >= ANTIDOTO_NIVEL && !a && tipo !== 'support' ? `<div class="row">${Object.entries(ANTIDOTOS).filter(([, x]) => x.torre === tipo).map(([id, x]) => `<button data-s="${id}" title="${x.faz}" style="border:2px solid ${x.cor}">${x.nome} $${GRANA(ANTIDOTO_CUSTO, 1)}</button>`).join('')}</div>` : ''}` : ''}</div>`;
       poeEstatua(q, tipo, lvl, d); if (el('assumir')) assume();
-      q.onclick = () => { cliqueEm = performance.now(); }; if (mexe) { const id = d.id; el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { joga({ type: 'sell', id }); seleciona(null); }; el('fx').onclick = () => seleciona(null); q.querySelectorAll('[data-s]').forEach(b => b.onclick = () => joga({ type: 'spec', id, spec: b.dataset.s })); }
+      q.onclick = () => { cliqueEm = performance.now(); }; if (mexe) { const id = d.id; el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { if (d.mae && performance.now() - vendeMae > 6000) { vendeMae = performance.now(); return; } vendeMae = -1e9; joga({ type: 'sell', id }); seleciona(null); }; el('fx').onclick = () => seleciona(null); q.querySelectorAll('[data-s]').forEach(b => b.onclick = () => joga({ type: 'spec', id, spec: b.dataset.s })); }
     }
-    poeResumo(q, tipo, lvl, d); if (mexe) el('vd').textContent = 'Vender\n$' + GRANA(d.venda);
+    poeResumo(q, tipo, lvl, d); if (mexe) { const arma = d.mae && performance.now() - vendeMae < 6000, tx = (arma ? 'Confirmar\n$' : 'Vender\n$') + GRANA(d.venda); if (el('vd').textContent !== tx) el('vd').textContent = tx; }
     const x = q.querySelector('.xp'); if (x) { const tem = d ? d.xp : 0, pronta = !!(d && up && tem >= up.xp); x.classList.toggle('pronta', pronta); x.firstChild.style.width = (!up ? 100 : Math.min(100, 100 * tem / up.xp)) + '%'; x.lastChild.textContent = !up ? (d ? maestria(d) : 'ESTÁGIO MÁXIMO') : trancada(up) ? `próximo estágio libera na horda ${up.onda}` : d && d.liberar ? `as evoluções altas se compram uma vez: $${GRANA(d.liberar, 1)}` : pronta ? `pronta para evoluir: $${GRANA(up.cost, 1)}` : d ? `XP ${num(tem)} de ${num(up.xp)} · sobe por $${GRANA(up.cost, 1)}` : `próximo: ${num(up.xp)} XP e $${GRANA(up.cost, 1)}`; }
     if (mexe) { const a = motivoSobe(d, up), b = motivoFusao(d), pq = [a && !parada(d) && 'Evoluir: ' + a + (treino(d, up) ? ', o treino completa' : ''), b && 'Fundir: ' + b, faltaMae(d)].filter(Boolean).join(' · '); const tr = treino(d, up); el('up').style.display = parada(d) ? 'none' : ''; el('up').disabled = tr ? S.money < tr : !!a; const u2 = tr ? '🎓 Treinar\n$' + GRANA(tr, 1) : d.liberar ? '🔓 Comprar\n$' + GRANA(d.liberar, 1) : '⬆ Evoluir' + (up ? '\n$' + GRANA(up.cost, 1) : ''); if (el('up').textContent !== u2) el('up').textContent = u2; el('fu').disabled = !!b; el('fu').textContent = 'Fundir ' + d.vizinhas_iguais; if (el('mae')) { el('mae').textContent = textoMae(d); el('mae').className = armou(d.id) ? 'arma' : ''; } const q2 = q.querySelector('.pq'); if (q2.textContent !== pq) q2.textContent = pq; }
   }
-  // tela em pé: a torre escolhida abre uma caixa por cima do mapa, com números, o que vem no próximo estágio e as ações
-  let kCaixa = '';
-  // no celular a ficha abre baixa, para o tabuleiro e o alcance continuarem à vista; um toque abre inteira
-  let inteira = null; const dobrada = id => inteira === id ? '' : ' compacta';
-  const curta = t => `nível ${t.mae ? 'MÃE' : t.lvl + 1} · ${casa(t)}${t.dupla ? ' · ⚡' + t.dupla : ''}${t.type === 'support' && !t.mae ? '' : ` · alcance ${NOTA(t.range / 40)}`}`;
-  const VER = '<button id="ver"></button>';
-  function dobra(q, id) {
-    const v = q.querySelector('#ver'), poe = () => { v.textContent = q.classList.contains('compacta') ? '▲ tudo' : '▼ menos'; };
-    const troca = () => { inteira = q.classList.contains('compacta') ? id : null; q.classList.toggle('compacta', inteira !== id); q.scrollTop = 0; poe(); };
-    poe(); v.onclick = troca; q.onclick = e => { if (!e.target.closest('button') && (q.classList.contains('compacta') || e.target.closest('.palco'))) troca(); };
-  }
-  // com o automático jogando a ficha é só de leitura: monta uma vez e troca só os números, para o toque não se perder no meio da horda
-  const numeros = (t, up) => { const n = (r, v) => `<div><small>${r}</small>${v}</div>`; return (t.type === 'support' && !t.mae ? n('APOIA', t.cobre + ' torres') + n('RENDEU', '$' + GRANA(t.ganhou)) : n('ALCANCE', NOTA(t.range / 40) + ' casas') + n('ABATES', num(t.kills))) + n('XP', !up || t.mae ? num(t.xp) : trancada(up) ? 'horda ' + up.onda : t.xp >= up.xp ? '<em>pronta para evoluir</em>' : num(t.xp) + ' / ' + num(up.xp)); };
-  const conta = (t, up) => { const S = pega(); return [t.dupla && `⚡ faz a dupla ${t.dupla}`, !up && maestria(t), t.fundidas && `já absorveu ${t.fundidas}`, t.apoio && `apoiada: rapidez ${pct(t.apoio.vel)}`, t.suga && `suga ${fatia(t.suga)} da vida/s e o sugado leva +${Math.round(t.fraco * 100)}% de todas as torres`, t.suga && `próximo coração: ${S.almas[0]} de ${S.almas[1]} almas`, t.maldDura && `Maldição a cada ${t.maldCd} s`].filter(Boolean).join(' · '); };
+  // celular e tela em pé: a torre escolhida abre o card grande (cardtorre.js)
   const ASSUMIR = '<button id="assumir">🎮 Assumir o controle</button>', assume = () => { el('assumir').onclick = () => joga({ type: 'mao', on: true }); };
-  function soLe(q, t) {
-    const up = subida(t, t.type, t.lvl), k = 'ler' + [t.id, t.lvl, t.mae, t.spec].join();
-    if (k !== kCaixa) {
-      kCaixa = k; q.style.setProperty('--b', cor(t.type, t.lvl)); q.style.setProperty('--f', COR[t.type]);
-      q.innerHTML = `<button id="fx" title="fechar" aria-label="fechar">✕</button>${VER}${palco(t.type, t.lvl, t)}<div class="nome">${t.mae ? 'Torre Mãe' : ESTAGIOS[t.type][t.lvl]}</div><div class="ci"></div>${resumo}<div class="nums"></div><div class="xpb"><i></i></div><p></p><div class="bts um">${ASSUMIR}</div>`;
-      q.className = 'on ler' + dobrada(t.id); dobra(q, t.id); poeEstatua(q, t.type, t.lvl, t); el('fx').onclick = () => seleciona(null); assume();
-    }
-    // o robô muda torre de lugar: a casa e o lado da ficha acompanham sem refazer os botões
-    q.classList.add('on', 'ler'); q.classList.toggle('baixo', t.col < 11); const onde = q.querySelector('.casa'); if (onde && onde.lastChild.textContent !== casa(t)) onde.lastChild.textContent = casa(t);
-    const ci = q.querySelector('.ci'), c = curta(t); if (ci.textContent !== c) ci.textContent = c; poeResumo(q, t.type, t.lvl, t); const nums = q.querySelector('.nums'), h = numeros(t, up); if (nums.dataset.h !== h) nums.innerHTML = nums.dataset.h = h;
-    q.querySelector('.xpb i').style.width = (up ? Math.min(100, 100 * t.xp / up.xp) : 100) + '%'; const p = q.querySelector('p'), txt = conta(t, up); p.textContent = txt; p.hidden = !txt;
-  }
-  function caixa(e) {
-    const S = pega(), q = el('sel'), t = e.clicada ? e.d : null; naCarta = e.anel ? { id: e.d.id, desde: cartaz.desde } : null; if (!t) { if (kCaixa) { kCaixa = ''; inteira = null; q.textContent = ''; q.className = ''; } return; }
-    if (!S.humano) { soLe(q, t); return; }
-    const up = subida(t, t.type, t.lvl), a = motivoSobe(t, up), b = motivoFusao(t), tr = treino(t, up), k = JSON.stringify([t.id, t.col, t.row, S.money >= tr, t.liberar, t.lvl, t.kills, t.dano, t.xp, t.fundidas, t.vizinhas_iguais, t.spec, a, b, t.maestria, t.mae_falta, t.mae_leva, armou(t.id), t.apoio, t.cobre, t.ganhou, t.dupla, TELACAM.chave(t, S), t.suga && S.almas[0]]); if (k === kCaixa) return; kCaixa = k;
-    q.className = 'on' + (t.col < 11 ? ' baixo' : '') + dobrada(t.id); q.style.setProperty('--b', cor(t.type, t.lvl)); q.style.setProperty('--f', COR[t.type]);
-    q.innerHTML = `<button id="fx" title="fechar" aria-label="fechar">✕</button>${VER}${palco(t.type, t.lvl, t)}<div class="nome">${t.mae ? 'Torre Mãe' : ESTAGIOS[t.type][t.lvl]}</div><div class="ci">${curta(t)}</div>${resumo}${TELACAM.bloco(t, S)}
-     <div class="nums">${numeros(t, up)}</div>
-     <div class="xpb"><i style="width:${up ? Math.min(100, 100 * t.xp / up.xp) : 100}%"></i></div>${t.fundidas || !up || t.apoio || t.suga || t.dupla ? `<p>${conta(t, up)}</p>` : ''}
-     <div class="bts"><button id="up" ${parada(t) ? 'style="display:none"' : ''} ${(tr ? S.money < tr : a) ? 'disabled' : ''}>${tr ? `🎓 Treinar $${GRANA(tr, 1)}<small>completa o XP para evoluir</small>` : t.liberar ? `🔓 Comprar $${GRANA(t.liberar, 1)}<small>${a || 'evoluções altas da família'}</small>` : `⬆ Evoluir${up ? ' $' + GRANA(up.cost, 1) : ''}${a ? `<small>${a}</small>` : ''}`}</button><button id="fu" ${b ? 'disabled' : ''}>Fundir ${t.vizinhas_iguais}<small>${b || 'cabem nesta torre'}</small></button><button id="tr"><i>⇄ </i>Trocar<small>de lugar</small></button><button id="vd">Vender<small class="pr">+$${GRANA(t.venda)}</small></button></div>
-     <div class="bts um">${prontaMae(t) ? `<button id="mae" class="${armou(t.id) ? 'arma' : ''}">${textoMae(t)}</button>` : ''}</div>${faltaMae(t) ? `<p class="falta">${faltaMae(t)}</p>` : ''}
-     <div class="bts anti">${Object.entries(ANTIDOTOS).filter(([, x]) => x.torre === t.type).map(([id, x]) => `<button data-s="${id}" style="border:4px solid ${x.cor}" ${t.lvl < ANTIDOTO_NIVEL || t.spec === id || t.lvl >= x.passiva ? 'disabled' : ''}>${t.spec === id || t.lvl >= x.passiva ? '✔ ' : ''}${x.nome}${t.lvl >= x.passiva ? ': passiva ativa' : t.spec === id ? '' : ' $' + ANTIDOTO_CUSTO}<small>${t.lvl < ANTIDOTO_NIVEL ? 'só a partir do estágio ' + (ANTIDOTO_NIVEL + 1) : x.faz}</small></button>`).join('')}</div>`;
-    dobra(q, t.id); poeEstatua(q, t.type, t.lvl, t); poeResumo(q, t.type, t.lvl, t); const id = t.id; el('fx').onclick = () => seleciona(null); el('tr').onclick = () => trocar(id); if (el('mae')) el('mae').onclick = () => criaMae(id); el('up').onclick = () => sobe(id); el('fu').onclick = () => joga({ type: 'merge', id }); el('vd').onclick = () => { joga({ type: 'sell', id }); seleciona(null); }; q.querySelectorAll('[data-s]').forEach(x => x.onclick = () => joga({ type: 'spec', id, spec: x.dataset.s }));
-  }
+  const card = criaCard({ el, COR, BORDA, num, pega, estatua, fotoT, joga, seleciona, trocar, tabela, fim, casa, subida, trancada, treino, motivoSobe, sobe, parada, prontaMae, faltaMae, textoMae, armou, criaMae });
+  function caixa(e) { naCarta = e.anel ? { id: e.d.id, desde: cartaz.desde } : null; if (e.clicada && e.d) card.pinta(e.d); else card.some(); }
 
   // ---------- placar das hordas: a atual com o poder de cada bicho, as duas seguintes resumidas ----------
   function hordas() {
@@ -186,7 +151,7 @@ export function criaPainel({ el, act, C, COR, BORDA, fotoT, fotoB, estatua, mode
     S.boosters.forEach((b, i) => { const n = q.children[i], livre = S.wave >= b.unlock, ativo = b.ativo > 0, p = b.fixo ? Math.min(1, b.cargas / b.fixo) : b.por_horda && livre ? (b.cargas ? 1 : 1 - (b.volta - S.wave) / b.cada) : ativo ? b.ativo / b.dur : !livre ? (S.wave - 1) / (b.unlock - 1) : b.cargas >= 3 ? 1 : (S.wave - 1) % 5 / 5; n.classList.toggle('ativo', ativo); n.classList.toggle('gratis', !!b.gratis); n.classList.toggle('tem', livre && b.cargas > 0); n.querySelector('.anel').style.strokeDashoffset = 100 - 100 * p; n.querySelector('.anel').style.opacity = p > 0 ? 1 : 0; // no celular o nome não aparece: a bolinha trancada diz a horda em que libera
       const kbd = n.querySelector('kbd'), tranca = !livre && document.documentElement.classList.contains('movel'); n.classList.toggle('trancado', tranca); if (tranca) kbd.innerHTML = TELAGUIA.onda + b.unlock; else kbd.textContent = b.cargas; n.querySelector('div b').textContent = !fixo() ? b.nome : ativo ? Math.ceil(b.ativo) + ' s' : livre ? b.nome : 'horda ' + b.unlock; n.querySelector('span').textContent = b.gratis ? '1 é grátis' : b.fixo ? 'sem recarga' : ativo ? `ativo ${Math.ceil(b.ativo)} s` : !livre ? `libera na H${b.unlock}` : b.por_horda ? (b.cargas ? 'pronto' : `volta na H${b.volta}`) : b.cargas >= 3 ? 'cheio' : `+1 na H${Math.ceil(S.wave / 5) * 5}`; });
   }
-  return { pinta(pick, usa) { carta(); hordas(); familias(pick); boosters(usa); }, acao, refaz() { kCarta = kHordas = kBoost = kCaixa = ''; el('sel').className = el('sel').textContent = ''; el('evo').classList.remove('on'); }, get naCarta() { return naCarta; }, get vitrine() { return vitrine; }, pega: pegaTorre, limpa() { ficha = pendente = cartaz = null; }, solta() { ficha = null; }, abre };
+  return { pinta(pick, usa) { carta(); hordas(); familias(pick); boosters(usa); }, acao, refaz() { kCarta = kHordas = kBoost = ''; card.some(); el('evo').classList.remove('on'); }, get naCarta() { return naCarta; }, get vitrine() { return vitrine; }, pega: pegaTorre, limpa() { ficha = pendente = cartaz = null; }, solta() { ficha = null; }, abre };
 }
 
 // quantas casas por quantas a torre cobre em linha reta (o alcance é redondo: os cantos ficam de fora)

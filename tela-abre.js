@@ -56,6 +56,9 @@
   });
   // o jogo se guarda no aparelho para abrir sem internet (sw.js). Só começa depois de a página carregar, para não disputar a rede com ela
   if (location.protocol === 'https:' && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) {
+    // voz nova: a gaveta de sons ainda tem as falas antigas até o sw.js novo assumir, e as duas vozes sairiam misturadas. Uma vez por gravação, elas saem
+    const VOZ = '3', limpaVoz = async () => { try { if (localStorage.getItem('labirinton-voz') === VOZ) return; if (await caches.has('labirinton3d-som')) { const g = await caches.open('labirinton3d-som'); for (const k of await g.keys()) if (k.url.includes('/falas/')) await g.delete(k); } localStorage.setItem('labirinton-voz', VOZ); } catch (e) {} };
+    limpaVoz();
     const sw = navigator.serviceWorker, liga = () => { sw.register('sw.js').catch(() => {}); sw.ready.then(r => r.active.postMessage('guardado?')).catch(() => {}); };
     sw.addEventListener('message', e => { if (e.data && 'guardado' in e.data) { guardado = e.data.guardado; mostra(); } });
     if (document.readyState === 'complete') liga(); else addEventListener('load', liga);

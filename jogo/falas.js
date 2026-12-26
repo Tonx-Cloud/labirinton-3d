@@ -22,7 +22,7 @@
     const g = S.grid, total = (z.voa ? Math.hypot(g.exit[0] - g.spawn[0], g.exit[1] - g.spawn[1]) : S.path_steps) * g.cell;
     return z.bonus || !(total > 0) || !Number.isFinite(z.resto_px) ? 0 : 1 - z.resto_px / total;
   }
-  const GRAVACAO = '?f=2', dito = t => t.replace(/\b1,5 s\b/g, 'um segundo e meio').replace(/\b1 s\b/g, '1 segundo').replace(/(\d) s\b/g, '$1 segundos'); // o que a tela abrevia, a voz diz inteiro
+  const GRAVACAO = '?f=3', dito = t => t.replace(/\b1,5 s\b/g, 'um segundo e meio').replace(/\b1 s\b/g, '1 segundo').replace(/(\d) s\b/g, '$1 segundos'); // o que a tela abrevia, a voz diz inteiro
   const TEMAS = ['vem', 'resumo', 'tela'];
   // frases com número: tipo -> [maior número gravado, texto]
   const NUMEROS = {

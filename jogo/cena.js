@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=730f8badae';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=730f8badae';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=073cedb8d9';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=073cedb8d9';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -237,12 +237,13 @@ export function criaCena(canvas, emPe = false) {
   let inclinada = 0; const elev = () => inclinada || (emPe ? 64 : 56);
   function inclina(g) { inclinada = 0; if (g && g !== elev()) inclinada = Math.max(INCLINA[0], Math.min(INCLINA[1], g)); if (regiao) enquadra(regiao); return inclinada; }
   function enquadra(r) {
-    regiao = r; const ELEV = elev() * PI / 180; cam.aspect = L / A; const virada = emPe ? 0 : +(new URLSearchParams(location.search).get('virada') ?? VIRADA); portais[0].rotation.y = -virada; portais[1].rotation.y = virada; cam.clearViewOffset(); let lo = 20, hi = 105, cx = 0, cy = 0;
+    regiao = r; const ELEV = elev() * PI / 180; cam.aspect = L / A; const virada = emPe ? 0 : +(new URLSearchParams(location.search).get('virada') ?? VIRADA); portais[0].rotation.y = -virada; portais[1].rotation.y = virada; cam.clearViewOffset(); let lo = 20, hi = 330, cx = 0, cy = 0;
     for (let i = 0; i < 26; i++) {
       const d = (lo + hi) / 2; cam.position.set(emPe ? Math.cos(ELEV) * d : 0, Math.sin(ELEV) * d, emPe ? 0 : Math.cos(ELEV) * d); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
       let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9; for (const c of elev() > 66 ? [...cantos, ...PONTAS] : cantos) { v3.copy(c).project(cam); const x = (v3.x + 1) / 2 * L, y = (1 - v3.y) / 2 * A; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       if (x1 - x0 > r.w || y1 - y0 > r.h) lo = d; else hi = d; cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
     }
+    cam.far = Math.max(130, hi + 40); // o tabuleiro pequeno (card da torre aberto em pé) fica longe da câmera
     ox = cx - (r.x + r.w / 2); oy = cy - (r.y + r.h / 2);
     // tela baixa: o tabuleiro não encolhe por causa das setinhas; sem folga acima e abaixo, elas passam por cima do arco
     apertado = emPe && !FOLGA.every(c => { v3.copy(c).project(cam); const y = (1 - v3.y) / 2 * A - oy; return y >= r.y && y <= r.y + r.h; }); lente(); camReta.copy(cam.position); poeGiro();
