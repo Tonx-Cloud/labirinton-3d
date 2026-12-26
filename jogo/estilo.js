@@ -43,7 +43,7 @@ function esculpe({ cor, grao = 'pedra', forca = 1, raio = 20, bisel = 7, aba = 7
 }
 
 // cores de estado iguais em todos os estilos: verde do portal da entrada, vermelho do portal da saída, azul das torres de gelo, ouro das tochas
-const E = { verde: '#2f8a42', verm: '#a5352c', azul: '#2f6397', on: '#d99a26' };
+const E = { verde: '#277a39', verm: '#a5352c', azul: '#2f6397', on: '#d99a26' };
 export const ESTILOS = {
   1: { nome: 'Muralha', tx: '#fbe9c8', txBt: '#fff0d2', rel: '#2c1710', num: '#ffd257', fraco: '#dcc4a4', beira: '#96705a', trilho: '#8d6c58',
     painel: { cor: '#544440', junta: 'blocos', per: 128, raio: 16, aba: 6 }, janela: { cor: '#473833', junta: 'blocos', per: 128, raio: 26, aba: 8, aro: '#c99a3c', larg: 7 },
@@ -82,8 +82,7 @@ ${r} button{transition:transform .12s ease-out,filter .12s}${r} button:active:no
 ${r} #sel button[data-s]{background:${e.bt.cor};color:${e.txBt}}
 ${r} :is(#topo,#torres){${pele('painel')}}
 ${r}.pe #botoes#botoes{${pele('painel')};background:${e.painel.cor}!important}
-${r} .stats span{${pele('nicho', 10)};${relevo}}${r} #s-lives{color:#ff8d80}${r} #s-cor{color:#8fe08c}
-${r} .stats .ic sup{background:#1b110c}
+${r} .stats span{${pele('nicho', 10)};${relevo}}
 ${r} :is(#botoes button,#menu .grade>*,#m-x,#sel button:not([data-s]),#pergunta button,#abertura button,#b-info#b-info){${pele('bt')};color:${e.txBt};${relBt}}
 ${r} :is(#b-start,#up,#b-guarda,.ok,#comeca)#b-start#b-start,${r} :is(#sel #up#up,#menu .grade>#b-guarda#b-guarda,#pergunta .ok.ok.ok,#abertura #comeca#comeca){${pele('verde')};${colorido}}
 ${r} :is(#sel #vd#vd,#pergunta .perigo.perigo.perigo){${pele('verm')};${colorido}}

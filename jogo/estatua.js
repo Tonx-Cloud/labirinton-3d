@@ -1,9 +1,9 @@
 // Estátua da carta: a torre escolhida em pé num pedestal, girando devagar, com luz de estúdio e sombra.
 // Tem um desenhista próprio e pequeno, criado só na primeira vez que uma carta aparece. Sem WebGL sobrando, poe() devolve false e fica a foto.
-import { T, materialUnico, Lote, PI, PI2 } from './kit.js?v=fab1c5f6fb';
-import { modeloBicho, modeloNecro, modeloAsa, modeloCasca, cascaClareira, animaMaterial, animaLote, jeitoDeAndar, criaGestos, RITMO } from './bichos3d.js?v=fab1c5f6fb';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo } from './chefes3d.js?v=fab1c5f6fb';
-import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=fab1c5f6fb';
+import { T, materialUnico, Lote, PI, PI2 } from './kit.js?v=beff61b414';
+import { modeloBicho, modeloNecro, modeloAsa, modeloCasca, cascaClareira, animaMaterial, animaLote, jeitoDeAndar, criaGestos, RITMO } from './bichos3d.js?v=beff61b414';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo } from './chefes3d.js?v=beff61b414';
+import { modeloTorre, modeloCoroa, modeloJoia, dourada, COR } from './torres3d.js?v=beff61b414';
 
 const RAIO = .85, ELEV = 23 * PI / 180, N = 1000, GUARDA = 10;
 export function criaEstatua({ leve = false } = {}) {
@@ -70,7 +70,7 @@ export function criaEstatua({ leve = false } = {}) {
     if (bate && tipo === 'salta') p.y += Math.sin(k * PI) * .3;
     if (bate && tipo === 'pulo') { p.rx = 0; p.y = k < .4 ? 0 : Math.sin((k - .4) / .6 * PI) * .6; p.sy = k < .4 ? 1 - .75 * k : 1.08; p.sx = p.sz = k < .4 ? 1 + .4 * k : .96; }
     if (d.passo) p.rx += .22;
-    const y = x.chao * p.sy + p.y + (x.voa && !quieto ? .05 * Math.sin(t * 3) : 0), ry = (quieto ? .25 : .5 * Math.sin((t - x.t0) * .55)) + p.ry, s = x.esc;
+    const y = x.chao * p.sy + p.y + (x.voa && !quieto ? .05 * Math.sin(t * 3) : 0), ry = (b.vira ? .85 : 0) + (quieto ? .25 : .5 * Math.sin((t - x.t0) * .55)) + p.ry, s = x.esc;
     x.lote.zera(); x.lote.poe(matriz(y, p.rx, ry, p.rz, s * p.sx, s * p.sy, s * p.sz)); x.lote.anda(x.ciclo, x.a, !quieto && t * .8 % 3.3 < .16 ? 1 : 0, 0); x.lote.gesto(g[0], g[1], g[2], g[3]); x.lote.envia();
     for (const a of x.asas) { a.position.set(Math.cos(ry) * a.lado * RB * .6, y + RB * .3, -Math.sin(ry) * a.lado * RB * .6); a.rotation.set(0, ry + (a.lado < 0 ? PI : 0), quieto ? .3 : .2 + .95 * Math.sin(t * 17), 'YZX'); a.scale.setScalar(RB * (f.id === 'dourado' ? 2.9 : 2.5)); }
     if (x.casca) { x.casca.position.set(0, y, 0); x.casca.rotation.set(p.rx, ry, p.rz, 'YZX'); x.casca.scale.set(RB * 1.02 * p.sx, RB * 1.02 * p.sy, RB * 1.02 * p.sz); }

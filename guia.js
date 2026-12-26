@@ -15,7 +15,7 @@ let prontas = null;
 function fichas() {
   if (prontas) return prontas;
   const { LOTES, CAR } = fichas.de, L = [];
-  const poe = (f, metas = META[f.cl]) => L.push({ ...f, passos: metas.map((meta, i) => ({ meta, ouro: bonito(renda(f.n) * PAGA[f.cl][i]), ...(f.antes ? { antes: bonito(renda(f.antes) * PAGA[f.cl][i]) } : {}) })) });
+  const poe = (f, metas = META[f.cl]) => L.push({ ...f, passos: metas.map((meta, i) => ({ meta, ouro: bonito(renda(f.base || f.n) * PAGA[f.cl][i]), ...(f.antes ? { antes: bonito(renda(f.antes) * PAGA[f.cl][i]) } : {}) })) });
   LOTES.slice(0, 20).forEach((l, i) => {
     const h = i * 5 + 1; let total = 0; for (let n = h; n < h + 5; n++) total += tropa(n) * multidao(n) / 2;
     l[3].forEach((b, bi) => poe({ id: 'l' + i + 'b' + bi, nome: b[0], texto: b[6], lote: i, bi, grupo: 'antes', cl: 'comum', n: h, ate: h + 4 }, [.2, .5, .85].map((k, j) => Math.min(META.comum[j], bonito(total * k)))));
@@ -26,7 +26,7 @@ function fichas() {
   poe({ id: 'mola', nome: 'Barão Mola', texto: 'Com escudo só anda. Quebrou, voa para trás. Sem escudo, pula e esmaga torre: olhe a marca no chão.', lote: 7, bi: 2, especie: 'mola', grupo: 'antes', cl: 'chefe', n: 40 });
   poe({ id: 'rainha', nome: 'Rainha Zum-Zum', texto: 'Voa por cima de tudo e solta vespas e formigas. A vespa vai reto para a saída.', lote: 9, bi: 2, especie: 'rainha', grupo: 'antes', cl: 'chefe', n: 50 });
   poe({ id: 'voador', nome: 'Voador', texto: 'Muita vida e um bando veloz junto. Torre que o alcança só atira nele. Derrubado, dá um booster.', lote: 0, bi: 0, voa: 1, grupo: 'antes', cl: 'voador', n: 8 });
-  poe({ id: 'dourado', nome: 'Passarinho dourado', texto: 'Dá voltas no mapa e foge. Derrubado, dá três boosters.', lote: 7, bi: 1, voa: 1, grupo: 'antes', cl: 'voador', n: 37 });
+  poe({ id: 'dourado', nome: 'Passarinho dourado', texto: 'Dá voltas no mapa e foge. Derrubado, dá três boosters.', lote: 7, bi: 1, voa: 1, grupo: 'antes', cl: 'voador', n: 12, base: 37 });
   const pri = {}, vem = {};
   for (const h of CAR.HORDAS) for (const g of h.grupos) { pri[g.bicho] = pri[g.bicho] || h.n; vem[g.bicho] = vem[g.bicho] || new Set(); (g.tracos || []).forEach(t => vem[g.bicho].add(t)); }
   CAR.MUNDOS.forEach((m, i) => {

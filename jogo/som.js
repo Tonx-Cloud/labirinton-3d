@@ -1,6 +1,6 @@
 // Sons gerados na hora pelo navegador, sem nenhum arquivo de áudio.
-import{evolucao}from'./timbres.js?v=fab1c5f6fb';
-import{guarda}from'./ligacao.js?v=fab1c5f6fb';
+import{evolucao}from'./timbres.js?v=beff61b414';
+import{guarda}from'./ligacao.js?v=beff61b414';
 let AC=null,mestre=null,ruidoBuf=null,somLigado=false,ultimo={},abafa=1;
 const nivel=id=>document.getElementById(id).value/100;
 export function ligarSom(liga){
@@ -76,7 +76,10 @@ controle('vol',acorda,()=>som('evolui'));
 if(MUSICAS.length){document.getElementById('l-musica').hidden=false;controle('vol-musica',acorda)}
 
 // falas prontas (falas.js): volume delas e efeitos mais baixos enquanto tocam
-export const volumeFala=()=>somLigado?Math.min(1,nivel('vol')*.6+.4):0;
+// o narrador tem a barra dele. Quem ainda não tem o ajuste começa no volume de antes, que saía da barra dos efeitos
+if(guarda.le('vol-fala')==null)guarda.poe('vol-fala',Math.round(Math.min(1,nivel('vol')*.6+.4)*100));
+controle('vol-fala',acorda);
+export const volumeFala=()=>somLigado?nivel('vol-fala'):0;
 export function abaixa(v){abafa=v?.3:1;aplicaVolumes()}
 
 

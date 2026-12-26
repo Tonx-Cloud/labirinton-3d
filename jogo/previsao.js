@@ -1,6 +1,6 @@
 // Botão ✱ no card da horda: o que vem, o poder do tabuleiro e a chance, medida simulando a própria horda.
 const el = (tag, html = '', id = '') => { const e = document.createElement(tag); if (id) e.id = id; e.innerHTML = html; return e; };
-const curto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' M' : n >= 1e5 ? String(Math.floor(n / 1e4) / 100).replace('.', ',') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : (n < 100 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('pt-BR');
+const curto = v => v < 100 ? String(Math.round(v * 10) / 10).replace('.', ',') : GRANA(Math.round(v));
 const estilo = el('style', `
 #b-info{position:absolute;z-index:4;border-radius:14px;border:2px solid #4b6079;background:#22344a;color:#ffd43b;font:900 30px system-ui,sans-serif;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .pe #b-info{right:3px;top:114px;width:44px;height:56px}.pe #hordas{right:51px!important}
@@ -8,11 +8,23 @@ const estilo = el('style', `
 .deitado #b-info{left:143px;top:304px;width:42px;height:42px}
 /* dentro da moldura de 1600: no canto do quadro da horda atual, cuja primeira linha abre espaço para ele */
 .live #b-info{left:1550px;top:391px;width:40px;height:32px;font-size:24px}.live .escolheu #b-info{top:485px}.live .hz.ja .l1{padding-right:46px}
-#info{position:fixed;inset:4% 3%;z-index:60;overflow:auto;background:#111a26f7;border:2px solid #ffd43b;border-radius:18px;padding:16px;color:#eef4fb;font:600 clamp(17px,2.6vmin,32px)/1.35 system-ui,sans-serif;box-shadow:0 10px 50px #000}
+#info{position:fixed;inset:4% 3%;z-index:60;overflow:auto;background:#111a26f7;border:2px solid #ffd43b;border-radius:18px;padding:16px;color:#eef4fb;font:600 clamp(17px,2.6vmin,32px)/1.35 system-ui,sans-serif;box-shadow:0 10px 50px #000}.movel #info{font-size:20px}.movel #info>button{width:62px;height:62px}.movel #info .g-abre{min-height:62px}.movel #info small{font-size:18.4px}
 #info h2{margin:0 0 8px;font-size:1.35em;color:#ffd43b}#info h3{margin:14px 0 4px;font-size:1em;color:#9fc4ff;text-transform:uppercase}
 #info ul{margin:0;padding-left:1.1em}#info li{margin:4px 0}#info .chance{font-size:2.6em;font-weight:900;line-height:1.1}
-#info button{position:sticky;top:0;float:right;font-size:1.3em;width:2em;height:2em;border-radius:12px;border:0;background:#c92a2a;color:#fff}`);
-const botao = el('button', '✱', 'b-info'); botao.title = 'detalhes da horda';
+#info button{position:sticky;top:0;float:right;font-size:1.3em;width:max(2em,48px);height:max(2em,48px);border-radius:12px;border:0;background:#c92a2a;color:#fff}`);
+const botao = el('button', '✱', 'b-info'); botao.title = 'detalhes da horda'; botao.setAttribute('aria-label', botao.title);
+// para o narrador: dez partidas da horda numa cópia, à parte do jogo. Para em LIMITE com as que deu tempo; com menos de cinco, ou erro, ele não diz número
+let contando = null;
+export async function chance(TOTAL = 10, LIMITE = 15000) {
+  if (contando || sim) return null; const L = await import('./ligacao.js?v=beff61b414').catch(() => null); if (!L) return null;
+  if (L.preve) return (await L.preve()).res || null;
+  const partida = await L.motor('foto'); if (contando || sim) return null;
+  return new Promise(fim => {
+    const w = contando = new Worker(new URL('../motor.js?v=beff61b414', import.meta.url), { type: 'module' }), res = [], acaba = r => { clearTimeout(q); w.terminate(); if (contando === w) contando = null; fim(r); }, q = setTimeout(() => acaba(res), LIMITE);
+    w.onerror = () => acaba(null); w.onmessage = ({ data }) => { if (data.n === undefined) return; if (!data.r || data.r.ok === false) return acaba(null); res.push(data.r); if (res.length >= TOTAL) acaba(res); else w.postMessage({ n: res.length, q: 'preve', d: partida }); };
+    w.postMessage({ n: 0, q: 'preve', d: partida });
+  });
+}
 let vez = 0, sim = null;
 const fecha = () => { vez++; sim?.terminate(); sim = null; document.getElementById('info')?.remove(); };
 async function abre() {
@@ -28,7 +40,7 @@ async function abre() {
     <h3>Seu tabuleiro agora</h3><div><b>${S.towers.length}</b> torres · <b>${curto(forca)}</b> de dano por segundo somado</div>
     <h3>Chance sem comprar nem usar nada</h3><div id="chance">calculando…</div>`, 'info');
   document.body.append(q); q.querySelector('button').onclick = fecha;
-  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=fab1c5f6fb').catch(() => null);
+  const alvo = q.querySelector('#chance'), L = await import('./ligacao.js?v=beff61b414').catch(() => null);
   if (!L) { alvo.textContent = 'o cálculo existe na versão do celular'; return; }
   if (L.preve) { // no PC quem simula é o servidor do jogo
     const r = await L.preve().catch(() => ({})); if (minha !== vez) return;
@@ -39,7 +51,7 @@ async function abre() {
     return;
   }
   const partida = await L.motor('foto'); if (minha !== vez) return;
-  sim = new Worker(new URL('../motor.js?v=fab1c5f6fb', import.meta.url), { type: 'module' });
+  contando?.terminate(); contando = null; sim = new Worker(new URL('../motor.js?v=beff61b414', import.meta.url), { type: 'module' });
   const res = [], inicio = performance.now(), TOTAL = 10;
   sim.onmessage = ({ data }) => {
     if (minha !== vez || data.n === undefined) return; // o motor também manda o salvamento: ignorar
@@ -61,4 +73,4 @@ document.addEventListener('labirinton-nivel', async e => {
   const q = document.getElementById('info'); if (!q || minha !== vez) return; const rolou = q.scrollTop; abre(); document.getElementById('info').scrollTop = rolou;
 });
 // sem motor no aparelho (tela do OBS) não há o que calcular: nem o botão nem o espaço dele aparecem
-import('./ligacao.js?v=fab1c5f6fb').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});
+import('./ligacao.js?v=beff61b414').then(() => { document.head.append(estilo); document.getElementById('hordas').before(botao); }, () => {});

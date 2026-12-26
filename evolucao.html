@@ -38,28 +38,31 @@
 <h2>Cristais de gelo</h2>
 <p>Cada torre de gelo que acerta crava uma camada de cristal, que dura 4 segundos e arranca um pedacinho da vida por segundo. As camadas de torres diferentes <b>somam</b>, e cada uma a mais deixa todas 10% mais fortes, até um teto. São os losangos azuis em volta do inimigo. Escudo fechado não pega cristal, e o chefão sofre um quarto.</p>
 <h2>Torre mãe</h2>
-<p>Junte uma torre de <b>cada família que atira</b>, todas no estágio máximo, a até 2 casas de uma delas. Ela vira a torre mãe: absorve todas as torres num raio de 7 casas (menos as de suporte), soma a força delas e acerta 6 alvos por vez nesse raio. As absorvidas somem e o labirinto abre, por isso o botão pede dois toques.</p>
+<p>Junte os <b>oito tipos de torre</b>, contando Suporte e Mago, todos a até 2 casas da torre escolhida. Serve <b>qualquer estágio</b>. Entre uma horda e outra, ela vira a torre mãe: absorve <b>todas</b> as torres em volta, inclusive as de Suporte, os Magos e outra torre mãe, num raio de 7 casas no mapa inteiro e menor nos mapas menores. Ela soma a força de todas e acerta 6 alvos por vez. As absorvidas somem e o labirinto abre, por isso o botão pede dois toques.</p>
 <h2>Trocar de lugar</h2>
-<p>Duas torres trocam de posição sem mudar o labirinto. Ao escolher, cada torre mostra quantas casas do caminho ficariam no alcance naquele lugar.</p>
+<p>Trocar <b>duas torres</b> de posição não muda o labirinto. Levar uma torre para uma <b>casa vazia</b> muda: a casa antiga fica livre e a nova passa a barrar o caminho. Ao escolher, cada torre mostra quantas casas do caminho ficariam no alcance naquele lugar.</p>
 
 <h2>Ressuscitar</h2>
-<p>Cada partida tem 3 chances, marcadas pela cruz. Ao cair, uma delas faz o jogo continuar na mesma horda, com as 20 vidas, as mesmas torres e dinheiro, e uma carga a mais de cada booster liberado.</p>
+<p>Cada partida tem 3 chances, marcadas pela cruz. Ao cair, uma delas faz o jogo continuar na mesma horda, com as vidas cheias (20, ou 10 no Difícil), as mesmas torres e dinheiro, e uma carga a mais dos boosters que recarregam e já foram liberados.</p>
 <h2>Antídotos</h2>
 <p>Especialização comprada por $200 numa torre que já está no estágio 3 ou mais. Cada torre leva um antídoto; torre com antídoto não é absorvida na fusão.</p>
 <div id="antidotos"></div>
-<script src="antidotos.js?v=fab1c5f6fb"></script>
+<script src="antidotos.js?v=beff61b414"></script>
 <script>const NT={arrow:'Flecha',gun:'Metralha',ice:'Gelo',cannon:'Canhão',sniper:'Atirador',push:'Vento',support:'Suporte',mage:'Mago'};document.getElementById('antidotos').innerHTML=Object.values(ANTIDOTOS).map(a=>`<p><b style="background:${a.cor};color:#0b1015;border-radius:99px;padding:2px 10px">${a.letra}</b> <b>${a.nome}</b> (${NT[a.torre]}), contra ${a.alvo}: ${a.faz}</p>`).join('')</script>
 <h2>Boosters de emergência</h2>
-<p>Liberam ao longo do jogo e só funcionam com a horda andando. Cada chefão vencido depois da liberação dá mais uma carga, até 3. Na tela do jogo: botões redondos no alto ou teclas 1, 2, 3 e 4.</p>
+<p>São sete e se liberam ao longo do jogo. Só o Reorganizar funciona com a horda parada. Os que recarregam ganham uma carga a cada chefão vencido depois da liberação, até 3. Use o botão redondo de cada um ou as teclas de 1 a 7.</p>
 <p><b>1 · Gelo total</b> (horda 6): os inimigos param por 6 segundos; o chefão anda a 40% da velocidade.<br>
 <b>2 · Turbo</b> (horda 11): por 8 segundos as torres atiram no dobro da velocidade e ficam livres de desligamento, ácido e entupimento.<br>
 <b>3 · Antibiótico</b> (horda 16): na hora, tira 40% da vida cheia de cada inimigo na tela (15% do chefão).<br>
-<b>4 · Reorganizar</b> (desde o começo): troca as torres de lugar para o conjunto render mais, sem encurtar o caminho; quem ainda está vivo volta para a entrada com a vida que tinha. São 3 usos por partida, sem recarga.</p>
+<b>4 · Reorganizar</b> (desde o começo): troca as torres de lugar para o conjunto render mais, sem encurtar o caminho; quem ainda está vivo volta para a entrada com a vida que tinha. São 3 usos por partida, sem recarga de chefão.<br>
+<b>5 · Bombatom</b> (horda 21): elimina todos os inimigos que estão no mapa. Uma por horda, sem acumular.<br>
+<b>6 · Quarentena</b> (horda 10): chefão e subchefe ficam presos no lugar por 8 segundos.<br>
+<b>7 · Vitamina</b> (horda 10): devolve 5 vidas, sem passar do total.</p>
 
 <h2>Inimigos</h2>
 <div id="inimigos"></div>
 <canvas id="oficina" style="display:none"></canvas>
-<script src="torres.js?v=fab1c5f6fb"></script><script src="lotes.js?v=fab1c5f6fb"></script><script src="carac.js?v=fab1c5f6fb"></script><script src="mapas.js?v=fab1c5f6fb"></script>
-<script type="module" src="jogo/galeria.js?v=fab1c5f6fb"></script>
+<script src="torres.js?v=beff61b414"></script><script src="lotes.js?v=beff61b414"></script><script src="carac.js?v=beff61b414"></script><script src="mapas.js?v=beff61b414"></script>
+<script type="module" src="jogo/galeria.js?v=beff61b414"></script>
 </body>
 </html>

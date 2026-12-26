@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2 } from './kit.js?v=fab1c5f6fb';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=fab1c5f6fb';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=beff61b414';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=beff61b414';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -278,7 +278,7 @@ export function criaCena(canvas, emPe = false) {
   const mexida = () => Math.abs(vista.z - 1) > .03 || vista.giro !== 0 || Math.hypot(vista.x, vista.y) > 1;
   let tremor = 0, quadro = 0, quadroF = 0;
   const ritmo = { sombra: 1, brilho: 1 }; // com a tela cheia a sombra é refeita menos vezes: é a cena inteira pintada de novo
-  const treme = f => { tremor = Math.max(tremor, f); };
+  const treme = f => { if (!CALMO.matches) tremor = Math.max(tremor, f); };
   // quadro de perto: a mesma cena vista de outra câmera, pintada num canto da tela (medidas da página)
   const camP = new T.PerspectiveCamera(24, .8, 1, 60); let rtP = null, quadroP = 0;
   function perto(p) {

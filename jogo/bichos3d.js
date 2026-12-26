@@ -1,9 +1,9 @@
 // Micro-organismos em 3D. A ficha (forma, raio, cores, marcas) é a mesma do lotes.js; aqui só muda o corpo.
 // Medidas em pixels do mapa antigo; o rosto fica virado para a câmera, que olha de cima e de frente.
-import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=fab1c5f6fb';
-import { X, Z } from './cena.js?v=fab1c5f6fb';
-import { temClareira, modeloClareira, cascaClareira, ANDAR_CLAREIRA, RITMO_CLAREIRA, MORRE_COMO } from './clareira.js?v=fab1c5f6fb';
-import { corpoDoMundo } from './mundos3d.js?v=fab1c5f6fb';
+import { Obra, M, T, mat, luz, PI, PI2 } from './kit.js?v=beff61b414';
+import { X, Z } from './cena.js?v=beff61b414';
+import { temClareira, modeloClareira, cascaClareira, ANDAR_CLAREIRA, RITMO_CLAREIRA, MORRE_COMO } from './clareira.js?v=beff61b414';
+import { corpoDoMundo } from './mundos3d.js?v=beff61b414';
 export const fichaBicho = (lote, bi) => bi === 2 ? LOTES[lote][4] : LOTES[lote][3][bi];
 const S = Math.sin, C = Math.cos;
 // pontos espalhados por igual numa esfera
@@ -45,7 +45,7 @@ const FORMA = {
 };
 // ---------- marcas dos poderes (casca, escudo e invisibilidade são desenhados à parte, porque ligam e desligam) ----------
 const MARCA = {
-  coroa(o, r) { const y = r * 1.02, z = -r * .22, q = r * .5; o.com({ mv: fixa(7, r * .1 / 40, 1.6) }, () => { o.torno([[q, 0], [q * 1.1, 0], [q * 1.22, r * .26], [q * 1.1, r * .26], [q, 0]], M.ouro, { pos: [0, y, z] }, 14); for (let i = 0; i < 7; i++) { const a = i * PI2 / 7; o.cone(r * .13, r * .42, mat('#ffc63a', .25, .9, .35), { pos: [C(a) * q * 1.16, y + r * .42, z + S(a) * q * 1.16] }, 5); o.bola(r * .07, luz(i % 2 ? '#ff5a5a' : '#5ad1ff', 2.4), { pos: [C(a) * q * 1.18, y + r * .66, z + S(a) * q * 1.18] }, 6); } }); },
+  coroa(o, r, A, onde) { const [alto, frente, tam] = onde || [1.02, -.22, 1], y = r * alto, z = r * frente; r *= tam; const q = r * .5; o.com({ mv: fixa(7, r * .1 / 40, 1.6) }, () => { o.torno([[q, 0], [q * 1.1, 0], [q * 1.22, r * .26], [q * 1.1, r * .26], [q, 0]], M.ouro, { pos: [0, y, z] }, 14); for (let i = 0; i < 7; i++) { const a = i * PI2 / 7; o.cone(r * .13, r * .42, mat('#ffc63a', .25, .9, .35), { pos: [C(a) * q * 1.16, y + r * .42, z + S(a) * q * 1.16] }, 5); o.bola(r * .07, luz(i % 2 ? '#ff5a5a' : '#5ad1ff', 2.4), { pos: [C(a) * q * 1.18, y + r * .66, z + S(a) * q * 1.18] }, 6); } }); },
   chama(o, r) { for (let i = 0; i < 7; i++) { const x = (i - 3) * r * .3; o.cone(r * .24, r * (1 + .35 * (i % 2)), luz(i % 2 ? '#ffd43b' : '#ff6a2b', 1.9), { pos: [x, r * 1.02 - Math.abs(i - 3) * r * .14, -r * .45], rot: [-.25, 0, -x / r * .3], fx: [0, .05, 0, 0] }, 6); } },
   raio(o, r) { for (const s of [-1, 1]) { const p = [[1.05, 1.25], [1.5, .6], [1.15, .5], [1.6, -.35]].map(([x, y]) => [s * x * r, y * r, r * .1]); for (let i = 0; i < 3; i++) o.barra(p[i], p[i + 1], r * .1, luz('#ffe45c', 3), { fx: [0, .012, 0, 0], mv: fixa(7, r * .2 / 40, s * 2.4) }, 5); } },
   cruz(o, r) { const p = [r * .85, r * 1.15, r * .1], mv = fixa(7, r * .16 / 40, 3.1); o.cil(r * .5, r * .5, r * .16, mat('#ffffff', .3, 0, .5), { pos: p, rot: [.95, 0, 0], mv }, 20); for (const k of [[.66, .22], [.22, .66]]) o.caixa(r * k[0], r * .12, r * k[1], luz('#ff2d3f', 1.4), { pos: [p[0], p[1] + r * .1, p[2] + r * .07], rot: [.95 - PI / 2 + PI / 2, 0, 0], mv }, .1); },
@@ -82,12 +82,13 @@ export function modeloBicho(lote, bi) {
   const [, forma, r, cor, esc, marcas] = fichaBicho(lote, bi), lista = marcas.split(' ').filter(Boolean); if (temClareira(lote, bi)) return cache[k] = modeloClareira(lote, bi, r, lista); const o = new Obra(); o.fino = bi === 2 ? .8 : .62; o.anima = true;
   const A = mat(cor, .3, 0, .16), B = mat(esc, .42, 0, .22);
   // das hordas 101 em diante cada bicho tem corpo e cara próprios; a forma segue mandando no andar, nos membros e na morte
-  const comum = () => FORMA[forma](o, r, A, B), id = lote >= 20 && window.CAR ? CAR.deQuem(lote, bi) : null, dono = id ? corpoDoMundo(o, r, id, forma, A, B, CORPO[forma].R, rosto, comum) : null;
+  const comum = () => FORMA[forma](o, r, A, B), id = lote >= 20 && window.CAR ? CAR.deQuem(lote, bi) : null, dono = id ? corpoDoMundo(o, r, id, forma, A, B, CORPO[forma].R, rosto, comum, lista.includes('coroa')) : null;
   if (dono && dono.bola) { if (!dono.pronto) rosto(o, r, lista.includes('coroa'), cor, [0, 0, 0], dono.esc); }
   else if (!(dono ? dono.pronto : comum())) rosto(o, forma === 'fago' ? r * .95 : r, lista.includes('coroa'), cor, [0, forma === 'fago' ? r * .3 : 0, 0], forma === 'bacilo' ? [1.05, .86, .86] : forma === 'polvo' ? [1, 1.1, 1] : [1, 1, 1]);
   // quem corre (bactéria de rastro) ganha um flagelo que abana atrás
   if (forma === 'bacilo' && lista.includes('rastro')) o.tubo(Array.from({ length: 7 }, (_, i) => [0, r * .05 * i, -r * .7 - i * r * .3]), r * .15, B, { mv: (x, y, z) => [3, limita((-z - r * .7) / (r * 1.8)), 0, r / 40] }, 12, 5);
-  for (const m of lista) if (MARCA[m]) MARCA[m](o, r, A);
+  for (const m of lista) if (MARCA[m]) MARCA[m](o, r, A, dono && dono.coroa);
+  if (dono && dono.inteiro) return cache[k] = { geo: o.fim(1 / 40), r: r / 40, cor, forma: dono.anda, vira: dono.vira, marcas: new Set(lista), chao: dono.pe * r / 40 };
   membros(o, r, forma, cor, B, dono && dono.bola);
   return cache[k] = { geo: o.fim(1 / 40), r: r / 40, cor, forma, marcas: new Set(lista), chao: CORPO[forma].pe * r / 40 };
 }
@@ -106,6 +107,7 @@ void mexer(inout vec3 p){
   float t=mexe.x;if(t<.5)return;
   float w=mexe.y,f=mexe.z,k=mexe.w,c=anda.x,a=anda.y;
   if(t<1.5){p.x+=w*k*.55*sin(c+f)*a;p.z+=w*k*.45*sin(c+f)*a;p.y+=w*k*.85*max(0.,cos(c+f))*a;}
+  else if(t>9.5){float g=w*(gesto.y*.62+.05+.05*sin(c*.6)),q=cos(g),s=sin(g),y=p.y-f,z=p.z-k;p.y=f+q*y-s*z;p.z=k+s*y+q*z;} // mandíbula: abre no rugido, em volta da dobra (f, k)
   else if(t>8.5){ // braço: balança andando e faz os gestos (f = lado x alcance da mão)
     float s=sign(f),R=abs(f),q=c+(s>0.?0.:3.14159);
     vec3 d=vec3(0.,sin(q)*.5,cos(q)*.3)*a;
@@ -144,7 +146,7 @@ export function animaLote(lote) {
 const POSE = { y: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1 };
 const zeraPose = () => { POSE.y = POSE.rx = POSE.ry = POSE.rz = 0; POSE.sx = POSE.sy = POSE.sz = 1; return POSE; };
 // quantos radianos de passo a cada casa andada
-export const RITMO = { ...RITMO_CLAREIRA, bacilo: 8, ameba: 12, esporo: 11, flagelo: 15, dupla: 14, cadeia: 13, cacho: 13, estrela: 12, diatomacea: 10, polvo: 10, tardigrado: 12, fago: 12, espinho: 11, necro: 9 };
+export const RITMO = { ...RITMO_CLAREIRA, bacilo: 8, ameba: 12, esporo: 11, flagelo: 15, dupla: 14, cadeia: 13, cacho: 13, estrela: 12, diatomacea: 10, polvo: 10, tardigrado: 12, fago: 12, espinho: 11, necro: 9, trex: 9, raptor: 15, quadru: 11, serpente: 9 };
 // c = ciclo do passo, a = quanto está andando, r = tamanho do bicho em casas. Devolve sempre o mesmo objeto
 export function jeitoDeAndar(forma, marcas, c, a, r) {
   const p = zeraPose(), s = S(c), mola = marcas.has('mola'); if (ANDAR_CLAREIRA[forma]) { ANDAR_CLAREIRA[forma](p, c, a, r); return p; }
@@ -163,6 +165,10 @@ export function jeitoDeAndar(forma, marcas, c, a, r) {
     case 'polvo': { const q = S(c * .65); p.sy = 1 + .28 * q * a; p.sx = p.sz = 1 - .17 * q * a; p.y = Math.max(0, S(c * .65 - 1)) * r * .75 * a; break; } // jato: murcha e dispara
     case 'tardigrado': p.rz = s * .22 * a; p.y = Math.abs(s) * r * .2 * a; p.ry = C(c) * .16 * a; break; // gordinho rebolando nas seis patas
     case 'fago': p.y = Math.abs(s) * r * .28 * a; p.ry = S(c * .5) * .42 * a; p.rz = s * .1 * a; break; // aranha mecânica
+    case 'trex': p.rz = s * .1 * a; p.rx = .05 * S(c * 2) * a; p.ry = C(c) * .07 * a; p.y = Math.abs(s) * r * .1 * a; return p; // passada pesada: o corpo cai de uma perna para a outra
+    case 'raptor': p.rx = .1 * a + .05 * S(c * 2) * a; p.ry = s * .08 * a; p.y = Math.abs(s) * r * .3 * a; return p; // corre abaixado, aos saltinhos
+    case 'quadru': p.rz = s * .08 * a; p.rx = .045 * S(c * 2) * a; p.ry = C(c) * .06 * a; p.y = Math.abs(s) * r * .08 * a; return p; // marcha pesada de quatro patas
+    case 'serpente': p.ry = s * .1 * a; p.y = Math.abs(S(c * .5)) * r * .08 * a; return p; // desliza: quem ondula é o corpo
     case 'necro': p.rz = S(c * .3) * .12; p.sy = 1 + .06 * S(c * .5); p.sx = p.sz = 1 - .03 * S(c * .5); break;
   }
   // com perna, todo mundo anda pulandinho e gingando: um pulinho a cada passada
@@ -270,7 +276,7 @@ export function criaGestos({ fx }) {
 }
 
 // morte: k vai de 0 a 1
-export function jeitoDeMorrer(forma, k, r) { forma = MORRE_COMO[forma] || forma;
+export function jeitoDeMorrer(forma, k, r) { forma = { trex: 'tardigrado', raptor: 'flagelo', quadru: 'tardigrado', serpente: 'cadeia' }[forma] || MORRE_COMO[forma] || forma;
   const p = zeraPose(), some = 1 - limita((k - .55) / .45), pulo = S(Math.min(1, k * 1.25) * PI);
   if (forma === 'ameba' || forma === 'cacho' || forma === 'dupla') { p.sy = Math.max(.05, 1 - k * 1.15); p.sx = p.sz = (1 + k * 1.1) * (.3 + .7 * some); p.y = -k * r * .5; } // derrete
   else if (forma === 'tardigrado' || forma === 'diatomacea' || forma === 'fago' || forma === 'bacilo') { p.rz = Math.min(1, k * 1.5) * PI; p.y = pulo * r * 2; p.sx = p.sy = p.sz = .1 + .9 * some; } // capota

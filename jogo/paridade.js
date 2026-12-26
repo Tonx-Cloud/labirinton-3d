@@ -1,7 +1,7 @@
-// O que a tela 2D tinha e a 3D não: passarinho dourado, quarentena, aliado enfeitiçado, defesa quebrada,
-// Bombatom e os especiais da torre mãe.
-import { X, Z } from './cena.js?v=fab1c5f6fb';
-import { PI } from './kit.js?v=fab1c5f6fb';
+// O que a tela 2D tinha e a 3D não: passarinho dourado, aliado enfeitiçado, defesa quebrada
+// e os especiais da torre mãe. Os reforços ficam em efeitos.js.
+import { X, Z } from './cena.js?v=beff61b414';
+import { PI } from './kit.js?v=beff61b414';
 
 const NOMES = { flechas: ['Chuva de flechas', '#8ce99a'], misseis: ['Salva de mísseis', '#ffa94d'], gelo: ['Raio de gelo', '#a5d8ff'], meteoro: ['Bombardeio', '#ffc078'], laser: ['Laser perfurante', '#d0bfff'], tornado: ['Tornado', '#fcc2d7'], tudo: ['TUDO DE UMA VEZ!', '#ffd43b'] };
 const DUR = 1.1;
@@ -21,13 +21,6 @@ export function criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, ch
     if (e.type === 'especial') { especiais.push({ ...e, t0: t }); if (especiais.length > 6) especiais.shift(); som('esp_' + e.qual); if (e.qual === 'tudo') { texto(NOMES.tudo[0], X(e.x), 2.6, Z(e.y), NOMES.tudo[1], 'gde', 1.6); C.treme(.12); } return true; }
     if (e.type === 'bonus') { som('bonus'); epico('★ PASSARINHO DOURADO', '#ffd43b'); texto('derrube antes que fuja: buster triplo', 0, .2, 1.4, '#fff3bf', '', 3); return true; }
     if (e.type === 'premio3') { som('premio3'); epico(e.triplo ? '★ BUSTER TRIPLO!' : '★ PASSARINHO ABATIDO', '#ffd43b'); texto(e.nomes.length ? '+ ' + e.nomes.join('  + ') : 'estoque cheio', 0, .2, 1.4, '#fff3bf', '', 3); if (e.x != null) fx.part.estouro(X(e.x), 2, Z(e.y), 60, ['#ffd43b', '#ffffff', '#ffb800'], { vel: 4, vida: 1.2, tam: .18 }); return true; }
-    if (e.type === 'boost' && (e.id === 'tom' || e.id === 'quarentena' || e.id === 'vitamina')) {
-      som(e.id);
-      if (e.id === 'tom') { fx.chao.onda(0, 0, .5, 15, '#ffc21f', 1.1, { esp: .55 }); fx.chao.onda(0, 0, .5, 15, '#fff3bf', 1.1, { atraso: .05, esp: .12 }); epico('BOMBATOM!', '#ffd43b'); C.treme(.2); } // cada bicho vira poeira de ouro em main.js
-      else if (e.id === 'quarentena') epico('⛔ QUARENTENA!', '#b197fc');
-      else { epico('🍊 VITAMINA! +5 VIDAS', '#94d82d'); C.tela.vida.value = .5; fx.part.estouro(C.jan.c1 - 10.5, .4, .5, 30, ['#94d82d', '#ffffff'], { vel: 2, sobe: 1.6, vida: 1.2 }); }
-      return true;
-    }
     return false;
   }
 
@@ -40,13 +33,6 @@ export function criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, ch
     fx.topo.poe(b.x, y, b.z, r * 2 + (fim ? .12 * Math.sin(t * 12) : 0), fim ? '#ff6b6b' : '#ffd43b', .9, 0, .1);
     if (Math.random() < .5) fx.part.uma(b.x + (Math.random() - .5) * r * 2, y, b.z + (Math.random() - .5) * r * 2, 0, .2, 0, '#ffe066', { vida: .7, grav: -.8, tam: .12 });
     fala('foge' + d.id, Math.ceil(d.foge) + 's', b.x, y + r * 2.3, b.z, fim ? '#c92a2a' : '#14100acc', '#ffe066');
-  }
-
-  // quarentena: grade em volta de quem está preso
-  function preso(b, y, r) {
-    const q = r * 1.9, alto = y + r * 1.9;
-    for (let i = 0; i < 10; i++) { const a = i * PI / 5; fx.risco.poe(b.x + Math.cos(a) * q, .05, b.z + Math.sin(a) * q, b.x + Math.cos(a) * q, alto, b.z + Math.sin(a) * q, '#b197fc', .06, .85, 1.4); }
-    fx.topo.poe(b.x, alto, b.z, q, '#b197fc', .9, 0, .08); fx.chao.poe(b.x, .05, b.z, q, '#b197fc', .8, 0, .1);
   }
 
   // enfeitiçado: anel de aliado, raio na cabeça e a fala de quem virou a casaca
@@ -107,5 +93,5 @@ export function criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, ch
   // no fim do quadro: some quem não apareceu
   function limpa() { for (const [k, n] of falas) if (!vistas.has(k)) { n.remove(); falas.delete(k); } vistas.clear(); }
   function zera() { especiais = []; feitico.clear(); vistas.clear(); limpa(); }
-  return { evento, dourado, preso, aliado, rachado, quadro, limpa, zera };
+  return { evento, dourado, aliado, rachado, quadro, limpa, zera };
 }

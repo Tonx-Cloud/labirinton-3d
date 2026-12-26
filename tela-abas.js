@@ -2,7 +2,7 @@
 (function () {
   const ABAS = [['jogo', '🎮', 'Jogo'], ['partidas', '💾', 'Partidas'], ['som', '🔊', 'Som'], ['visual', '👁', 'Visual'], ['ajuda', '📖', 'Ajuda']], GUARDA = 'labirinton-aba';
   // item (seletor) -> aba. O que não estiver aqui aparece em Jogo: um item novo nunca some por esquecimento
-  const ONDE = { partidas: '#b-guarda,#b-volta,#b-partidas', som: '#b-som,#b-falas,#b-conversa,#b-narra,#b-vibra,#volumes,#vol,#vol-musica,#voz', visual: '#b-q,#b-live,#b-virar,#b-tam,#b-acesa,#ataques,#b-coord,.bt-app.cheia', ajuda: '#m-galeria,[data-guia],#b-opina,.bt-app.instala' };
+  const ONDE = { partidas: '#b-guarda,#b-volta,#b-partidas', som: '#b-som,#b-falas,#b-conversa,#b-narra,#b-vibra,#volumes,#vol,#vol-musica,#l-fala,#voz', visual: '#b-vem,#b-q,#b-live,#b-virar,#b-tam,#b-acesa,#ataques,#b-coord,.bt-app.cheia', ajuda: '#m-galeria,[data-guia],#b-opina,.bt-app.instala' };
   const abaDe = e => { if (e.querySelector('#nome-jogador')) return 'jogo'; for (const k in ONDE) if (e.matches(ONDE[k])) return k; const dentro = !e.matches('button,a,input') && Object.keys(ONDE).find(k => e.querySelector(ONDE[k])); return dentro || 'jogo'; };
   let atual = 'jogo'; try { const a = localStorage.getItem(GUARDA); if (ABAS.some(x => x[0] === a)) atual = a; } catch (e) {}
   document.head.insertAdjacentHTML('beforeend', `<style>.fora-da-aba{display:none!important}

@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=fab1c5f6fb';
+import { T, uni, PI2, CALMO } from './kit.js?v=beff61b414';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };
@@ -40,12 +40,12 @@ export class Particulas {
 
 // ---------- riscos: faixas de A até B sempre viradas para a câmera ----------
 export class Riscos {
-  constructor(cena, max = 900) {
+  constructor(cena, max = 900, porCima) { // porCima: cor cheia e na frente de tudo, para aviso que não pode sumir atrás dos bichos
     this.max = max; this.n = 0; this.k = 1; const g = this.g = plano(); this.a = instAttr(g, 'pa', max, 3); this.b = instAttr(g, 'pb', max, 3); this.c = instAttr(g, 'cor', max, 4); this.l = instAttr(g, 'larg', max, 2); this.q = instAttr(g, 'corte', max, 3); this.corte = null;
-    const m = new T.ShaderMaterial({ uniforms: { uF: forca }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+    const m = new T.ShaderMaterial({ uniforms: { uF: forca }, transparent: true, depthWrite: false, depthTest: !porCima, blending: porCima ? T.NormalBlending : T.AdditiveBlending, side: T.DoubleSide,
       vertexShader: `uniform float uF;attribute vec3 pa,pb,corte;attribute vec4 cor;attribute vec2 larg;varying vec4 vC;varying vec2 vUv,vQ;varying vec3 vK;varying float vB;void main(){vQ=mix(pa.xz,pb.xz,uv.x);vK=corte;vec4 a=viewMatrix*vec4(pa,1.),b=viewMatrix*vec4(pb,1.);vec2 d=normalize(b.xy-a.xy+vec2(1e-5));vec4 p=mix(a,b,uv.x);p.xy+=vec2(-d.y,d.x)*(uv.y-.5)*larg.x+d*(uv.x-.5)*larg.x*.5;gl_Position=projectionMatrix*p;vC=vec4(cor.rgb,cor.a*uF);vUv=uv;vB=larg.y;}`,
-      fragmentShader: `varying vec4 vC;varying vec2 vUv,vQ;varying vec3 vK;varying float vB;void main(){${FORA}float d=abs(vUv.y-.5)*2.;float q=pow(max(0.,1.-d),1.5);float cauda=mix(1.,vUv.x*vUv.x,vB);vec3 c=mix(vC.rgb,vec3(1.)*max(vC.r,max(vC.g,vC.b)),smoothstep(.62,.95,1.-d));gl_FragColor=vec4(c*q*cauda*vC.a,1.);}` });
-    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 7; cena.add(o);
+      fragmentShader: porCima ? 'varying vec4 vC;void main(){gl_FragColor=vec4(vC.rgb,1.);}' : `varying vec4 vC;varying vec2 vUv,vQ;varying vec3 vK;varying float vB;void main(){${FORA}float d=abs(vUv.y-.5)*2.;float q=pow(max(0.,1.-d),1.5);float cauda=mix(1.,vUv.x*vUv.x,vB);vec3 c=mix(vC.rgb,vec3(1.)*max(vC.r,max(vC.g,vC.b)),smoothstep(.62,.95,1.-d));gl_FragColor=vec4(c*q*cauda*vC.a,1.);}` });
+    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = porCima ? 19 : 7; cena.add(o);
   }
   zera() { this.n = 0; }
   // cauda 1 = some na direção de A (rastro); 0 = feixe inteiro
@@ -73,7 +73,7 @@ export class Marcas {
   zera() { this.n = 0; }
   poe(x, y, z, raio, c, alfa = 1, tipo = 0, esp = .1, forca = 1.6) { const i = this.n; if (i >= this.max) return; this.n++; const k = cor(c); this.p.setXYZW(i, x, y, z, raio); this.c.setXYZW(i, k.r * forca, k.g * forca, k.b * forca, alfa * this.luz); this.t.setXY(i, tipo, esp); this.q.setXYZ(i, ...(this.corte || SEM)); }
   // onda que cresce e some sozinha
-  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: (o.forca ?? 2) * this.k * (r1 > 2.6 && o.tipo !== 5 ? this.grande : 1), corte: this.corte }); if (this.vivas.length > 160) this.vivas.shift(); }
+  onda(x, z, r0, r1, c, dur = .6, o = {}) { this.vivas.push({ x, z, r0, r1, c, dur, t0: uni.uT.value + (o.atraso || 0), y: o.y ?? .05, esp: o.esp ?? .16, tipo: o.tipo ?? 0, forca: (o.forca ?? 2) * (CALMO.matches && r1 > 5 ? .3 : 1) * this.k * (r1 > 2.6 && o.tipo !== 5 ? this.grande : 1), corte: this.corte }); if (this.vivas.length > 160) this.vivas.shift(); }
   vive(t) { this.vivas = this.vivas.filter(v => t - v.t0 < v.dur); for (const v of this.vivas) { const k = (t - v.t0) / v.dur; if (k < 0) continue; const e = 1 - (1 - k) ** 3; this.corte = v.corte; this.poe(v.x, v.y, v.z, v.r0 + (v.r1 - v.r0) * e, v.c, 1 - k, v.tipo, v.tipo === 1 ? v.esp : v.esp * (1 - k * .6), v.forca); } this.corte = null; }
   envia() { envia(this.g, [this.p, this.c, this.t, this.q], this.n); }
 }
@@ -95,7 +95,7 @@ export class Barras {
 // ---------- selos: antídoto, torre apagada, nível baixado, número da fusão ----------
 export class Selos {
   constructor(cena, max = 900) {
-    const N = 8, K = 128, cv = document.createElement('canvas'); cv.width = cv.height = N * K; const g2 = cv.getContext('2d'); this.idx = {}; let i = 0;
+    const N = 9, K = 128, cv = document.createElement('canvas'); cv.width = cv.height = N * K; const g2 = cv.getContext('2d'); this.idx = {}; let i = 0;
     const cel = (nome, f) => { const x = i % N, y = Math.floor(i / N); this.idx[nome] = i++; g2.save(); g2.translate(x * K + K / 2, y * K + K / 2); f(g2); g2.restore(); };
     const disco = (g, c, borda = '#0b1015') => { g.beginPath(); g.arc(0, 0, 54, 0, PI2); g.fillStyle = c; g.fill(); g.lineWidth = 9; g.strokeStyle = borda; g.stroke(); };
     const texto = (g, t, tam, c, y = 5) => { g.font = `900 ${tam}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, 0, y); };
@@ -117,9 +117,14 @@ export class Selos {
     cel('sub', g => { disco(g, '#ffd43b'); texto(g, '★', 78, '#4a3300', 2); });
     cel('apoio', g => { disco(g, '#38d9a9'); texto(g, '$', 88, '#062a20'); });
     for (const [k, [ic, c]] of Object.entries({ gelo: ['❄', '#66e4ff'], turbo: ['⚡', '#ffa94d'], bomba: ['💊', '#ff7b7b'], magia: ['✨', '#e599f7'], tom: ['💣', '#ffd43b'], quarentena: ['⛔', '#b197fc'], vitamina: ['🍊', '#94d82d'] })) cel('premio-' + k, g => { disco(g, '#10161d', c); texto(g, ic, 62, c); });
+    // reforços: desenhos grandes e sem disco, para se ler no celular
+    const forma = (g, pontos, c) => { g.beginPath(); pontos.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#1a0f00'; g.stroke(); g.fillStyle = c; g.fill(); };
+    cel('rf-raio', g => forma(g, [[12, -56], [-34, 8], [-6, 8], [-14, 56], [36, -12], [6, -12], [30, -56]], '#ffe23b'));
+    cel('rf-remedio', g => { g.rotate(-Math.PI / 4); g.beginPath(); g.roundRect(-58, -27, 116, 54, 27); g.lineWidth = 16; g.strokeStyle = '#1a0508'; g.stroke(); g.fillStyle = '#ffffff'; g.fill(); g.beginPath(); g.roundRect(-58, -27, 58, 54, [27, 0, 0, 27]); g.fillStyle = '#ff2a3d'; g.fill(); });
+    cel('rf-preso', g => { g.beginPath(); g.arc(0, 0, 52, 0, PI2); g.fillStyle = '#e03131'; g.fill(); g.lineWidth = 12; g.strokeStyle = '#ffffff'; g.stroke(); g.fillStyle = '#ffffff'; g.fillRect(-33, -11, 66, 22); });
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
     this.max = max; this.n = 0; const g = this.g = plano(); this.p = instAttr(g, 'onde', max, 4); this.q = instAttr(g, 'qual', max, 2);
-    const m = new T.ShaderMaterial({ uniforms: { t: { value: tx } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: `attribute vec4 onde;attribute vec2 qual;varying vec2 vUv;varying float vA;void main(){float i=qual.x;vUv=(vec2(mod(i,8.),7.-floor(i/8.))+uv)/8.;vA=qual.y;vec4 m=viewMatrix*vec4(onde.xyz,1.);m.xy+=(uv-.5)*onde.w;gl_Position=projectionMatrix*m;}`, fragmentShader: `uniform sampler2D t;varying vec2 vUv;varying float vA;void main(){vec4 c=texture2D(t,vUv);gl_FragColor=vec4(c.rgb*.95,c.a*vA);}` });
+    const m = new T.ShaderMaterial({ uniforms: { t: { value: tx } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: `attribute vec4 onde;attribute vec2 qual;varying vec2 vUv;varying float vA;void main(){float i=qual.x;vUv=(vec2(mod(i,${N}.),${N - 1}.-floor(i/${N}.))+uv)/${N}.;vA=qual.y;vec4 m=viewMatrix*vec4(onde.xyz,1.);m.xy+=(uv-.5)*onde.w;gl_Position=projectionMatrix*m;}`, fragmentShader: `uniform sampler2D t;varying vec2 vUv;varying float vA;void main(){vec4 c=texture2D(t,vUv);gl_FragColor=vec4(c.rgb*.95,c.a*vA);}` });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 21; cena.add(o); this.m = o;
   }
   zera() { this.n = 0; }
@@ -218,4 +223,137 @@ export class Tornados {
   // i = qual dos tornados, forca de 0 a 1 (nasce e morre), tamanho
   poe(i, x, z, forca, tam = 1, luz = 1) { const v = this.l[i]; if (!v) return; v.g.visible = forca > .01; v.g.position.set(x, 0, z); v.g.scale.set(tam * (.4 + .6 * forca), tam * (.3 + .7 * forca), tam * (.4 + .6 * forca)); for (const m of v.mats) m.uniforms.forca.value = m.userData.cheio * forca * luz; }
   zera() { for (const v of this.l) v.g.visible = false; }
+}
+
+// ---------- reforços: cada um com o seu desenho no tabuleiro, o nome por um instante e, se dura, uma barra que acaba junto ----------
+const REFORCOS = {
+  gelo: ['❄', '#8fe6ff', 'bichos parados, chefe mais lento'],
+  turbo: ['⚡', '#ffa94d', 'torres atiram em dobro'],
+  bomba: ['💊', '#ff7b7b', 'tira 40% da vida (chefe 15%)'],
+  magia: ['✨', '#e599f7', 'torres trocando de lugar'],
+  tom: ['💣', '#ffd43b', 'varreu o mapa'],
+  quarentena: ['⛔', '#b197fc', 'chefe e subchefe presos'],
+  vitamina: ['🍊', '#94d82d', 'vidas de volta'],
+};
+const CSS_REFORCOS = `.rf-nome{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,0);white-space:nowrap;text-align:center;background:#0b1015f2;border:2px solid var(--c);border-radius:14px;padding:2px 14px 3px;box-shadow:0 0 14px var(--c),0 3px 8px #000a}
+.rf-nome b{display:block;color:var(--c);font:900 1em/1.15 system-ui,sans-serif}.rf-nome small{display:block;color:#fff;font:700 .65em/1.2 system-ui,sans-serif}
+#textos .rf-barra{position:absolute;transform:translate(-50%,0);display:flex;align-items:center;gap:6px;height:24px;background:#0b1015e6;border:2px solid var(--c);border-radius:13px;padding:0 8px 0 6px}
+#textos .rf-barra b{color:#fff;font:900 18px/1 system-ui,sans-serif;white-space:nowrap;min-width:52px}#textos .rf-barra i{flex:1;height:10px;background:#26313d;border-radius:6px;overflow:hidden}#textos .rf-barra u{display:block;height:100%;background:var(--c)}
+#textos .rf-barra.fim{border-color:#fff}#textos .rf-barra.fim u{background:#fff}
+.rf-voa{position:fixed;z-index:80;left:0;top:0;pointer-events:none;font:900 34px/1 system-ui,sans-serif;color:#94d82d;text-shadow:0 0 6px #000,0 2px 3px #000;transform:translate(-50%,-50%);white-space:nowrap}`;
+
+export function criaReforcos({ fx, C, X, Z, el, TAM, som, bichos, torres, estado }) {
+  const css = document.createElement('style'); css.textContent = CSS_REFORCOS; document.head.append(css);
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)'), forte = () => .55 + .45 * TAM.ef.luz; // nem no Mínimo o reforço some
+  const barras = {}, totais = {}; let cruzes = [], nomes = [], inicioQ = -9, vidas = null;
+  const raioDe = b => b.l ? b.l.r * b.esc : .35;
+
+  // até onde o tabuleiro vai na tela: o nome e a barra ficam na moldura de cima, fora do caminho
+  function topo() {
+    const j = C.jan, r = C.regiao; let x0 = 9e9, x1 = -9e9, y0 = 9e9;
+    for (const x of [j.c0 - 11, j.c1 - 10]) for (const z of [j.r0 - 7, j.r1 - 6]) { const [px, py] = C.projeta(x, 0, z); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); }
+    if (!r) return { x: (x0 + x1) / 2, y: Math.max(4, y0), w: x1 - x0 };
+    x0 = Math.max(x0, r.x); x1 = Math.min(x1, r.x + r.w); return { x: (x0 + x1) / 2, y: Math.max(r.y + 2, y0), w: x1 - x0 };
+  }
+  // ponto do tabuleiro (medida da tela do jogo) na página
+  const naPagina = (px, py) => { const q = el('c').getBoundingClientRect(), [w, h] = C.dims; return [q.left + px / w * q.width, q.top + py / h * q.height]; };
+  // o nome fica acima do tabuleiro, por cima da fileira da horda, para não tapar o caminho; se não houver lugar, encosta no alto da tela
+  function nome(id, texto, frase) {
+    const [ico, cor, dito] = REFORCOS[id], d = document.createElement('div'); d.className = 'rf-nome'; d.style.setProperty('--c', cor);
+    const b = document.createElement('b'), s = document.createElement('small'); b.textContent = ico + ' ' + texto.toUpperCase(); s.textContent = frase || dito; d.append(b, s);
+    // fora do body, que no celular é reduzido por transform: aqui as medidas são as da tela de verdade
+    d.style.fontSize = Math.max(20, 30 * el('c').getBoundingClientRect().width / C.dims[0]) + 'px'; nomes = nomes.filter(n => n.isConnected); document.documentElement.append(d); const a = topo(), [x, y] = naPagina(a.x, a.y), alto = d.offsetHeight;
+    d.style.left = x + 'px'; d.style.top = Math.max(2, y - alto - 2) + nomes.length * (alto + 4) + 'px'; nomes.push(d);
+    if (d.animate) d.animate(calmo.matches ? [{ opacity: 1 }, { opacity: 1, offset: .85 }, { opacity: 0 }] : [{ opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, offset: .12 }, { opacity: 1, offset: .82 }, { opacity: 0, scale: .9 }], { duration: 2000, fill: 'forwards' });
+    setTimeout(() => d.remove(), 2000);
+  }
+
+  // vitamina: os corações saem da saída e sobem para o contador de vidas
+  function coracoes(ganho) {
+    const alvo = el('s-lives'); if (!alvo) return;
+    const de = naPagina(...C.projeta(C.jan.c1 - 10.5, .4, C.gate.s - 6.5));
+    const a = alvo.getBoundingClientRect(), para = [a.left + a.width / 2, a.top + a.height / 2];
+    const poe = (texto, x, y) => { const d = document.createElement('div'); d.className = 'rf-voa'; d.textContent = texto; d.style.left = x + 'px'; d.style.top = y + 'px'; document.documentElement.append(d); return d; };
+    const n = calmo.matches ? 0 : TAM.ef.inteiros ? 6 : 3;
+    for (let i = 0; i < n; i++) { const d = poe('♥', 0, 0), meio = [(de[0] + para[0]) / 2 + (i - n / 2) * 22, (de[1] + para[1]) / 2 - 30]; if (!d.animate) { d.remove(); continue; } d.animate([de, meio, para].map(([x, y], k) => ({ left: x + 'px', top: y + 'px', opacity: k === 2 ? .2 : 1, scale: [.9, 1.2, .8][k] })), { duration: 900, delay: i * 90, easing: 'ease-in-out', fill: 'both' }).onfinish = () => d.remove(); }
+    setTimeout(() => {
+      const d = poe(ganho ? '+' + ganho + ' ♥' : '♥', Math.min(innerWidth - 44, Math.max(44, para[0])), Math.min(innerHeight - 20, a.bottom + 14)); setTimeout(() => d.remove(), 1500);
+      if (alvo.animate) alvo.animate([{ filter: 'none' }, { filter: 'drop-shadow(0 0 9px #94d82d) brightness(1.7)', offset: .25 }, { filter: 'drop-shadow(0 0 7px #94d82d) brightness(1.4)', offset: .7 }, { filter: 'none' }], { duration: 1500 });
+    }, n ? 800 : 0);
+  }
+
+  function evento(e, t) {
+    if (e.type !== 'boost' || !REFORCOS[e.id]) return false;
+    const luz = TAM.ef.luz, parado = calmo.matches;
+    let frase = null;
+    if (e.id !== 'magia') som(e.id); // o Reorganizar toca no evento das torres
+    if (e.id === 'gelo') { if (!parado) fx.chao.onda(C.jan.c0 - 10.5, C.gate.e - 6.5, .4, 25, '#bfefff', 1.1, { tipo: 5, esp: .55, forca: 1 + luz }); }
+    else if (e.id === 'turbo') { let i = 0; for (const o of torres.values()) { if (i++ >= 90) break; if (!parado) { fx.chao.onda(o.x, o.z, .2, 1.05, '#ffd43b', .55, { tipo: 5, esp: .09, forca: 1 + luz }); fx.part.estouro(o.x, .5, o.z, Math.ceil(6 * TAM.ef.dose), ['#ffd43b', '#ffa94d'], { vel: .8, sobe: 3, vida: .5, tam: .14 }); } } }
+    else if (e.id === 'bomba') {
+      let i = 0; const max = Math.round(20 + 60 * luz); for (const [id, b] of bichos) { if (b.d.invis) continue; if (i++ >= max) break; cruzes.push({ id, x: b.x, y: b.y || .4, z: b.z, r: raioDe(b), t0: t }); }
+      if (!parado) { C.tela.clarao.value = .35 * luz; C.treme(.2); }
+    } else if (e.id === 'tom') {
+      const onde = (e.onde || []).slice(0, 24).map(([a, b]) => [X(a), Z(b)]);
+      if (!parado) { fx.chao.onda(0, 0, .5, 15, '#ffc21f', 1.7, { tipo: 5, esp: .75, forca: 1.3 + luz }); fx.chao.onda(0, 0, .5, 15, '#fff3bf', 1.7, { tipo: 5, esp: .22, atraso: .14, forca: 1.3 + luz }); C.treme(.2); }
+      // cada lugar onde caiu um bicho acende quando a onda passa por ele
+      for (const [x, z] of onde) if (parado) fx.chao.onda(x, z, .7, .7, '#ffe066', 1.4, { tipo: 5, esp: .12, forca: 1 + luz }); else fx.chao.onda(x, z, .15, 1, '#ffe066', .8, { tipo: 5, esp: .15, atraso: Math.hypot(x, z) / 15 * .6, forca: 1.2 + luz });
+    } else if (e.id === 'quarentena') inicioQ = t;
+    else if (e.id === 'vitamina') { const s = estado(), ganho = vidas != null && s.lives > vidas ? s.lives - vidas : 0; if (ganho) frase = `+${ganho} ${ganho > 1 ? 'vidas' : 'vida'}`; coracoes(ganho); }
+    nome(e.id, e.nome, frase);
+    return true;
+  }
+  const lido = s => { vidas = s.lives; };
+
+  // quanto falta do que dura: perto do fim pisca (com "reduzir movimento", só fica branco)
+  const acabando = b => b.ativo < 2 || b.ativo / Math.max(1, estado().speed) < 1.2;
+  const pisca = (b, t) => !acabando(b) || calmo.matches ? 1 : Math.sin(t * 16) > 0 ? 1 : .2;
+
+  function barra(dt) {
+    const S = estado(), a = topo(); let n = 0;
+    for (const b of S.boosters) {
+      if (!b.dur) continue; let q = barras[b.id];
+      if (!(b.ativo > 0) || S.over) { if (q) { q.remove(); delete barras[b.id]; delete totais[b.id]; } continue; }
+      totais[b.id] = Math.max(totais[b.id] || b.dur, b.ativo); const f = b.ativo / totais[b.id];
+      if (!q || !q.isConnected) { q = barras[b.id] = document.createElement('div'); q.className = 'rf-barra'; q.style.setProperty('--c', REFORCOS[b.id][1]); q.innerHTML = '<b></b><i><u></u></i>'; q.f = f; el('textos').append(q); }
+      q.f = f > q.f ? f : q.f + (f - q.f) * Math.min(1, dt * 10);
+      const txt = REFORCOS[b.id][0] + ' ' + Math.ceil(b.ativo) + ' s'; if (q.firstChild.textContent !== txt) q.firstChild.textContent = txt;
+      q.classList.toggle('fim', acabando(b)); q.style.opacity = pisca(b, performance.now() / 1000) < 1 ? .45 : 1; q.lastChild.firstChild.style.width = 100 * q.f + '%';
+      q.style.left = a.x + 'px'; q.style.top = a.y + n++ * 27 + 'px'; q.style.width = Math.min(360, a.w * .62) + 'px';
+    }
+  }
+
+  function quadro(t, dt) {
+    const S = estado(), ativo = id => S.boosters.find(b => b.id === id && b.ativo > 0), k = forte(), parado = calmo.matches;
+    // gelo: chão congelado embaixo de cada bicho
+    const gelo = ativo('gelo');
+    if (gelo) { const a = k * pisca(gelo, t); for (const b of bichos.values()) { if (b.d.invis) continue; const r = raioDe(b); fx.chao.poe(b.x, .07, b.z, r * 2.3, '#4db8ff', .7 * a, 1, .6); fx.chao.poe(b.x, .075, b.z, r * 1.8, '#e7f9ff', a, 5, .06); } }
+    // turbo: raio em cima de cada torre e um aro girando no pé
+    const turbo = ativo('turbo');
+    if (turbo) {
+      const a = k * pisca(turbo, t); let i = 0;
+      for (const o of torres.values()) {
+        if (o.d.off) continue; const pulo = parado ? 0 : .08 * Math.abs(Math.sin(t * 9 + o.fase));
+        fx.selo.poe('rf-raio', o.x, .9 + pulo, o.z, .62, a); fx.chao.poe(o.x, .065, o.z, .55, '#ff922b', .9 * a, 5, .05);
+        if (!parado && i++ < 80) for (const s of [0, Math.PI]) { const g = t * 11 + s + o.fase; let v = null; for (let j = 0; j <= 3; j++) { const h = g + j * .45, p = [o.x + Math.cos(h) * .5, .12, o.z + Math.sin(h) * .5]; if (v) fx.risco.poe(...v, ...p, '#ffd43b', .09, a * j / 3, 2); v = p; } }
+      }
+    }
+    // antibiótico: um comprimido cai em cada bicho atingido
+    cruzes = cruzes.filter(c => t - c.t0 < 1.5);
+    for (const c of cruzes) {
+      const b = bichos.get(c.id); if (b) { c.x = b.x; c.z = b.z; c.y = b.y || c.y; }
+      const q = (t - c.t0) / 1.5, a = Math.min(1, (1 - q) * 3) * k, cai = parado ? 0 : Math.max(0, 1 - q * 5), h = c.y + c.r * 1.7 + .3 + cai * cai * 2.2;
+      fx.selo.poe('rf-remedio', c.x, h, c.z, .66, a);
+      fx.chao.poe(c.x, .07, c.z, c.r * (parado ? 1.9 : 1.4 + q * 1.4), '#ff4d5e', a, 5, .09);
+    }
+    barra(dt);
+  }
+
+  // quarentena: a grade desce em volta de quem está preso, com o sinal de proibido em cima, e pisca quando vai soltar
+  function preso(b, y, r, t) {
+    const em = estado().boosters.find(x => x.id === 'quarentena'), a = forte() * (em && em.ativo > 0 ? pisca(em, t) : 1), queda = calmo.matches ? 0 : Math.max(0, 1 - (t - inicioQ) / .45), sobe = queda * queda * 4, q = r * 1.9, alto = y + r * 1.9 + sobe;
+    for (let i = 0; i < 10; i++) { const g = i * Math.PI / 5; fx.risco.poe(b.x + Math.cos(g) * q, .05 + sobe, b.z + Math.sin(g) * q, b.x + Math.cos(g) * q, alto, b.z + Math.sin(g) * q, '#9775fa', .15, a, 2.2); }
+    fx.selo.poe('rf-preso', b.x, alto + .35, b.z, .85, a);
+    fx.topo.poe(b.x, alto, b.z, q, '#b197fc', a, 0, .1); fx.chao.poe(b.x, .05, b.z, q * 1.15, '#9775fa', a, 0, .16);
+  }
+  return { evento, lido, quadro, preso };
 }

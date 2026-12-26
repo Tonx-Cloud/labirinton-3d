@@ -18,14 +18,22 @@
 #guia .g-falta{display:block;font-size:16px;color:#ffd43b;font-weight:700}#guia .g-falta.nao{color:#aebccb}
 #guia .g-ficha{position:absolute;inset:0;background:#05080dcc;display:flex;align-items:flex-end;justify-content:center}#guia .g-ficha>div{width:100%;max-width:760px;max-height:88%;overflow-y:auto;background:#152131;border-radius:22px 22px 0 0;border-top:3px solid var(--c);padding:16px 20px 28px}
 #guia .g-ficha .g-foto{height:clamp(170px,44vh,340px);position:relative}#guia .g-palco{position:absolute;inset:0 70px}#guia .g-palco canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#guia .g-ficha .g-seta{position:absolute;top:50%;width:64px;height:64px;margin-top:-32px;padding:0;border-radius:14px;border:2px solid #50667f;background:#22344a;font-size:30px;line-height:1}#guia .g-ficha .g-seta.vai{right:0}#guia .g-ficha .g-seta.volta{left:0}#guia .g-ficha h2{text-align:center;color:var(--c);font-size:27px}#guia .g-ficha h3{margin:16px 0 4px;font-size:18px;color:#9ec5ff;background:none;padding:0}#guia .g-ficha p{margin:4px 0;font-size:18px}#guia .g-ficha .g-x{float:right;position:sticky;top:0;z-index:2}
-#guia .g-meta{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #2b3c51;font-size:18px}#guia .g-meta.ok{color:#8ce99a}
+#guia .g-meta{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #2b3c51;font-size:18px}#guia .g-meta.ok{color:#8ce99a;background:none}.movel #guia:not(.loja) :is(header small,.g-falta,.g-tem,.g-card b,.g-ficha p,.g-meta,.g-ficha h3,.g-ref p,.g-ref p.nota,.g-abas button){font-size:18.6px}.movel #guia:not(.loja) .g-abas button{min-height:62px}.movel #guia:not(.loja) .g-tem i{font-size:22px}
 #guia .g-ref{border:2px solid #5b7796;border-radius:16px;background:#1d2d42;padding:12px 14px;margin-bottom:12px}#guia .g-ref h3{margin:0 0 4px;font-size:21px;color:#ffd43b;background:none;padding:0}#guia .g-ref p{margin:4px 0}#guia .g-ref p.nota{color:#aebccb;font-size:16px}
-#guia .g-ref button{display:block;width:100%;min-height:58px;margin-top:8px;border-radius:14px;border:2px solid #50667f;background:#22344a;font-weight:800;font-size:19px}#guia .g-ref button.sim{background:#2f9e44;border-color:#8ce99a}#guia .g-ref button.fogo{background:#c2410c;border-color:#ffa94d}#guia .g-ref button:disabled{opacity:.45;cursor:default}
+#guia .g-ref button{display:block;width:100%;min-height:58px;margin-top:8px;border-radius:14px;border:2px solid #50667f;background:#22344a;font-weight:800;font-size:19px}#guia .g-ref button.sim{background:#23803a;border-color:#8ce99a}#guia .g-ref button.fogo{background:#c2410c;border-color:#ffa94d}#guia .g-ref button:disabled{opacity:.45;cursor:default}
 #guia .g-medalhas{display:flex;flex-wrap:wrap;gap:8px}#guia .g-medalhas span{border:2px solid #3a4d63;border-radius:12px;padding:5px 10px;white-space:nowrap;font-weight:800}
-#s-money,#s-wave,#s-rec{cursor:pointer;position:relative}#s-money.pode::after,#s-wave.brava::before,#s-rec.medalha::after{position:absolute;font-size:13px;line-height:1;pointer-events:none}#s-money.pode::after{content:'⚒';color:#fff;right:-2px;bottom:-3px;text-shadow:0 0 3px #000}#s-wave.brava{color:#ffa94d!important;box-shadow:0 0 0 2px #ff922b}#s-wave.brava::before{content:'🔥';left:-3px;top:-3px}#s-rec.medalha::after{content:attr(data-m);right:-2px;bottom:-4px;font-size:16px}
-#g-aviso{display:none!important;position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:75;max-width:min(88vw,460px);padding:12px 18px;border-radius:14px;border:2px solid #ffd43b;background:#0b131df2;color:#f4f8fc;font:700 18px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}#g-aviso b{color:#ffd43b}
+/* mostradores: todos iguais, o símbolo e o número ao lado, na mesma caixa */
+#topo .stats>span{display:inline-flex;align-items:center;justify-content:center;gap:.18em;cursor:pointer;position:relative}#topo .stats i.s{font-style:normal;font-size:1.05em;line-height:1;padding:0;flex:none}#topo .stats i.s.gasto{filter:grayscale(1);opacity:.55}#topo .stats i.s svg{display:block;width:1.5em;height:1.5em;margin:-.3em -.1em}
+#topo .stats>#s-wave,#topo .stats>#s-lives,#topo .stats>#s-cor{color:#fdeac4}#s-lives i.s{color:#ff8d80}#s-cor i.s{color:#8fe08c}#s-wave:has(.xp)>:is(i.s,b){position:relative;top:-3px}
+#vem{position:absolute;z-index:5;box-sizing:border-box;overflow:hidden;padding:3px 8px;background:#101b29;border:2px solid var(--c,#8ce99a);border-radius:12px;color:#fff;font:600 18.6px/1.18 system-ui,sans-serif;cursor:pointer}#vem.rei{--c:#ffd43b}#vem .v-p{display:flex;align-items:center;gap:8px;min-height:44px}#vem .v-p>div{flex:1;min-width:0}#vem canvas{flex:none;width:46px;height:46px}#vem b{display:block;color:var(--c,#8ce99a);font-weight:800}
+#vem.fila .v-p+.v-p{margin-top:6px;padding-top:6px;border-top:1px solid #33445a}#vem.alto{display:flex;align-items:center}#vem.alto .v-p{flex-direction:column;gap:2px;width:100%;text-align:center}#vem.alto .v-p>div{flex:none;width:100%}.vertical:not(.movel) #vem{font-size:34px}.vertical:not(.movel) #vem canvas{width:84px;height:84px}
+#cbst{position:fixed;z-index:31;box-sizing:border-box;width:350px;padding:12px 14px;background:#0c141f;border:3px solid var(--c,#ffd43b);border-radius:18px;color:#f4f8fc;font:600 19px/1.3 system-ui,sans-serif;box-shadow:0 12px 40px #000c;cursor:pointer}#cbst b.n{display:block;font-size:1.25em;color:var(--c,#ffd43b)}#cbst p{margin:4px 0 8px}#cbst dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}#cbst dt{color:#b9c8d8}#cbst dd{margin:0;font-weight:800;text-align:right}.vertical:not(.movel) #cbst{width:640px;font-size:34px}
+#boosters button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#mostra{position:absolute;z-index:14;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 14px;background:#101b29;border:3px solid #ffd43b;border-radius:14px;color:#fff;font:600 18px/1.22 system-ui,sans-serif;box-shadow:0 8px 24px #000b}#mostra>div{flex:1 1 60%;min-width:0}#mostra b{display:block;font-size:1.3em;line-height:1.15;color:#ffd43b}#mostra button{flex:1 0 auto;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid #8ce99a;background:#23803a;color:#fff;font:800 1em system-ui,sans-serif;cursor:pointer}
+.movel #mostra{font-size:20px}.movel #mostra button{min-height:62px}.vertical #mostra{font-size:36px;padding:14px 26px}.vertical #mostra button{min-height:120px}.live:not(.vertical) #mostra{font-size:24px}
+#s-money.pode::after,#s-wave.brava::before,#s-rec.medalha::after{position:absolute;font-size:13px;line-height:1;pointer-events:none}#s-money.pode::after{content:'⚒';color:#fff;right:-2px;bottom:-3px;text-shadow:0 0 3px #000}#s-wave.brava{color:#ffa94d!important;box-shadow:0 0 0 2px #ff922b}#s-wave.brava::before{content:'🔥';left:-3px;top:-3px}#s-rec.medalha::after{content:attr(data-m);right:-2px;bottom:-4px;font-size:16px}
 .g-abre{display:block;width:100%!important;height:auto!important;position:static!important;float:none!important;margin:14px 0 4px!important;padding:12px!important;border-radius:12px!important;border:2px solid #ffd43b!important;background:#22344a!important;color:#ffd43b!important;font:800 1.05em system-ui,sans-serif!important;cursor:pointer}
-.vertical #guia{zoom:1.75}.vertical #g-aviso{zoom:1.75}
+.vertical #guia{zoom:1.75}
 /* loja: vitrine de torres. Medidas para o quadro de 540 do celular, que encolhe para caber no aparelho */
 #guia header .l-caixa{display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:14px;background:#0b131d;font-size:27px;font-weight:800;color:#ffd43b}#guia.loja header .l-caixa{display:flex}#guia.loja header small{display:none}#guia .l-caixa svg{width:28px;height:28px}
 #guia.loja .g-abas button{min-height:66px;font-size:20px}#guia.loja header{padding-bottom:4px}#guia.loja .g-corpo{max-width:1010px;padding:8px 12px 24px}#guia .l-aviso{margin:2px 4px 10px;font-size:20px;text-align:center;color:#cfdbe8}
@@ -39,7 +47,7 @@
 #guia .l-trava{position:absolute;left:5px;top:5px;width:36px;height:36px;filter:drop-shadow(0 2px 2px #000)}
 #guia .l-card.presa .l-foto canvas,#guia .l-est.presa canvas{filter:brightness(.78) saturate(.85) drop-shadow(0 5px 4px #0009)}
 #guia .l-bt{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:66px;margin-top:auto;padding:4px 10px;border-radius:14px;border:2px solid #50667f;background:#22344a;color:#fff;font-size:24px;font-weight:800;line-height:1.05;position:relative;text-align:center}#guia .l-bt svg{width:30px;height:30px;flex:none}#guia .l-bt b{font-size:30px}
-#guia button.l-bt:disabled{opacity:1}#guia .l-bt.pode{background:#2f9e44;border-color:#8ce99a}#guia .l-bt.falta{background:#1a2431;color:#ffc9b5;flex-wrap:wrap;gap:0 9px;padding-bottom:14px}#guia .l-bt.falta b{color:#ffd43b}#guia .l-bt.falta i{position:absolute;left:12px;right:12px;bottom:7px;height:7px;border-radius:4px;background:linear-gradient(90deg,#ffd43b var(--p),#000a 0)}
+#guia button.l-bt:disabled{opacity:1}#guia .l-bt.pode{background:#23803a;border-color:#8ce99a}#guia .l-bt.falta{background:#1a2431;color:#ffc9b5;flex-wrap:wrap;gap:0 9px;padding-bottom:14px}#guia .l-bt.falta b{color:#ffd43b}#guia .l-bt.falta i{position:absolute;left:12px;right:12px;bottom:7px;height:7px;border-radius:4px;background:linear-gradient(90deg,#ffd43b var(--p),#000a 0)}
 #guia .l-bt.presa{background:#1a2431;color:#e6edf5}#guia .l-bt.tem{border-color:#0000;background:#12341d;color:#a5f0b5}
 #guia .l-est{flex:1 1 0;min-width:0;text-align:center;position:relative}#guia .l-fila{display:flex;gap:7px}#guia .l-est .l-nicho{height:112px;background:radial-gradient(ellipse 70% 62% at 50% 58%,color-mix(in srgb,var(--f) 62%,#0000),#0000),#0b131d}#guia .l-est .l-foto{width:100%;height:108px}
 #guia .l-est em{position:absolute;left:5px;top:4px;min-width:27px;height:27px;border-radius:14px;background:#000b;color:#fff;font:800 19.6px/27px system-ui,sans-serif}#guia .l-est small{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:19.6px;line-height:1.05;font-weight:700}#guia .l-est .l-trava{left:auto;right:3px;top:4px;width:30px;height:30px}#guia .l-card p.l-custa{min-height:0;padding:0 4px 7px;display:block;white-space:nowrap;font-size:19.6px;font-weight:700}#guia .l-custa b{font-size:23px;color:#ffd43b}#guia .l-nums b small{font-size:19.6px;font-weight:700}#guia .evos .l-card p.l-nivel{padding:0 4px 7px;display:block}#guia .l-nivel b{font-size:22px;color:#fff}#guia .evos .l-card p.l-so{padding:0 4px 8px;gap:7px;justify-content:center}#guia .l-so svg{width:24px;height:24px;flex:none}
@@ -63,14 +71,14 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
 #g-conf button{display:block;width:100%;height:auto;min-height:52px;position:static;margin-top:10px;padding:8px;border-radius:14px;border:2px solid #50667f;background:#22344a;color:#fff;font:800 18px system-ui,sans-serif;cursor:pointer}
 </style>`);
   const abas = [['⚒ Reforços', 'extras', '#ffd43b'], ['Loja', 'loja', '#38d9a9'], ['Evoluções', 'evos', '#38d9a9'], ['Hordas 1 a 50', f => f.grupo === 'antes' && f.n <= 50, '#8ce99a'], ['Hordas 51 a 100', f => f.grupo === 'antes' && f.n > 50, '#ffd43b'], ...MUNDOS.map((m, i) => [m.nome, f => f.grupo === i, m.cor]), ['Torres', null, '#38d9a9']];
-  const g = () => L.estado().guia || {}, inteiro = v => v.toLocaleString('pt-BR'), ouro = v => '$' + GRANA(v), quando = f => f.ate === f.n ? 'horda ' + f.n : f.ate ? `hordas ${f.n} a ${f.ate}` : `a partir da horda ${f.n}`;
+  const g = () => L.estado().guia || {}, inteiro = GRANA, ouro = v => '$' + GRANA(v), quando = f => f.ate === f.n ? 'horda ' + f.n : f.ate ? `hordas ${f.n} a ${f.ate}` : `a partir da horda ${f.n}`;
   const passou = f => f.ate && L.estado().wave > f.ate;
   function foto(f) { const k = f.id; if (!fotos[k]) fotos[k] = L.retrato(f); const c = document.createElement('canvas'); c.width = fotos[k].width; c.height = fotos[k].height; c.getContext('2d').drawImage(fotos[k], 0, 0); if (fotos[k].copias) fotos[k].copias.push(c); return c; }
   // a luz atrás do bicho é da cor do lote dele: bicho escuro não some no cartão escuro
   const luz = f => (window.LOTES[f.lote] || [])[2] || '#ffffff';
   function resumo(f) {
     const s = situacao(f, g()[f.id], g());
-    return { s, html: `<span class="g-tem">Já pegou <i>${inteiro(s.tem)}</i></span><span class="g-barra">${s.tem ? `<i style="width:${Math.min(100, 100 * s.tem / s.meta)}%"></i>` : ''}</span><span class="g-falta ${s.falta && passou(f) ? 'nao' : ''}">${!s.falta ? '★ Completo' : passou(f) ? 'Já passou nesta partida' : `${s.falta === 1 ? 'Falta' : 'Faltam'} ${inteiro(s.falta)} para ${ouro(s.ouro)}`}</span>` };
+    return { s, html: `<span class="g-tem">Já pegou <i>${inteiro(s.tem)}</i></span><span class="g-barra">${s.tem ? `<i style="width:${Math.min(100, 100 * s.tem / s.meta)}%"></i>` : ''}</span><span class="g-falta ${s.falta && passou(f) ? 'nao' : ''}">${!s.falta ? '★ Completo' : passou(f) ? 'Já passou nesta partida' : `${s.falta === 1 ? 'Falta' : 'Faltam'} ${inteiro(s.falta, 1)} para ${ouro(s.ouro)}`}</span>` };
   }
   const olho = 'IntersectionObserver' in window ? new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { olho.unobserve(e.target); fila.push(e.target); if (fila.length === 1) requestAnimationFrame(revela); } }, { rootMargin: '250px' }) : null;
   // um retrato de bicho por quadro: montar todos de uma vez travaria o celular
@@ -116,7 +124,7 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
     if (e === 'presa') return `<div class="l-bt presa">${CADEADO('')}${d.xp_abre} de XP</div>`;
     if (e === 'antes') return `<button class="l-bt presa" data-aba-loja="1">${CADEADO('')}Libere a torre antes ›</button>`;
     if (e === 'falta') return botaoFalta(custo, S);
-    return `<button class="l-bt pode" data-loja="${x.chave}" ${S.humano ? '' : 'disabled'}>${MOEDA}Liberar <b>${L.num(custo)}</b></button>`;
+    return `<button class="l-bt pode" data-loja="${x.chave}" ${S.humano ? '' : 'disabled'}>${MOEDA}Liberar <b>${GRANA(custo, 1)}</b></button>`;
   }
   let tinha = null; // o que já estava comprado na última pintura: o que aparecer a mais ganha o carimbo
   const chaveLoja = S => JSON.stringify([S.humano, S.loja, S.loja && [false, true].map(evo => itens(S, evo).map(x => x.estado))]);
@@ -170,15 +178,61 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
     document.body.append(q); pinta(); q.querySelector('.g-abas .on').scrollIntoView({ inline: 'center', block: 'nearest' });
   }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-guia]')) { e.preventDefault(); e.stopPropagation(); abre(); } }, true);
-  // os números da barra também abrem os reforços: não há botão novo nem nada por cima do tabuleiro
+  // ---------- mostradores do topo: um desenho só para o 2D e o 3D, e o que cada um conta quando se toca nele ----------
+  const ONDA = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M4 90C22 88 20 20 56 18C80 17 94 34 90 52C84 36 62 34 60 52C58 70 74 82 96 90Z" style="fill:#54cdeb;stroke:#0e3448;stroke-width:6;stroke-linejoin:round"/><path d="M30 50q5.5 7 11 0t11 0M20 66q11.5 7 23 0t23 0M14 80q18 7 36 0t36 0" style="fill:none;stroke:#bef0fa;stroke-width:7;stroke-linecap:round"/></svg>';
+  const CONTA = {
+    's-money': S => [`$${GRANA(S.money)} em caixa`, 'Vem de bicho abatido e de horda vencida. Paga torres e evoluções.', S.extras && 'Reforços'],
+    's-wave': S => { const x = S.xp; return [`Horda ${S.wave}`, !x ? 'Vença para ir à próxima. Toque no ✱ para ver o que vem nela.' : x.tem >= x.quer ? `${GRANA(x.tem)} de XP. Vença o próximo chefe: o mapa fica ${x.nome}.` : `${GRANA(x.tem)} de ${GRANA(x.quer, 1)} de XP para ${x.tipo === 'mapa' ? 'o mapa ' + x.nome : 'abrir ' + x.nome}. Cada bicho abatido vale 1.`]; },
+    's-lives': S => { const n = TABULEIROS.vidas(S.lives); return [`${n}${S.vida_cheia ? ' de ' + S.vida_cheia : ''} vidas`, 'Bicho que chega à saída tira vida. Se for o chefão, a partida acaba na hora.']; },
+    's-cor': S => S.coracoes ? [`${S.coracoes} ${S.coracoes === 1 ? 'ressurreição' : 'ressurreições'}`, `Se perder, uma delas refaz a mesma horda${S.vida_cheia ? ' com ' + S.vida_cheia + ' vidas' : ''}.`] : ['Sem ressurreição', 'Acabaram. A próxima derrota encerra a partida.'],
+    's-passos': S => [`${S.path_steps} passos`, 'É o caminho da entrada até a saída. Quanto mais voltas, mais tempo de tiro.'],
+    's-rec': S => [S.recorde ? `Recorde: ${S.recorde} ${S.recorde === 1 ? 'horda' : 'hordas'}` : 'Ainda sem recorde', 'É o máximo de hordas que você já venceu.', S.extras && 'Medalhas'],
+  };
+  const porNumero = (id, h) => { const q = document.getElementById(id); if (q && q.dado !== h) q.innerHTML = q.dado = h; };
+  function placar(S) {
+    const s = (simb, n, c = '') => `<i class="s${c}">${simb}</i><b>${n}</b>`, x = S.xp;
+    porNumero('s-money', `<b>$${GRANA(S.money)}</b>`);
+    porNumero('s-wave', s(ONDA, GRANA(S.wave)) + (x ? `<i class="xp" style="--p:${Math.max(0, Math.min(100, 100 * (x.tem - x.de) / (x.quer - x.de))).toFixed(0)}%"></i>` : ''));
+    porNumero('s-lives', s('♥', GRANA(TABULEIROS.vidas(S.lives)))); porNumero('s-cor', s('✚', S.coracoes, S.coracoes ? '' : ' gasto'));
+    porNumero('s-passos', s('👣', GRANA(S.path_steps)) + '<small>passos</small>'); porNumero('s-rec', s('🏆', GRANA(S.recorde)));
+    if (cartao && cartao.isConnected) escreve(S);
+  }
+  let cartao = null, engole = false;
+  // deitado o quadro da horda fica perto do fim da tela: o cartão que passaria do pé dela sobe o que falta (o corpo pode estar em escala)
+  const sobe = q => { const r = q.getBoundingClientRect(), fora = r.bottom + 6 - innerHeight; if (fora > 0 && q.offsetHeight) q.style.top = Math.max(0, q.offsetTop - fora * q.offsetHeight / r.height) + 'px'; };
+  const fechaMostra = () => { cartao?.remove(); cartao = null; };
+  // só o texto muda com o jogo andando: o botão fica no lugar, senão o toque nele se perderia
+  const escreve = S => { const [t, p] = CONTA[cartao.de](S), h = `<b>${t}</b>${p}`, q = cartao.firstChild; if (q.dado !== h) q.innerHTML = q.dado = h; };
+  function mostra(id) {
+    const antes = cartao && cartao.isConnected && cartao.de; fechaMostra(); if (antes === id) return;
+    const S = L.estado(), ab = CONTA[id](S)[2], h = document.getElementById('hordas'), q = cartao = document.createElement('div'); q.id = 'mostra'; q.de = id; q.setAttribute('role', 'status');
+    q.innerHTML = '<div></div>' + (ab ? `<button data-extras="1">${ab}</button>` : ''); escreve(S);
+    // mora no lugar do quadro da horda, logo abaixo da barra; onde esse quadro não aparece, fica embaixo do número tocado
+    if (h && h.offsetWidth) { h.before(q); q.style.cssText = `left:${h.offsetLeft}px;top:${h.offsetTop}px;width:${h.offsetWidth}px;min-height:${h.offsetHeight}px`; sobe(q); }
+    else { const r = document.getElementById(id).getBoundingClientRect(), w = Math.min(380, innerWidth - 16); document.body.append(q); q.style.cssText = `position:fixed;width:${w}px;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;top:${r.bottom + 6}px`; }
+  }
+  // qual número foi tocado; o toque que cai ao lado, dentro da barra, vale para o mais perto (a caixinha é menor que um dedo)
+  function mostrador(e) {
+    const t = e.target.closest ? e.target : null, fila = t && t.closest('#topo .stats'); if (!fila || t.closest('#s-sair')) return null;
+    const l = [...fila.children].filter(c => CONTA[c.id] && c.offsetWidth).map(c => { const r = c.getBoundingClientRect(); return [Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)), c.id]; }).sort((a, b) => a[0] - b[0]);
+    return l.length ? l[0][1] : null;
+  }
+  // tocar fora fecha. No tabuleiro esse toque só fecha, não põe torre; nos botões ele continua valendo, porque um booster não pode esperar
+  const fora = e => {
+    if (e.type === 'pointerdown') engole = false; if (engole) { if (e.type === 'click') engole = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (e.type !== 'pointerdown' || !cartao || !e.target.closest || e.target.closest('#mostra button,#topo .stats')) return;
+    fechaMostra(); if (e.target.closest('#mapa,#mostra') || e.target.tagName === 'CANVAS') { engole = true; e.preventDefault(); e.stopImmediatePropagation(); }
+  };
+  for (const t of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click']) window.addEventListener(t, fora, { capture: true, passive: false });
   document.addEventListener('click', e => {
     const item = e.target.closest && e.target.closest('[data-loja]');
     if (item) { e.preventDefault(); e.stopPropagation(); if (!item.disabled) L.joga({ type: 'libera', tower: item.dataset.loja.replace('+', ''), evo: item.dataset.loja.endsWith('+') }); return; }
     if (e.target.closest && e.target.closest('[data-aba-loja]')) { e.preventDefault(); e.stopPropagation(); aba = 1; pinta(); document.querySelector('#guia .g-corpo').scrollTop = 0; return; }
     const c = e.target.closest && e.target.closest('[data-ref]');
     if (c) { e.preventDefault(); e.stopPropagation(); if (c.disabled) return; const a = c.dataset.ref; L.joga(a.startsWith('tempera') ? { type: 'tempera', max: a === 'tempera-max' } : { type: a }); return; }
-    const botao = e.target.closest && e.target.closest('[data-extras],[data-vitrine]'), numero = e.target.closest && e.target.closest(L?.estado()?.xp ? '#s-money,#s-rec' : '#s-money,#s-wave,#s-rec'); // o botão abre até com servidor antigo (diz que falta atualizar)
-    if (L && L.estado() && (botao || numero && L.estado().extras)) { e.preventDefault(); e.stopPropagation(); if (document.querySelector('#menu.on')) document.getElementById('m-x').click(); abre(botao && botao.dataset.vitrine && L.estado().loja ? 'loja' : 'extras'); }
+    const botao = e.target.closest && e.target.closest('[data-extras],[data-vitrine]'), id = !botao && mostrador(e); // o botão abre até com servidor antigo (diz que falta atualizar)
+    if (L && L.estado() && id) { e.preventDefault(); e.stopPropagation(); return void mostra(id); }
+    if (L && L.estado() && botao) { fechaMostra(); e.preventDefault(); e.stopPropagation(); if (document.querySelector('#menu.on')) document.getElementById('m-x').click(); abre(botao && botao.dataset.vitrine && L.estado().loja ? 'loja' : 'extras'); }
   }, true);
   // ---------- compartilhar o resultado e desafio do dia ----------
   const ENDERECO = 'https://tonx-cloud.github.io/labirinton-3d/';
@@ -243,11 +297,71 @@ html.desafio.movel.pe #topo .stats{gap:2px}html.desafio.movel.pe #topo .stats sp
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('guia')) { e.stopPropagation(); aberto ? fechaFicha() : fecha(); } else if (aberto && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); vizinho(e.key === 'ArrowRight' ? 1 : -1); } }, true);
   // meta batida: aviso curto, um de cada vez
   const avisos = [];
-  function avisa() { if (some || !avisos.length) return; if (document.querySelector('#sel.on, #menu.on, #pergunta.on')) { some = setTimeout(() => { some = 0; avisa(); }, 700); return; } const q = document.createElement('div'); q.id = 'g-aviso'; q.innerHTML = avisos.shift(); document.body.append(q); if (L.som) L.som(); some = setTimeout(() => { q.remove(); some = 0; avisa(); }, 2600); }
+  function avisa() { if (some || !avisos.length) return; if (document.querySelector('#sel.on, #menu.on, #pergunta.on')) { some = setTimeout(() => { some = 0; avisa(); }, 700); return; } L.recado(avisos.shift().replace('<br>', ' ')); if (L.som) L.som(); some = setTimeout(() => { some = 0; avisa(); }, 3400); }
+  // ---------- o que vem na próxima horda: card curto no lugar do quadro da horda, ao fim de cada uma ----------
+  let vemDe = null, vemAte = 0, vemRelogio = 0, vemLigado = true; try { vemLigado = localStorage.getItem('labirinton-vem') !== '0'; } catch (e) {}
+  const tiraVem = () => { clearInterval(vemRelogio); const q = document.getElementById('vem'); if (q) q.remove(); };
+  function paginas(S) {
+    const p = S.proxima, vem = (p.bichos || []).filter(b => b.qtd), A = window.ANTIDOTOS || {}; fichas();
+    const deQuem = b => fichas.por[b.id] || fichas.por[b.especie] || b.nome === 'Ressuscitador' && fichas.por.necro || fichas.por['l' + (p.lote - 1) + 'b' + b.i];
+    const l = vem.map(b => ({ f: deQuem(b), t: `Horda ${p.horda}: ${p.chefao && (b.i === 2 || b.especie) ? '👑 ' : ''}${b.qtd > 1 ? GRANA(b.qtd) + '× ' : ''}${b.nome}`, d: b.curto || b.poder }));
+    const mais = [p.sub && 'subchefe', p.voador && 'voador', p.dourado && 'passarinho dourado'].filter(Boolean), cura = (p.antidotos || []).map(a => A[a] && A[a].nome).filter(Boolean);
+    if (mais.length || cura.length) l.push({ t: mais.length ? 'E ainda: ' + mais.join(', ') : 'Antídoto que ajuda', d: cura.length ? (mais.length ? 'Antídoto: ' : '') + cura.join(', ') : '' });
+    return l;
+  }
+  function pagina(x) { const q = document.createElement('div'), t = document.createElement('div'), b = document.createElement('b'); q.className = 'v-p'; if (x.f) q.append(foto(x.f)); b.textContent = x.t; t.append(b, x.d || ''); q.append(t); return q; }
+  function vemAi(S) {
+    if (vemDe === null || S.wave < vemDe || S.wave > vemDe + 1) vemDe = S.wave; // partida aberta agora ou trocada: nada terminou
+    const segue = S.auto || S.humano === false;
+    if (S.wave > vemDe) { vemDe = S.wave; tiraVem(); vemAte = vemLigado && !S.over && !(segue && S.speed > 2) ? Date.now() + 5000 : 0; }
+    if (S.over || S.phase === 'running' && !segue) { vemAte = 0; tiraVem(); return; }
+    if (!vemAte) return; if (Date.now() > vemAte) { vemAte = 0; return; }
+    const h = document.getElementById('hordas'); if (!h || !h.offsetWidth || document.querySelector('#recado,#cresce,#cresce-aviso,#mostra,#guia,#mundo,#abertura,#comeco,#vitoria,#menu.on,#sel.on')) return;
+    vemAte = 0; let l = paginas(S); if (!l.length) return;
+    // com as hordas em seguida o tempo é curto: uma página só, com tudo o que entra
+    if (segue) l = [{ f: l[0].f, t: `Horda ${S.wave}`, d: S.proxima.bichos.filter(b => b.qtd).map(b => (b.qtd > 1 ? GRANA(b.qtd) + ' ' : '') + b.nome).join(', ') }];
+    const q = document.createElement('div'), alta = h.offsetHeight >= 260; q.id = 'vem'; q.className = (S.proxima.chefao ? 'rei ' : '') + (alta ? 'fila' : h.offsetWidth < 260 ? 'alto' : ''); q.setAttribute('role', 'status'); q.title = 'toque para fechar'; q.onclick = e => { e.stopPropagation(); tiraVem(); };
+    h.before(q); q.style.cssText = `left:${h.offsetLeft}px;top:${h.offsetTop}px;width:${h.offsetWidth}px;${alta ? 'max' : 'min'}-height:${h.offsetHeight}px`;
+    let i = 0; const passa = () => { if (alta ? i : i >= l.length) return tiraVem(); q.replaceChildren(...(alta ? l : [l[i]]).map(pagina)); i++; q.style.top = h.offsetTop + 'px'; sobe(q); };
+    passa(); vemRelogio = setInterval(passa, alta ? 9000 : segue ? 3500 : 2800);
+  }
+  { const b = document.getElementById('b-vem'), pinta = () => { b.textContent = '🔮 Próxima horda no fim: ' + (vemLigado ? 'sim' : 'não'); };
+    if (b) { b.onclick = () => { vemLigado = !vemLigado; if (!vemLigado) tiraVem(); try { localStorage.setItem('labirinton-vem', vemLigado ? '1' : '0'); } catch (e) {} pinta(); }; pinta(); } }
+  // ---------- segurar um booster (ou botão direito) abre o cartão dele; soltar depois disso não o usa ----------
+  const COR_B = { gelo: '#66e4ff', turbo: '#ffa94d', bomba: '#ff7b7b', magia: '#e599f7', tom: '#ffd43b', quarentena: '#b197fc', vitamina: '#94d82d' }, cem = v => Math.round(v * 100) + '%';
+  const FAZ_B = {
+    gelo: () => ['Congela todos os bichos. O chefão não para: anda a 40% da velocidade.', 'nenhum', 'mapa inteiro'],
+    turbo: () => ['As torres atiram no dobro da velocidade e voltam na hora se estavam desligadas, entupidas ou com ácido.', 'o dobro de tiros', 'todas as torres'],
+    bomba: b => [`Tira ${cem(b.tira[0])} da vida cheia de cada bicho que está no mapa, e ${cem(b.tira[1])} da vida do chefão.`, `${cem(b.tira[0])} · chefão ${cem(b.tira[1])}`, 'mapa inteiro'],
+    magia: () => ['Troca as torres de lugar para o conjunto render mais, sem encurtar o caminho. Quem está vivo volta para a entrada com a vida que tinha. Funciona também com a horda parada.', 'nenhum', 'todas as torres'],
+    tom: () => ['Elimina todos os bichos que estão no mapa, chefão também. Quem ainda não entrou continua vindo.', 'elimina', 'mapa inteiro'],
+    quarentena: () => ['Prende chefão e subchefe no lugar. As torres continuam atirando neles.', 'nenhum', 'chefão e subchefe'],
+    vitamina: b => [`Devolve ${b.tira} vidas, sem passar do total.`, 'nenhum', 'suas vidas'],
+  };
+  let segura = 0, abriuB = false, deOnde = null; const tiraB = () => { const q = document.getElementById('cbst'); if (q) q.remove(); };
+  function cartaoB(bt) {
+    const S = L && L.estado(), item = bt.closest('#boosters>*'), b = S && S.boosters && S.boosters[[...document.getElementById('boosters').children].indexOf(item)]; if (!b || !FAZ_B[b.id]) return false; tiraB();
+    const [faz, dano, onde] = FAZ_B[b.id](b), livre = S.wave >= b.unlock, dura = b.dura ?? b.dur, l = [['Dano', dano], ['Dura', dura ? dura + ' segundos' : 'na hora'], ['Alcança', onde], ['Cargas', b.fixo ? `${b.cargas}, sem recarga de chefão` : b.por_horda ? `${b.cargas} de 1` : `${b.cargas} de 3`],
+      ['Recarrega', b.fixo ? 'não' : b.por_horda ? b.cada === 1 ? 'a cada horda' : `a cada ${b.cada} hordas` : '+1 a cada chefão vencido'], ['Libera', livre ? 'já liberado' : 'na horda ' + b.unlock]];
+    const q = document.createElement('div'); q.id = 'cbst'; q.setAttribute('role', 'dialog'); q.style.setProperty('--c', COR_B[b.id] || '#ffd43b'); q.innerHTML = `<b class="n">${b.nome}</b><p>${faz}</p><dl>${l.map(([a, v]) => `<dt>${a}</dt><dd>${v}</dd>`).join('')}</dl>`; q.onclick = tiraB; document.body.append(q);
+    // ao lado do botão, do lado que tem espaço; o quadro do celular e o da live são encolhidos, então as medidas passam para a escala dele
+    const muda = getComputedStyle(document.body).transform !== 'none', c = muda ? document.body.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight }, k = muda ? c.width / document.body.offsetWidth || 1 : 1, r = bt.getBoundingClientRect(), larg = c.width / k, alt = Math.min(c.height, innerHeight) / k, e = (r.left - c.left) / k, d = (r.right - c.left) / k, x = d + 10 + q.offsetWidth <= larg ? d + 10 : e - 10 - q.offsetWidth;
+    q.style.left = Math.max(6, Math.min(x, larg - q.offsetWidth - 6)) + 'px'; q.style.top = Math.max(6, Math.min((r.top - c.top) / k - 20, alt - q.offsetHeight - 6)) + 'px'; return true;
+  }
+  const botaoB = e => e.target.closest && e.target.closest('#boosters button');
+  addEventListener('pointerdown', e => {
+    abriuB = false; clearTimeout(segura); if (!e.target.closest || !e.target.closest('#cbst')) tiraB();
+    const b = botaoB(e); if (!b || e.button) return; deOnde = [e.clientX, e.clientY]; segura = setTimeout(() => { abriuB = cartaoB(b); }, 450);
+  }, true);
+  addEventListener('pointermove', e => { if (segura && !abriuB && deOnde && Math.hypot(e.clientX - deOnde[0], e.clientY - deOnde[1]) > 14) { clearTimeout(segura); segura = 0; } }, true);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(segura); segura = 0; }, true);
+  addEventListener('click', e => { if (abriuB && botaoB(e)) { e.preventDefault(); e.stopImmediatePropagation(); } abriuB = false; }, true);
+  addEventListener('contextmenu', e => { const b = botaoB(e); if (!b) return; e.preventDefault(); if (!document.getElementById('cbst')) cartaoB(b); }, true); // no toque o próprio aparelho manda este evento ao segurar
   window.TELAGUIA = {
     liga(o) { L = o; }, abre: () => abre(), fecha, botao: '<button class="g-abre" data-guia="1">Guia dos inimigos</button>',
+    placar, onda: ONDA,
     passo(S) {
-      reforcosNaBarra(S); desafioNaTela(S); const vt = document.querySelector('[data-vitrine]'); if (vt && vt.hidden !== !S.loja) vt.hidden = !S.loja;
+      vemAi(S); reforcosNaBarra(S); desafioNaTela(S); const vt = document.querySelector('[data-vitrine]'); if (vt && vt.hidden !== !S.loja) vt.hidden = !S.loja;
       const a = S.guia || {}, k = JSON.stringify(a); if (k === antes) return; const v = antes && JSON.parse(antes); antes = k; if (!v) return;
       for (const id in a) {
         if (id.startsWith('t-')) { const m = TORRES.find(t => 't-' + t.id === id), x = a[id].length, y = (v[id] || []).length; if (m && x > y && (!m.meta || x >= m.meta)) avisos.push(`${m.nome}<br><b>+${ouro(ouroT(m, S.wave) * (m.meta ? 1 : x - y))}</b>`); continue; }

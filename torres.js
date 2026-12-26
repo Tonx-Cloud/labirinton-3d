@@ -64,20 +64,16 @@
   };
   // loja: libera = preço de comprar a torre uma vez na partida; liberaEvo = preço para soltar do 5º estágio em diante
   for (const [k, [libera, liberaEvo]] of Object.entries({ arrow: [0, 20], gun: [20, 30], ice: [15, 25], cannon: [30, 50], sniper: [45, 60], push: [20, 35], support: [40, 70], mage: [60, 100] })) Object.assign(TOWERS[k], { libera, liberaEvo });
-  // dinheiro na tela, sempre por aqui: até 99.999 o número inteiro; de 100 mil a 1 milhão, em M com até 2 casas (0,1 M; 0,99 M); daí em diante, 3 algarismos e a letra (1,01 M; 10,1 M; 101 M; depois B, T, Qa, Qi...).
-  // Arredonda para baixo, para nunca mostrar mais do que a pessoa tem; preço e o que falta (cima) arredondam para cima, para não parecer que já dá para comprar. O espaço não quebra linha
+  // todo número da tela passa por aqui: no máximo 4 caracteres contando a vírgula, mais a letra (999 · 1,25k · 99,9k · 0,99M · 1,25M · 12,5M · 125M · depois B, T, Qa...), sem zero sobrando.
+  // Arredonda para baixo, para nunca mostrar mais do que a pessoa tem; preço e o que falta (cima) arredondam para cima, para não parecer que já dá para comprar
   const LETRAS = ['M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
   const GRANA = (v, cima) => {
-    v = Math.max(0, Math.floor(+v || 0)); if (v < 1e5) return String(v).replace(/\B(?=(\d{3})+$)/g, '.');
-    if (v < 1e6) { const c = cima ? Math.ceil(v / 1e4) : Math.floor(v / 1e4); if (c < 100) return String(c / 100).replace('.', ',') + '\u00a0M'; v = 1e6; }
-    let i = 0, x = v / 1e6; while (x >= 1000 && i < LETRAS.length - 1) { x /= 1000; i++; }
-    const casas = x >= 100 ? 0 : x >= 10 ? 1 : 2, n = Math.floor(x * 10 ** casas * (1 + 1e-12)) / 10 ** casas;
-    return (x >= 1e4 ? x.toExponential(2) : n.toFixed(casas)).replace('.', ',') + '\u00a0' + LETRAS[i];
-  };
-  // o número comprido diminui a letra até caber na caixinha dele e na fileira; só mede quando o tamanho do texto muda
-  GRANA.cabe = q => {
-    const pai = q.parentElement, k = pai.textContent.length + ',' + q.textContent.length + ',' + pai.clientWidth; if (!pai.clientWidth || q.medida === k) return; q.medida = k; q.style.fontSize = '';
-    for (let f = parseFloat(getComputedStyle(q).fontSize), min = f * .6; f > min && (q.scrollWidth > q.clientWidth + 1 || pai.scrollWidth > pai.clientWidth + 1); f -= .5) q.style.fontSize = f - .5 + 'px';
+    v = Math.max(0, Math.floor(+v || 0)); if (v < 1000) return String(v);
+    let i = 0, base = v < 1e5 ? 1e3 : 1e6; while (base > 1e3 && v / base >= 1000 && i < LETRAS.length - 1) { base *= 1e3; i++; }
+    const x = v / base; if (x >= 1000) return v.toExponential(0).replace('+', '');
+    const k = x >= 100 ? 1 : x >= 10 ? 10 : 100, n = (cima ? Math.ceil(x * k * (1 - 1e-12)) : Math.floor(x * k * (1 + 1e-12))) / k;
+    if (n * base > v && (n === 10 || n === 100 || n === 1000)) return GRANA(Math.round(n * base)); // subiu de faixa: 99.950 vira 0,1M, não 100k
+    return String(n).replace('.', ',') + (base === 1e3 ? 'k' : LETRAS[i]);
   };
   Object.assign(raiz, { TOWERS, ESTAGIOS, GRANA }); globalThis.GRANA = GRANA;
 })(globalThis);
