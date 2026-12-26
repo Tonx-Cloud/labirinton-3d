@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=67311adf96';
-import './lotes.js?v=67311adf96';
-import './antidotos.js?v=67311adf96';
-import './carac.js?v=67311adf96';
-import './caminhos.js?v=67311adf96';
-import './guia.js?v=67311adf96';
-import './mapas.js?v=67311adf96';
-import { reorganiza } from './magia.js?v=67311adf96';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=67311adf96';
-import { caminho as rota } from './improvisa.js?v=67311adf96';
+import './torres.js?v=fab1c5f6fb';
+import './lotes.js?v=fab1c5f6fb';
+import './antidotos.js?v=fab1c5f6fb';
+import './carac.js?v=fab1c5f6fb';
+import './caminhos.js?v=fab1c5f6fb';
+import './guia.js?v=fab1c5f6fb';
+import './mapas.js?v=fab1c5f6fb';
+import { reorganiza } from './magia.js?v=fab1c5f6fb';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=fab1c5f6fb';
+import { caminho as rota } from './improvisa.js?v=fab1c5f6fb';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -126,9 +126,9 @@ const passiva = (t, id) => !t.mae && ANTIDOTOS[id].torre === t.type && t.lvl >= 
 function tem(t, id) { if (G.semAntidoto > G.time) return false; return t.spec === id || passiva(t, id) || !!(t.mae && t.mae.curas.includes(id)); }
 // a torre mãe atira mesmo quando nasceu de uma Suporte
 const soApoia = t => !!TOWERS[t.type].apoio && !t.mae;
-function faltaParaMae(t) {
+function faltaParaMae(t, de = G.towers) {
   if (t.mae) return null;
-  const tenho = new Set([t.type, ...G.towers.filter(v => !v.mae && Math.max(Math.abs(v.c - t.c), Math.abs(v.r - t.r)) <= MAE_PERTO).map(v => v.type)]);
+  const tenho = new Set([t.type, ...de.filter(v => !v.mae && Math.max(Math.abs(v.c - t.c), Math.abs(v.r - t.r)) <= MAE_PERTO).map(v => v.type)]);
   return Object.keys(TOWERS).filter(f => !tenho.has(f));
 }
 const alcanceDaMae = t => G.towers.filter(v => v !== t && dist2d(v.x - t.x, v.y - t.y) <= MAE_ALCANCE * (area.c1 - area.c0 + 1) / COLS); // no mapa menor ela engole menos, senão não sobra labirinto; o tiro continua com o alcance inteiro
@@ -156,7 +156,21 @@ function criaMae(t) {
   ev({ type: 'merge', mae: 1, id: t.id, tipo: t.type, x: t.x, y: t.y, de }); return vao.length;
 }
 // o jogo inteiro vira texto e a página guarda no aparelho: dá para fechar no meio da horda e continuar depois
-const foto = () => JSON.stringify({ regras: REGRAS, vagas: [...J.vagas], G: { ...G, D: null, events: [], log: G.log.slice(-10) } }, (k, v) => k === 'cristais' || k === 'ap' ? undefined : v); // cristais e apoio se refazem sozinhos em instantes
+// a fila de uma horda grande tem milhares de bichos e poucos tipos diferentes: guarda um molde de cada e a ordem em que saem. Quem voltou pelo Reorganizar tem vida própria e vira um molde só dele
+const semRefeitos = (k, v) => k === 'cristais' || k === 'ap' ? undefined : v;
+// iguais também na ordem dos campos: o texto dos dois sai idêntico
+function mesmo(a, b) {
+  if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const k = Object.keys(a), q = Object.keys(b); if (k.length !== q.length) return false; for (let i = 0; i < k.length; i++) if (k[i] !== q[i] || !mesmo(a[k[i]], b[k[i]])) return false; return true;
+}
+function encolhe(fila) {
+  const porVida = new Map(), moldes = [], ordem = fila.map(z => { let l = porVida.get(z.hp); if (!l) porVida.set(z.hp, l = []); let i = l.find(i => mesmo(moldes[i], z)); if (i === undefined) l.push(i = moldes.push(z) - 1); return i; });
+  return moldes.length * 2 < ordem.length ? { moldes, ordem } : fila; // sem repetição não compensa: fica como sempre foi
+}
+// cada bicho sai com o objeto dele, como saía da fila inteira
+const estica = f => { if (Array.isArray(f)) return f; const t = f.moldes.map(m => JSON.stringify(m)); return f.ordem.map(i => JSON.parse(t[i])); };
+// com a fila encolhida, "vagas" vai embrulhada: a versão de antes não sabe esticar a fila e acharia a horda vazia; assim ela recusa a partida, que fica guardada
+const foto = () => { const queue = encolhe(G.queue), vagas = [...J.vagas]; return JSON.stringify({ regras: REGRAS, vagas: queue === G.queue ? vagas : { lista: vagas }, G: { ...G, D: null, events: [], log: G.log.slice(-10), queue } }, semRefeitos); }; // cristais e apoio se refazem sozinhos em instantes
 const salvar = () => postMessage({ salva: foto() });
 // campanha: mapas vencidos, recordes e torres prontas ganhas. Fica fora da partida, para sobreviver ao jogo novo
 const campanha = { venceu: {}, premio: {}, recorde: {} }, gravaCampanha = () => postMessage({ campanha: JSON.stringify(campanha) });
@@ -178,9 +192,9 @@ const olhaPartida = texto => ({ motivo: defeito(texto), horda: +(/"wave":([0-9]+
 // devolve por que não abriu (a partida em jogo fica zerada) ou null. Quem chama decide o que fazer com o texto: aqui nada é descartado
 function carregar(texto) {
   const ruim = defeito(texto); if (ruim) return ruim;
-  try { const d = JSON.parse(texto); paraEscalaNova(d.G); const zero = G.porTipo; Object.assign(G, d.G); G.curva = d.G.curva || 1; Object.assign(G, camposNovos(d.G)); G.porTipo = { ...zero, ...d.G.porTipo }; poeArea(G.mapa); if (!d.G.occ) { G.occ = ocupacao(); for (const t of G.towers) G.occ[t.r][t.c] = t.id; } // foto sem a grade: refaz pelas torres
+  try { const d = JSON.parse(texto); if (d.G.queue) d.G.queue = estica(d.G.queue); paraEscalaNova(d.G); const zero = G.porTipo; Object.assign(G, d.G); G.curva = d.G.curva || 1; Object.assign(G, camposNovos(d.G)); G.porTipo = { ...zero, ...d.G.porTipo }; poeArea(G.mapa); if (!d.G.occ) { G.occ = ocupacao(); for (const t of G.towers) G.occ[t.r][t.c] = t.id; } // foto sem a grade: refaz pelas torres
     const b = d.G.boost || {}; G.boost = { cargas: { ...semCargas().cargas, ...b.cargas }, ate: { ...semCargas().ate, ...b.ate } }; for (const id of ['quarentena', 'vitamina']) if (!(id in (b.cargas || {})) && G.wave >= BOOSTERS[id].unlock) G.boost.cargas[id] = 1; // booster novo numa partida antiga começa com 1
-    for (const t of G.towers) calcula(t); recompute(); J.vagas = new Set(d.vagas || []); return null; } catch (e) { reset(); return 'erro'; }
+    for (const t of G.towers) calcula(t); recompute(); J.vagas = new Set((d.vagas && d.vagas.lista) || d.vagas || []); return null; } catch (e) { reset(); return 'erro'; }
 }
 // ---------- torres: os números saem sempre do estágio + o que foi absorvido - os efeitos dos inimigos ----------
 function novaTorre(id, type, c, r) {
@@ -206,8 +220,10 @@ function calcula(t) {
 }
 // fusão: a torre absorve as vizinhas (as 8 casas em volta) DA MESMA FAMÍLIA; elas somem e o labirinto abre
 const FUSAO_MAX = 24;
-const vizinhas = t => G.towers.filter(v => v !== t && !v.spec && !v.mae && !t.mae && (v.cam || null) === (t.cam || null) && !TOWERS[t.type].apoio && v.type === t.type && Math.max(Math.abs(v.c - t.c), Math.abs(v.r - t.r)) === 1);
-const cabem = t => { let cabe = FUSAO_MAX - t.fundidas; return vizinhas(t).sort((a, b) => b.lvl - a.lvl || b.xp - a.xp).filter(v => { const n = 1 + v.fundidas; if (n > cabe) return false; cabe -= n; return true; }); };
+const vizinhas = (t, de = G.towers) => de.filter(v => v !== t && !v.spec && !v.mae && !t.mae && (v.cam || null) === (t.cam || null) && !TOWERS[t.type].apoio && v.type === t.type && Math.max(Math.abs(v.c - t.c), Math.abs(v.r - t.r)) === 1);
+// as torres a até MAE_PERTO casas, na ordem de G.towers: a tela pergunta três vezes pelas vizinhas de cada torre, e varrer o mapa inteiro em cada pergunta pesa com cem torres
+const pertoDe = t => { const l = []; for (const v of G.towers) if (v.c - t.c <= MAE_PERTO && t.c - v.c <= MAE_PERTO && v.r - t.r <= MAE_PERTO && t.r - v.r <= MAE_PERTO) l.push(v); return l; };
+const cabem = (t, lado = vizinhas(t)) => { let cabe = FUSAO_MAX - t.fundidas; return lado.slice().sort((a, b) => b.lvl - a.lvl || b.xp - a.xp).filter(v => { const n = 1 + v.fundidas; if (n > cabe) return false; cabe -= n; return true; }); };
 function funde(t) {
   const alvo = cabem(t); // conta também o que cada vizinha já tinha absorvido
 
@@ -335,10 +351,10 @@ const naMao = tipo => { const m = G.levar && TABULEIROS.POR[G.levar]; return m &
 const prontaNaTela = k => { const p = naMao(k); if (!p) return {}; const t = novaTorre(0, k, 0, 0); t.lvl = p.estagio - 1; calcula(t); return { liberada: true, comprada: true, cost: 0, pronta: p.estagio, range: Math.round(t.range) }; };
 function venceTabuleiro() {
   if (!FORMA || G.venceu || G.desafio || G.wave !== TABULEIROS.META) return;
-  G.venceu = 1; const m = FORMA, id = m.base, tam = G.mapaModo, v = campanha.venceu[id], abriu = !v && m.depois, ganhou = !campanha.premio[id], soma = u => ({ vezes: (u ? u.vezes : 0) + 1, vidas: Math.max(+G.lives.toFixed(1), u ? u.vidas : 0), tempo: Math.min(Math.round(G.time), u ? u.tempo : Infinity) });
+  G.venceu = 1; const m = FORMA, id = m.base, tam = G.mapaModo, v = campanha.venceu[id], abriu = !v && m.depois, ganhou = !campanha.premio[id] && !(G.linha && (campanha.pago || {})[id] === G.linha), soma = u => ({ vezes: (u ? u.vezes : 0) + 1, vidas: Math.max(+G.lives.toFixed(1), u ? u.vidas : 0), tempo: Math.min(Math.round(G.time), u ? u.tempo : Infinity) });
   // por = as marcas de cada tamanho. Vitória guardada antes disso foi no tamanho padrão
   const por = v ? v.por || { [TABULEIROS.padrao(id)]: { vezes: v.vezes, vidas: v.vidas, tempo: v.tempo } } : {};
-  campanha.venceu[id] = { ...soma(v), por: { ...por, [tam]: soma(por[tam]) } }; campanha.premio[id] = 1; (campanha.ganho || (campanha.ganho = {}))[id] = tam; gravaCampanha(); // ganho = em que tamanho a última torre pronta foi ganha
+  campanha.venceu[id] = { ...soma(v), por: { ...por, [tam]: soma(por[tam]) } }; if (ganhou) { campanha.premio[id] = 1; (campanha.pago || (campanha.pago = {}))[id] = G.linha; } (campanha.ganho || (campanha.ganho = {}))[id] = tam; gravaCampanha(); // ganho = em que tamanho a última torre pronta foi ganha
   if (G.humano) G.auto = false; // a festa não pode ser atropelada pela horda 101
   ev({ type: 'vitoria', forma: id, tam, vidas: +G.lives.toFixed(1), tempo: Math.round(G.time), abriu: abriu || null, ganhou }); say('sistema', `VITÓRIA em ${m.nome}! Chefe da horda ${TABULEIROS.META} vencido`);
 }
@@ -348,7 +364,7 @@ function reset() {
   const forma = DIA ? null : PROXIMA ? PROXIMA.forma : G ? G.forma || null : null, levar = !DIA && PROXIMA ? PROXIMA.levar : null; PROXIMA = null; // recomeçar fica no mesmo tabuleiro
   const mapaProx = G ? G.mapaProx : 'cresce', mapaModo = DIA ? 'g' : forma && forma !== 'classico' ? TABULEIROS.POR[forma].tam : mapaProx, mapa = MAPAS[mapaModo] ? mapaModo : 'p'; poeArea(mapa, forma); // o desafio do dia é sempre no mapa inteiro
   const recorde = G ? G.recorde : 0, recordeAntigo = G ? G.recordeAntigo : 0, antes = G && G.desafio;
-  G = { linha: Date.now(), gratis: 1, forma, levar, venceu: 0, mapaProx, mapaModo, mapa, velhas: [], escala: ESCALA, curva: 2, duro: 1, duplas: true, loja: 1, liberadas: [], tempera: 0, temperado: 0, brava: false, bravaNaHorda: false, medalhas: {}, perdasBloco: 0, medDesde: 1, alem: 1, chefes: 1, entulhos: [], congela: 0, nivel: G ? G.nivel || 'normal' : 'normal', oferenda: 0, guia: {}, vazou: 0, vazados: {}, registro: 0, almas: 0, vidasMago: 0, coracoes: 3, boost: semCargas(), tick: 0, time: 0, phase: 'idle', wave: 1, money: 140, lives: G && G.nivel === 'dificil' ? VIDAS_DURO : 20, speed: G ? G.speed || 1 : 1, humano: G ? G.humano : true, estrutura: null, auto: false, nextId: 1, seq: 0, towers: [], zombies: [], queue: [], spawnT: 0, events: [], log: [], stats: { kills: 0, leaked: 0 }, over: null, pensando: '', narracao: '', narraN: 0, audio: null, dicas: [], pressao: 1, avanco: 0, ultimoAvanco: null, recorde, recordeAntigo, porTipo: Object.fromEntries(Object.keys(TOWERS).map(k => [k, { dano: 0, abates: 0, gasto: 0 }])), occ: Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => muro(c, r) ? -2 : 0)) };
+  G = { linha: Date.now(), gratis: 1, forma, levar, venceu: 0, mapaProx, mapaModo, mapa, velhas: [], escala: ESCALA, curva: 2, duro: 1, duplas: true, loja: 1, liberadas: [], tempera: 0, temperado: 0, brava: false, bravaNaHorda: false, medalhas: {}, perdasBloco: 0, medDesde: 1, alem: 1, chefes: 1, rijo: 1, entulhos: [], congela: 0, nivel: G ? G.nivel || 'normal' : 'normal', oferenda: 0, guia: {}, vazou: 0, vazados: {}, registro: 0, almas: 0, vidasMago: 0, coracoes: 3, boost: semCargas(), tick: 0, time: 0, phase: 'idle', wave: 1, money: 140, lives: G && G.nivel === 'dificil' ? VIDAS_DURO : 20, speed: G ? G.speed || 1 : 1, humano: G ? G.humano : true, estrutura: null, auto: false, nextId: 1, seq: 0, towers: [], zombies: [], queue: [], spawnT: 0, events: [], log: [], stats: { kills: 0, leaked: 0 }, over: null, pensando: '', narracao: '', narraN: 0, audio: null, dicas: [], pressao: 1, avanco: 0, ultimoAvanco: null, recorde, recordeAntigo, porTipo: Object.fromEntries(Object.keys(TOWERS).map(k => [k, { dano: 0, abates: 0, gasto: 0 }])), occ: Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => muro(c, r) ? -2 : 0)) };
   if (DIA) comecaDesafio(antes);
   recompute(); say('sistema', 'Jogo novo. Dinheiro 140, vidas 20, horda 1. Construa o labirinto com as torres!');
 }
@@ -369,17 +385,22 @@ function pathCells(D = G.D) { // caminho mais curto da entrada à saída
   while (D[r][c] > 0) { let best = null; for (const [dc, dr] of DIRS) { const nc = c + dc, nr = r + dr; if (inb(nc, nr) && D[nr][nc] < D[r][c] && (!best || D[nr][nc] < D[best[1]][best[0]])) best = [nc, nr]; } [c, r] = best; p.push([c, r]); }
   return p;
 }
+function casaAberta(c, r) {
+  if (!G.occ[r][c] && G.D[r][c] < Infinity) return [c, r]; let m = SPAWN.slice(), perto = Infinity;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!G.occ[y][x] && G.D[y][x] < Infinity && G.D[y][x] > 0 && dist2d(x - c, y - r) < perto) { perto = dist2d(x - c, y - r); m = [x, y]; }
+  return m;
+}
 function nextCell(c, r) { let best = null, bd = Infinity; for (const [dc, dr] of DIRS) { const nc = c + dc, nr = r + dr; if (inb(nc, nr) && G.D[nr][nc] < bd) { bd = G.D[nr][nc]; best = [nc, nr]; } } return best; }
 
 function canPlace(type, c, r, mover) {
   const d = TOWERS[type]; if (!d) return 'tipo desconhecido (' + Object.keys(TOWERS).join('|') + ')';
   const pronta = !mover && naMao(type);
-  if (!pronta && !aberta(type)) return `${d.nome} abre com ${XP_LOJA[type]} de XP (você tem ${G.stats.kills})`;
+  if (!mover && !pronta && !aberta(type)) return `${d.nome} abre com ${XP_LOJA[type]} de XP (você tem ${G.stats.kills})`;
   if (!mover && !pronta && !comprada(type)) return `compre a torre ${d.nome} antes ($${GRANA(d.libera, 1)})`;
   if (!Number.isInteger(c) || !Number.isInteger(r) || !inb(c, r)) return `fora do mapa (col 0..${COLS - 1}, row 0..${ROWS - 1})`;
   if ((c === SPAWN[0] && r === SPAWN[1]) || (c === EXIT[0] && r === EXIT[1])) return 'casa da entrada/saída é livre';
   if (muro(c, r)) return c < area.c0 || c > area.c1 || r < area.r0 || r > area.r1 ? G.mapaModo === 'cresce' ? 'fora do mapa: ele ainda vai crescer até aí' : 'fora do mapa' : recorte(c, r) ? 'aqui é pedra do tabuleiro, torre não entra' : 'é o muro lateral, torre não entra aí';
-  const era = G.occ[r][c]; if (era === ENTULHO) return 'aqui tem entulho: toque para reconstruir'; if (G.zombies.some(z => z.mola && (z.mola.fase === 'mira' || z.mola.fase === 'voo') && z.mola.c === c && z.mola.r === r)) return 'o Barão Mola vai cair aqui'; if (era && era !== VELHA) return G.desafio && G.desafio.pedras.some(([x, y]) => x === c && y === r) ? 'aqui tem uma pedra' : 'já tem torre aqui';
+  const era = G.occ[r][c]; if (era === ENTULHO) return 'aqui tem entulho: toque para reconstruir'; if (G.zombies.some(z => z.mola && (z.mola.fase === 'mira' || z.mola.fase === 'voo') && z.mola.c === c && z.mola.r === r)) return 'o Barão Mola vai cair aqui'; if (G.zombies.some(z => rolando(z) && z.tc === c && z.tr === r)) return 'o Tatu-bolão vai voltar para cá'; if (era && era !== VELHA) return G.desafio && G.desafio.pedras.some(([x, y]) => x === c && y === r) ? 'aqui tem uma pedra' : 'já tem torre aqui';
   if (!mover && !pronta && G.money < d.cost) return `dinheiro insuficiente (custa ${d.cost}, tem ${G.money})`;
   for (const z of G.zombies.filter(z => !z.voa)) { const zc = Math.floor(z.x / CS), zr = Math.floor(z.y / CS); if ((zc === c && zr === r) || (z.tc === c && z.tr === r)) return 'tem um zumbi nessa casa'; }
   G.occ[r][c] = -1; const D = bfs(G.occ); G.occ[r][c] = era;
@@ -414,7 +435,7 @@ function apertou() {
   if (novo && !G.humano) G.pedeMae = novo;
 }
 const vidaCheia = () => G.duro && G.nivel === 'dificil' ? VIDAS_DURO : 20;
-const camposNovos = d => ({ linha: d.linha || 0, gratis: d.gratis || 0, forma: d.forma && TABULEIROS.POR[d.forma] ? d.forma : null, venceu: d.venceu || 0, levar: d.levar && campanha.premio[d.levar] ? d.levar : null, mapaProx: d.mapaProx || 'cresce', mapaModo: d.mapaModo || 'g', mapa: d.mapa || 'g', velhas: d.velhas || [], alem: d.alem ?? (d.wave <= ALEM_DE ? 1 : 0), chefes: d.chefes || 0, entulhos: d.entulhos || [], duro: d.duro || 0, duplas: !!d.duplas, loja: d.loja || 0, liberadas: d.liberadas || [], tempera: d.tempera || 0, temperado: d.temperado || 0, brava: !!d.brava, bravaNaHorda: !!d.bravaNaHorda, medalhas: d.medalhas || {}, perdasBloco: d.perdasBloco || 0,
+const camposNovos = d => ({ linha: d.linha || 0, gratis: d.gratis || 0, forma: d.forma && TABULEIROS.POR[d.forma] ? d.forma : null, venceu: d.venceu || 0, levar: d.levar && campanha.premio[d.levar] ? d.levar : null, mapaProx: d.mapaProx || 'cresce', mapaModo: d.mapaModo || 'g', mapa: d.mapa || 'g', velhas: d.velhas || [], alem: d.alem ?? (d.wave <= ALEM_DE ? 1 : 0), chefes: d.chefes || 0, rijo: d.rijo || 0, entulhos: d.entulhos || [], duro: d.duro || 0, duplas: !!d.duplas, loja: d.loja || 0, liberadas: d.liberadas || [], tempera: d.tempera || 0, temperado: d.temperado || 0, brava: !!d.brava, bravaNaHorda: !!d.bravaNaHorda, medalhas: d.medalhas || {}, perdasBloco: d.perdasBloco || 0,
   usados: d.usados || 0, sinalMae: d.sinalMae || {}, pedeMae: d.pedeMae || null,
   medDesde: d.medDesde ?? (d.wave || 1) + (d.phase === 'running' ? 1 : 0) }); // bloco que já vinha no meio não dá medalha: o que se perdeu antes não foi anotado
 // Loja: só em jogo novo. Cada torre é comprada uma vez por partida antes do primeiro uso (a Flecha já vem),
@@ -459,6 +480,10 @@ const qtdDe = n => n <= 100 ? Math.round(Math.min(60, 6 + 2 * n) * MULTIDAO * mu
 // e cada horda leva um pouco mais para sair que a anterior (segundos a 1x)
 const saidaDe = n => n <= 100 ? 30 + 1.1 * n : 140 + .6 * (n - 100);
 const nivelDe = () => NIVEIS[G.nivel] || 1;
+// Começo mais firme, só em jogo novo (G.rijo): da 1 à 8 os bichos caíam logo na entrada. O reforço vai sumindo até a 9, onde a curva de sempre já alcança.
+// Grandes = chefe da 5 e da 10 e os subchefes
+const RIJO_TROPA = [[1, 2.6], [2, 3.6], [3, 3.8], [4, 4.6], [5, 4], [6, 3], [7, 3.4], [8, 2.3], [9, 1.25], [10, 1.1], [11, 1]], RIJO_GRANDE = [[3, 2.6], [5, 3], [6, 1.7], [8, 1.7], [9, 1.1], [10, 1.2], [12, 1.1], [15, 1.1], [17, 1]];
+const rijo = (n, grande) => G.rijo ? 1 + (liga(grande ? RIJO_GRANDE : RIJO_TROPA, n) - 1) * (G.nivel !== 'dificil' ? 1 : n < 8 ? .5 : 0) : 1; // o Difícil já tem metade das vidas: meio reforço até a 7, senão quem joga simples cai no chefe da 10
 const CURVA = 70, CRESCE_FIM = 1.10;
 const waveInfo = n => ({ count: Math.min(60, 6 + 2 * n), hp: vidaDoMapa(n) * 18 / ESCALA * Math.pow(1.2, Math.min(n, CURVA) - 1) * Math.pow(CRESCE_FIM, Math.max(0, Math.min(n, 100) - CURVA)) * cresceMundo(n), speed: Math.min(70, 40 + 1.2 * n), interval: Math.max(0.35, 0.8 - 0.01 * n) });
 // DIFICULDADE: vida = base da horda (+20% por horda) x bônus do dinheiro x bônus da estratégia
@@ -489,6 +514,8 @@ function ouroDoMundo(n) {
   const at = G.towers.filter(t => !soApoia(t)), sup = at.length ? at.reduce((s, t) => s + (t.ap ? t.ap.ouro : 0), 0) / at.length : 0;
   return OURO_101 * Math.pow(CRESCE_OURO, n - MUNDO_DE) / (1 + sup);
 }
+// 10% do caixa, e nunca menos que 10% do que a horda paga: gastar tudo antes não deixa a oferenda de graça
+const precoOferenda = () => Math.ceil(Math.max(G.money, ouroDoMundo(G.wave)) * .1);
 function filaDoMundo(n) {
   const h = hordaDe(n), w = waveInfo(n), q = [], lotes = CAR.fila(h), vt = vidaDoMundo(n) * h.vida * bonusDinheiro() * G.pressao * (NIVEIS[G.nivel] || 1), ouro = ouroDoMundo(n);
   // o caminho dá o ritmo: a tropa sai ao longo de duas travessias, de 100 a 150 s
@@ -511,11 +538,13 @@ function filaDoMundo(n) {
 }
 const resumoTracos = car => car.map(k => CAR.T[k].nome.toLowerCase()).join(', ');
 const melhoresContra = car => { const m = tabelaDe(car); return CAR.ATACAM.filter(k => m[k] >= 1.9).sort((a, b) => m[b] - m[a]).slice(0, 3); };
-// o que a tela mostra de cada grupo da horda
+// o que a tela mostra de cada grupo da horda. Só depende do número dela: monta uma vez, porque a tela pede três hordas a cada leitura
+const doMundo = new Map();
 function bichosDoMundo(n) {
+  if (doMundo.has(n)) return doMundo.get(n);
   const h = hordaDe(n), l = h.grupos.map(g => { const [lote, i] = CAR.ONDE[g.bicho]; return { lote, i, id: g.bicho, nome: CAR.FICHA[g.bicho][0], qtd: g.qtd, tracos: g.tracos, bons: melhoresContra(g.tracos), poder: g.tracos.map(k => CAR.T[k].faz).join(' '), curto: resumoTracos(g.tracos) + (melhoresContra(g.tracos).length ? ' · use ' + melhoresContra(g.tracos).map(k => TOWERS[k].nome).join(', ') : ''), antidotos: [] }; });
   if (h.final) { const id = CAR.MUNDOS[h.m].b[h.d === 10 ? 5 : 4][0], [lote, i] = CAR.ONDE[id], f = CAR.FICHA[id]; l.unshift({ lote, i, id, nome: f[0], qtd: 1, tracos: [], bons: [], poder: f[6], curto: f[6], antidotos: [] }); }
-  return l;
+  doMundo.set(n, l); return l;
 }
 // ---------- poderes dos guardiões e chefões ----------
 const perdeuQuarto = z => { const q = Math.max(1, Math.ceil(4 * z.hp / z.maxhp)); if (q < (z.qr ?? 4)) { z.qr = q; return true; } return false; };
@@ -640,7 +669,7 @@ function mudaCaminho(t, cam, who) {
 }
 const passoDe = (g, l) => l[g - 1]; // valor de cada um dos 5 graus
 function aplicaCaminho(s, t) {
-  const g = t.grau || 0, c = t.cam && CAM.CAMINHOS[t.cam]; s.dano = 0; if (t.mae) { s.dmg *= CAM.forcaMae(melhorGrau()); return; } if (!g || !c) return;
+  const g = t.grau || 0, c = t.cam && CAM.CAMINHOS[t.cam]; s.reforco = 0; if (t.mae) { s.dmg *= CAM.forcaMae(melhorGrau()); return; } if (!g || !c) return;
   s.dmg *= 1 + (CAM.forca(g) - 1) * c.peso;
   switch (t.cam) {
     case 'chuva': s.alvos = passoDe(g, [4, 4, 5, 6, 8]); break;
@@ -654,7 +683,7 @@ function aplicaCaminho(s, t) {
     case 'tornado': s.empurra *= passoDe(g, [1.1, 1.2, 1.3, 1.4, 1.5]); if (g >= 3) s.alvos = 2; break;
     case 'navalha': s.empurra *= .3; s.dmg *= 3; break;
     case 'trovoada': s.empurra *= .6; s.dmg *= 2; break;
-    case 'quartel': s.dano = passoDe(g, [.15, .25, .35, .45, .6]); break;
+    case 'quartel': s.reforco = passoDe(g, [.15, .25, .35, .45, .6]); break;
     case 'tesouro': s.ouro *= passoDe(g, [1.2, 1.35, 1.5, 1.7, 2]); break;
     case 'hipnose': s.maldDura += passoDe(g, [1, 2, 3, 4, 5]); break;
     case 'vampiro': s.suga *= passoDe(g, [1.3, 1.6, 2, 2.5, 3]); break;
@@ -716,7 +745,7 @@ function antidotosDe(lote, chefao, n = 0) {
 // montar a fila custa caro com mil bichos: o resumo de cada horda é contado uma vez, na força 1, e só multiplicado depois
 const resumos = new Map();
 function resumoDaHorda(n) {
-  const chave = (nova() ? n + 'c2' + (G.duro ? 'd' : '') : n) + G.nivel + (G.chefes ? 'n' : '') + (G.alem ? 'a' : '') + G.mapaModo + G.mapa + (G.forma || ''); // a vida também muda com o tabuleiro
+  const chave = (nova() ? n + 'c2' + (G.duro ? 'd' : '') : n) + G.nivel + (G.chefes ? 'n' : '') + (G.rijo ? 'r' : '') + (G.alem ? 'a' : '') + G.mapaModo + G.mapa + (G.forma || ''); // a vida também muda com o tabuleiro
   let r = resumos.get(chave); if (r) return r;
   const { money, pressao, congela, wave, porTipo } = G; Object.assign(G, { pressao: 1, congela: 1, wave: Math.max(101, wave) }); // com a força congelada em 1
   const q = buildQueue(n); Object.assign(G, { money, pressao, congela, wave, porTipo });
@@ -729,7 +758,7 @@ function proximaHorda(n = G.wave) {
   const w = waveInfo(n), din = bonusDinheiro(), f = din * G.pressao, q = resumoDaHorda(n), L = loteDe(n), fim = n % 5 === 0;
   return { horda: n, voador: n >= 8 && VOADOR_NAS.includes(n % 5), dourado: n >= DOURADO_DE && n % 5 === 2, sub: n % 3 === 0 && n % 5 !== 0, micro: q.micro, vida_cada: casa1(n >= MUNDO_DE || nova() ? (q.total - (q.chefe || 0)) * f / (q.micro - (q.chefe ? 1 : 0)) : w.hp * alivio(n) * f * nivelDe() / MULTIDAO / multidao(n)), vida_chefe: q.chefe ? casa1(G.chefes && CHEFES_NOVOS[n] === 'rainha' ? vidaDaRainha(q.chefe * f) : q.chefe * f) : null, vida_total: casa1(q.total * f), vida_base: casa1(w.hp), bonus_dinheiro: +din.toFixed(2), bonus_estrategia: +G.pressao.toFixed(2), acumulado: acumulado(), ultimo_avanco: G.ultimoAvanco,
     chefe_nome: (chefeDaVez(Math.ceil(n / 5) * 5) || {}).nome || null, chefe_especie: G.chefes && CHEFES_NOVOS[Math.ceil(n / 5) * 5] || null, lote: L + 1, lote_nome: LOTES[L][0], lote_tema: LOTES[L][1], como: LOTES[L][5], chefao: fim, anti: n >= ANTI_DE && n < MUNDO_DE, sem_magia: q.sem, tatica: taticaDe(n), antidotos: antidotosDe(L, fim, n), mundo: n >= MUNDO_DE ? hordaDe(n).m + 1 : 0,
-    bichos: n >= MUNDO_DE ? bichosDoMundo(n) : [0, 1, 2].map(i => ({ i, nome: n === HORDA_NECRO && i === 2 ? 'Ressuscitador' : criatura(L, i)[0], poder: criatura(L, i)[6], curto: n === HORDA_NECRO && i === 2 ? 'traz bichos mortos de volta' : poderCurto(MEC[L][i], i === 2), ...(i === 2 && chefeDaVez(n) ? { nome: chefeDaVez(n).nome, poder: chefeDaVez(n).texto, curto: chefeDaVez(n).curto, especie: CHEFES_NOVOS[n] } : {}), qtd: q.qtd[i], antidotos: Object.keys(ANTIDOTOS).filter(id => ANTIDOTOS[id].contra.some(k => k in MEC[L][i])) })) };
+    bichos: n >= MUNDO_DE ? bichosDoMundo(n) : [0, 1, 2].map(i => ({ i, nome: n === HORDA_NECRO && i === 2 ? 'Ressuscitador' : criatura(L, i)[0], poder: criatura(L, i)[6], curto: n === HORDA_NECRO && i === 2 ? 'traz bichos mortos de volta' : poderCurto(MEC[L][i], i === 2), ...(i === 2 && chefeDaVez(n) ? { nome: chefeDaVez(n).nome, poder: chefeDaVez(n).texto, curto: chefeDaVez(n).curto, especie: CHEFES_NOVOS[n] } : i === 2 && rola(n) ? { poder: BOLA_DIZ + criatura(L, i)[6], curto: 'rola e deixa torre lenta' } : {}), qtd: q.qtd[i], antidotos: Object.keys(ANTIDOTOS).filter(id => ANTIDOTOS[id].contra.some(k => k in MEC[L][i])) })) };
 }
 // o poder em poucas palavras, tirado dos números da própria regra
 const CURTO = { arm: v => `casca: -${String(v / ESCALA).replace('.', ',')} por tiro`, cascaCai: () => 'perde a casca e corre', cascaVolta: () => 'casca volta 1 vez', divide: () => 'divide em 2', solta: v => `solta filhote a cada ${v} s`, ciclo: v => `escudo ${v[0]} s a cada ${v[1]} s`, inicio: v => `escudo no 1º${v > 1 ? ' ao ' + v + 'º' : ''} segundo`, quartos: v => `escudo ${String(v).replace('.', ',')} s a cada 1/4 de vida`, muco: v => `ao morrer, apaga torre ${v} s`, faisca: v => `apaga torre ${v} s`, pulso: v => `apaga torres a cada ${v} s`, termo: () => 'ignora o gelo', brasa: () => 'ferido, corre', febre: v => `apaga o Gelo a cada ${v} s`, oculto: () => 'invisível longe do Gelo', sombra: () => 'some 2 s a cada 5 s', teleporta: v => `teleporta a cada ${v} s`, pula: () => 'pula 1 parede', pulaFerido: () => 'ferido, pula 1 parede', cura: v => `cura vizinhos ${Math.round(v * 100)}%`, regen: v => `se cura ${Math.round(v * 100)}% por s`, elo: () => 'em grupo, meio dano', tapete: () => 'escudo do grupo', acido: v => `torre -1 estágio por ${v} s`, entope: v => `torre lenta por ${v} s`, ferrugem: () => 'tira estágio da torre', camaleao: () => 'resiste a quem mais bate', hibrido: () => 'poder sorteado', troca: v => `troca resistência a cada ${v} s` };
@@ -759,7 +788,7 @@ function emTaticas(q, n) {
 const buildQueue = n => n >= MUNDO_DE ? filaDoMundo(n) : ritmos(emTaticas(filaBase(n), n), n);
 // SUBCHEFE: a cada 3 hordas sem chefão, um chefe em miniatura do lote. Quem o derruba dá aula às torres vizinhas.
 function subchefe(n) {
-  const w = waveInfo(n), s = inimigo(loteDe(n), 2, w.hp * bonusDinheiro() * G.pressao * nivelDe() * SUB_VIDA, w.speed * .7, premioDe(n) * 8, { sub: 1 });
+  const w = waveInfo(n), s = inimigo(loteDe(n), 2, w.hp * bonusDinheiro() * G.pressao * nivelDe() * SUB_VIDA * rijo(n, 1), w.speed * .7, premioDe(n) * 8, { sub: 1 });
   delete s.p.solta; delete s.p.fases; delete s.p.racha; s.kind = 'sub'; s.leak = 2; if (n >= MUNDO_DE) s.bicho = CAR.deQuem(s.lote, 2); return s;
 }
 function aula(z) {
@@ -909,7 +938,7 @@ function cobertura(q) {
     else if (z.gap > .5 && resto.length) resto[resto.length - 1].gap = (resto[resto.length - 1].gap || 0) + z.gap - BANDO_GAP; // a pausa entre levas fica
   }
   const junto = bando.reduce((v, z) => v + z.speed, 0) / (n || 1); // mesmo passo (a média, ninguém ganha velocidade no total): espalhado, metade ficava fora da cobertura
-  for (const z of bando) { z.coberto = 1; z.gap = BANDO_GAP; z.speed = junto; }
+  for (const z of bando) { z.coberto = 1; z.hp /= rijo(G.wave); z.gap = BANDO_GAP; z.speed = junto; }
   if (n) bando[n - 1].gap = 1.5;
   apoia();
   const sorte = ([a, b]) => a + Math.random() * (b - a);
@@ -990,8 +1019,8 @@ function filaBase(n) {
   // curva 2: o chefão também vem com a multidão inteira; vida somada (vidaTropa), ouro e estrago não mudam por ter mais bicho
   const mais = nova() ? qtdDe(n) / (tropa * MULTIDAO) : multidao(n), cada = Math.max(1, Math.round(premio / MULTIDAO)) / mais;
   const vidaTropa = !nova() ? 1 : forca(n) * (k === 4 ? Math.max(tropa, w.count * ESCOLTA) / tropa : 1);
-  const comum = i => { const z = inimigo(L, k === 4 ? i % 2 : (k < 2 ? i % 3 === 1 : i % 2 === 1) ? 1 : 0, w.hp * alivio(n) * vidaTropa / MULTIDAO / mais, w.speed, Math.floor((i + 1) * cada) - Math.floor(i * cada), { leak: +(1 / mais).toFixed(nova() ? 4 : 2) }); if (Math.floor((i + 1) / mais) === Math.floor(i / mais)) for (const p of ATACA_TORRE) delete z.p[p]; return z; };
-  if (k === 4) q.push(n === HORDA_NECRO ? necro(n, L, w) : chefeDaVez(n) ? chefeNovo(n, L, w, comum(0)) : inimigo(L, 2, w.hp * Math.min(18, 4 + n * .45), w.speed * .6, 100 + 4 * n)); // chefe com escolta
+  const comum = i => { const z = inimigo(L, k === 4 ? i % 2 : (k < 2 ? i % 3 === 1 : i % 2 === 1) ? 1 : 0, w.hp * alivio(n) * vidaTropa * rijo(n) / MULTIDAO / mais, w.speed, Math.floor((i + 1) * cada) - Math.floor(i * cada), { leak: +(1 / mais).toFixed(nova() ? 4 : 2) }); if (Math.floor((i + 1) / mais) === Math.floor(i / mais)) for (const p of ATACA_TORRE) delete z.p[p]; return z; };
+  if (k === 4) q.push(n === HORDA_NECRO ? necro(n, L, w) : chefeDaVez(n) ? chefeNovo(n, L, w, comum(0)) : inimigo(L, 2, w.hp * Math.min(18, 4 + n * .45) * rijo(n, 1) * (rola(n) ? BOLA.vida : 1), w.speed * .6, 100 + 4 * n, rola(n) ? { bola: 1 } : {})); // chefe com escolta
   for (let i = 0, t = Math.round(tropa * MULTIDAO * mais); i < t; i++) q.push(comum(i));
   return q;
 }
@@ -1000,6 +1029,7 @@ const HERDADOS = [{ arm: 4 }, { divide: 1 }, { ciclo: [2, 6] }, { muco: 2 }, { t
 function nasce(dados, pos) {
   const p = { ...dados.p }, herda = p.hibrido && !dados.herdado ? HERDADOS[G.nextId % HERDADOS.length] : null; if (herda) Object.assign(p, herda);
   if (dados.especie === 'mola') dados = { ...dados, mola: molaNova({ maxhp: dados.maxhp || dados.hp }, dados.mola) };
+  if (dados.bola) dados = { ...dados, bola: bolaNova(dados.bola) };
   return { ...dados, p, rastro: dados.rastro ? dados.rastro.slice() : [[SPAWN[0], SPAWN[1]]], herdado: herda ? Object.keys(herda) : dados.herdado || null, semCura: 0, dissolvido: false, visto: false, id: G.nextId++, maxhp: dados.maxhp || dados.hp, x: pos.x, y: pos.y, tc: pos.tc, tr: pos.tr, slowF: 1, slowLeft: 0, idade: 0, campo: dados.campo || 0, maldito: 0, sugado: 0, pctEm: 0, amaldicoado: false, imune: false, imuneAte: p.inicio || 0, invis: false, res: null, tocou: [], por: {} };
 }
 // ---------- desfazer: os 10 últimos movimentos de quem joga, até a próxima horda ----------
@@ -1007,12 +1037,12 @@ function nasce(dados, pos) {
 const passos = [], MUDA = ['place', 'sell', 'merge', 'upgrade', 'treina', 'spec', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas', 'tudo', 'fundirTodas', 'tempera', 'libera', 'reconstroi'];
 function act(a) {
   if (a.type === 'desfazer') return desfaz(a);
-  const deQuemJoga = (a.who || 'claude') !== 'claude' && MUDA.includes(a.type), antes = deQuemJoga ? { tipo: a.type, onda: G.wave, foto: G.phase === 'idle' ? foto() : null, dinheiro: G.money, levar: G.levar } : null;
+  const deQuemJoga = (a.who || 'claude') !== 'claude' && MUDA.includes(a.type), antes = deQuemJoga && (G.phase === 'idle' || a.type === 'place') ? { tipo: a.type, onda: G.wave, foto: G.phase === 'idle' ? foto() : null, dinheiro: G.money, levar: G.levar, pedra: a.type === 'place' && G.velhas.find(([c, r]) => c === a.col && r === a.row) } : null; // com a horda andando, só colocar torre tem volta
   const res = executa(a);
   if (res.ok && ['place', 'upgrade', 'treina', 'spec', 'sell', 'merge', 'mae', 'troca', 'caminho', 'grauTodas', 'caminhoTodas', 'tudo', 'fundirTodas', 'oferenda', 'nivel', 'reset', 'advance', 'mao', 'tempera', 'libera', 'brava', 'duplas', 'mapa', 'comeca', 'reconstroi', 'boost'].includes(a.type) && G.phase === 'idle') salvar();
   if (res.ok) {
-    if (antes) { antes.id = res.id; antes.custo = antes.dinheiro - G.money; passos.push(antes); if (passos.length > 10) passos.shift(); }
-    else if (MUDA.includes(a.type) || a.type === 'boost' && a.id === 'magia' || ['start_wave', 'reset', 'comeca', 'voltar', 'bloco', 'espaco', 'apagaEspaco', 'revive', 'mao'].includes(a.type)) passos.length = 0; // o robô mexeu ou a partida virou outra
+    if (antes) { antes.id = res.id; antes.custo = antes.dinheiro - G.money; if (!antes.foto) antes.gasto = G.towers.find(t => t.id === res.id).spent; passos.push(antes); if (passos.length > 10) passos.shift(); }
+    else if (MUDA.includes(a.type) && !deQuemJoga || a.type === 'boost' && a.id === 'magia' || ['start_wave', 'reset', 'comeca', 'voltar', 'bloco', 'espaco', 'apagaEspaco', 'revive', 'mao'].includes(a.type)) passos.length = 0; // o robô mexeu ou a partida virou outra
   }
   return res;
 }
@@ -1023,16 +1053,19 @@ function devolvePronta(texto) {
 }
 function desfaz(a) {
   if ((a.who || 'claude') === 'claude') return { ok: false, error: 'desfazer é de quem joga' };
+  while (passos.length && G.phase !== 'idle' && !passos.at(-1).foto && !G.towers.some(t => t.id === passos.at(-1).id)) passos.pop(); // essa torre já foi vendida ou absorvida
   const p = passos.at(-1); if (!p || p.onda !== G.wave || G.over) return { ok: false, error: 'nada para desfazer' };
-  if (p.levar && !G.levar) { campanha.premio[p.levar] = 1; gravaCampanha(); G.levar = p.levar; } // a torre pronta volta para a mão
   if (G.phase === 'idle' && p.foto) {
-    const { seq, nextId, tick, time, speed, humano, auto, recorde, log, events, brava, duplas } = G;
-    carregar(p.foto); Object.assign(G, { seq, nextId, tick, time, speed, humano, auto, recorde, log, events, brava, duplas });
+    const { seq, nextId, tick, time, speed, humano, auto, recorde, log, events, brava, duplas, nivel, lives, mapaProx } = G; // dificuldade e tamanho do próximo mapa não são jogada: ficam como a pessoa deixou
+    carregar(p.foto); Object.assign(G, { seq, nextId, tick, time, speed, humano, auto, recorde, log, events, brava, duplas, nivel, lives, mapaProx });
   } else if (p.tipo === 'place' && !p.foto) {
     const t = G.towers.find(v => v.id === p.id); if (!t) return { ok: false, error: 'essa torre já não está no tabuleiro' };
-    G.towers = G.towers.filter(v => v !== t); G.occ[t.r][t.c] = 0; G.money += p.custo; G.porTipo[t.type].gasto -= p.custo; recompute();
+    if (t.spent !== p.gasto || t.mae) return { ok: false, error: 'essa torre já foi evoluída: dá para vender' };
+    G.towers = G.towers.filter(v => v !== t); G.occ[t.r][t.c] = 0; if (p.pedra && p.pedra[0] === t.c && p.pedra[1] === t.r) { G.occ[t.r][t.c] = VELHA; G.velhas.push(p.pedra); } // a pedra da muralha antiga volta junto
+    G.money += p.custo; G.porTipo[t.type].gasto -= p.custo; recompute();
   } else return { ok: false, error: 'isso só dá para desfazer entre uma horda e outra' };
-  passos.pop(); say(a.who, 'desfez o último movimento'); salvar(); return { ok: true };
+  if (p.levar && !G.levar) { campanha.premio[p.levar] = 1; gravaCampanha(); G.levar = p.levar; } // a torre pronta volta para a mão
+  passos.pop(); say(a.who, 'desfez o último movimento'); if (G.phase === 'idle') salvar(); return { ok: true };
 }
 // o que a lista de partidas mostra de cada uma
 const resumoDaPartida = () => ({ tem: G.towers.length > 0 || G.wave > 1, forma: FORMA ? FORMA.base : 'classico', tam: G.mapaModo, nivel: G.nivel, horda: G.wave, vidas: +G.lives.toFixed(1), torres: G.towers.length, over: !!G.over });
@@ -1133,7 +1166,7 @@ function executa(a) {
     case 'oferenda': { // uma vez por mundo: 10% do caixa por uma carga de booster
       const m = Math.floor((G.wave - MUNDO_DE) / 10) + 1, d = BOOSTERS[a.booster]; if (m < 1) return { ok: false, error: `a oferenda libera na horda ${MUNDO_DE}` }; if (G.oferenda >= m) return { ok: false, error: 'a oferenda deste mundo já foi feita' };
       if (!d || d.porHorda) return { ok: false, error: 'escolha um booster' }; if (G.boost.cargas[a.booster] >= 3) return { ok: false, error: 'esse booster já está cheio' };
-      const custo = Math.max(1, Math.floor(G.money * .1)); G.money -= custo; G.oferenda = m; G.boost.cargas[a.booster]++; say(who, `fez uma oferenda de $${GRANA(custo, 1)}: +1 ${d.nome}`); return { ok: true, money: G.money };
+      const custo = precoOferenda(); if (G.money < custo) return { ok: false, error: `dinheiro insuficiente (custa $${GRANA(custo, 1)})` }; G.money -= custo; G.oferenda = m; G.boost.cargas[a.booster]++; say(who, `fez uma oferenda de $${GRANA(custo, 1)}: +1 ${d.nome}`); return { ok: true, money: G.money };
     }
     case 'nivel': if (G.forma) return { ok: false, error: 'neste tabuleiro a dificuldade é ' + TABULEIROS.GRUPOS[FORMA.g].nome }; if (!NIVEIS[a.nivel]) return { ok: false, error: 'nível: ' + Object.keys(NIVEIS).join('|') }; if (G.phase === 'running') return { ok: false, error: 'a dificuldade só muda entre uma horda e outra' }; G.nivel = a.nivel; if (G.duro && G.wave === 1 && !G.stats.leaked) G.lives = vidaCheia(); return { ok: true, nivel: G.nivel };
     case 'merge': {
@@ -1202,7 +1235,7 @@ function executa(a) {
       if (G.over && G.coracoes > 0) treina(); // a horda perdida também ensina
       if (!G.over) return { ok: false, error: 'o jogo não terminou' };
       if (!G.coracoes) return { ok: false, error: 'sem corações: agora só jogo novo' };
-      G.coracoes--; G.over = null; G.auto = false; G.lives = vidaCheia(); G.bravaNaHorda = false; G.zombies = []; G.queue = []; G.phase = 'idle'; G.avanco = 0;
+      G.coracoes--; G.over = null; G.auto = false; G.lives = vidaCheia(); G.bravaNaHorda = false; G.zombies = []; G.queue = []; G.cuspidas = []; G.phase = 'idle'; G.avanco = 0;
       for (const e of G.entulhos.filter(e => e.horda === G.wave)) levanta(e); // o que caiu na horda perdida volta de graça
       for (const t of G.towers) { t.off = 0; t.down = 0; t.lento = 0; t.caida = false; t.cd = 0; calcula(t); }
       // volta com uma carga a mais de cada booster liberado, senão a mesma horda derruba de novo
@@ -1214,7 +1247,7 @@ function executa(a) {
       if (!MAPAS[a.modo] && a.modo !== 'cresce') return { ok: false, error: 'mapa: cresce|' + Object.keys(MAPAS).join('|') };
       if (G.desafio) return { ok: false, error: 'o desafio do dia é sempre no mapa inteiro' };
       if (FORMA && FORMA.id !== 'classico') return { ok: false, error: 'este tabuleiro tem tamanho fixo' };
-      G.mapaProx = a.modo; if (G.wave === 1 && !G.towers.length && G.phase === 'idle' && !G.over) reset(); return { ok: true, modo: a.modo, ja: G.mapaModo === a.modo && G.wave === 1 && !G.towers.length };
+      G.mapaProx = a.modo; if (G.wave === 1 && !G.towers.length && G.phase === 'idle' && !G.over) { PROXIMA = { forma: G.forma || null, levar: G.levar }; passos.length = 0; reset(); } return { ok: true, modo: a.modo, ja: G.mapaModo === a.modo && G.wave === 1 && !G.towers.length };
     case 'comeca': return comecaTabuleiro(a);
     case 'reset': reset(); J.vagas.clear(); J.absorveu = 0; limpaBloco(); return { ok: true };
     case 'bloco': { if (!bloco || blocoHorda > G.wave) return { ok: false, error: 'não há ponto guardado' }; if (defeito(bloco)) return { ok: false, error: 'o ponto guardado não abre nesta versão do jogo' }; const recorde = G.recorde, humano = G.humano; devolvePronta(bloco); reset(); carregar(bloco); G.recorde = Math.max(G.recorde, recorde); G.humano = humano; G.auto = false; salvar(); say(who, `voltou para a horda ${G.wave}`); return { ok: true, horda: G.wave }; }
@@ -1294,6 +1327,33 @@ function escudoDaMola() {
     ev({ type: 'escudo', id: z.id, x: z.x, y: z.y }); decolaMola(z, 'lancado', c, r, .7); say('sistema', 'o escudo do Barão Mola quebrou: ele voou para trás');
   }
 }
+// ---------- Tatu-bolão rolando (chefe da horda 20, só em jogo novo) ----------
+// Fecha na entrada, rola em linha reta por cima das torres, bate na parede e volta para onde estava. Torre atropelada atira na metade do ritmo por uns segundos.
+// entra = segundos de casco na entrada, contados no relógio de quem joga (em 4x duram 4 vezes mais no jogo), para dar tempo da apresentação; piso = vida que ele não perde nesse casco
+const BOLA = { vida: 1.35, entra: 5, piso: .6, casco: .3, rolando: .5, mira: .9, vel: 230, anda: 6, lerda: 4, min: 3 }, HORDA_BOLA = 20, BOLA_DIZ = 'Vira bola, rola por cima das torres e deixa elas lentas. ';
+const rola = n => !!G.rijo && n === HORDA_BOLA, rolando = z => !!z.bola && z.bola.fase !== 'anda';
+const bolaNova = antes => { const e = antes.fase ? 0 : BOLA.entra * Math.max(1, G.speed || 1); return { fase: 'anda', t: antes.fase ? BOLA.anda : .8, esc: e, escMax: e || 1, dx: 0, dy: 0 }; }; // devolvido à fila pelo Reorganizar, ele não ganha outro casco
+const cascoDaBola = z => z.bola.esc > 0 ? BOLA.casco : rolando(z) ? BOLA.rolando : 1;
+function miraBola(z) { // das quatro direções, a que atropela mais torres; empate, a mais comprida
+  const c0 = Math.floor(z.x / CS), r0 = Math.floor(z.y / CS); let m = null;
+  for (const [dx, dy] of DIRS) { let c = c0, r = r0, n = 0, k = 0; while (inb(c + dx, r + dy) && !muro(c + dx, r + dy) && !(c + dx === EXIT[0] && r + dy === EXIT[1]) && !(c + dx === SPAWN[0] && r + dy === SPAWN[1])) { c += dx; r += dy; k++; if (G.occ[r][c] > 0) n++; } if (k >= BOLA.min && (!m || n * 100 + k > m.nota)) m = { nota: n * 100 + k, dx, dy, k }; }
+  const b = z.bola; if (!m) { b.t = BOLA.anda; return; }
+  Object.assign(b, { fase: 'mira', t: BOLA.mira, dx: m.dx, dy: m.dy, x0: z.x, y0: z.y, longe: (m.dx ? Math.abs(cc(c0 + m.dx * m.k, r0).x - z.x) : Math.abs(cc(c0, r0 + m.dy * m.k).y - z.y)) + 8, feito: 0 });
+}
+// devolve true quando ele não está andando pelo caminho
+function andaBola(z, gelado) {
+  const b = z.bola; b.esc = Math.max(0, b.esc - DT); b.t -= DT * pisca(z, gelado);
+  if (b.fase === 'anda') { if (b.t > 0) return false; miraBola(z); return rolando(z); }
+  if (b.fase === 'mira') { if (b.t <= 0) { b.fase = 'vai'; ev({ type: 'rola', id: z.id, x: z.x, y: z.y }); } return true; }
+  b.feito += BOLA.vel * DT * pisca(z, gelado) * (b.fase === 'vai' ? 1 : -1);
+  if (b.fase === 'vai' && b.feito >= b.longe) { b.feito = b.longe; b.fase = 'volta'; ev({ type: 'bate', id: z.id, x: b.x0 + b.dx * b.longe, y: b.y0 + b.dy * b.longe }); }
+  const fim = b.fase === 'volta' && b.feito <= 0; if (fim) b.feito = 0;
+  z.x = b.x0 + b.dx * b.feito; z.y = b.y0 + b.dy * b.feito;
+  for (const t of G.towers) if (!t.mae && Math.abs(t.x - z.x) < 24 && Math.abs(t.y - z.y) < 24 && !protegida(t)) t.lento = Math.max(t.lento || 0, G.time + encurta(t, BOLA.lerda));
+  if (fim) Object.assign(b, { fase: 'anda', t: BOLA.anda, dx: 0, dy: 0 });
+  return true;
+}
+function pisoDaBola() { for (const z of G.zombies) if (z.bola && !z.morto && z.bola.esc > 0) z.hp = Math.max(z.hp, Math.min(z.antes ?? z.hp, z.maxhp * BOLA.piso)); }
 // ---------- torre esmagada ----------
 function esmaga(t) {
   G.towers = G.towers.filter(v => v !== t); const vira = QUEBRA === 'entulho'; G.occ[t.r][t.c] = vira ? ENTULHO : 0;
@@ -1348,13 +1408,13 @@ function desova(z, novos) {
   ev({ type: 'desova', id: z.id, x: z.x, y: z.y, tipo: vespa ? 'vespa' : 'formiga' });
 }
 const passosAereos = z => z.especie === 'rainha' ? (1 - z.voo / RAINHA.dura) : Math.min(1, restoAte(z) / ((EXIT[0] - SPAWN[0]) * CS)); // parte do trajeto que falta, para a linha do tempo da tela
-const chefeNaTela = z => ({ especie: z.especie || null, escudo: z.mola ? +(Math.max(0, z.mola.esc) / z.mola.escMax).toFixed(3) : null, fase: z.mola ? z.mola.fase : null, cai: z.mola && (z.mola.fase === 'mira' || z.mola.fase === 'voo') ? [z.mola.c, z.mola.r, +Math.max(0, z.mola.t).toFixed(2)] : null });
+const chefeNaTela = z => z.bola ? { especie: null, escudo: z.bola.esc > 0 ? +(z.bola.esc / z.bola.escMax).toFixed(3) : null, fase: z.bola.fase === 'anda' ? null : z.bola.fase, rumo: z.bola.dx || z.bola.dy ? [z.bola.dx, z.bola.dy] : null } : ({ especie: z.especie || null, escudo: z.mola ? +(Math.max(0, z.mola.esc) / z.mola.escMax).toFixed(3) : null, fase: z.mola ? z.mola.fase : null, cai: z.mola && (z.mola.fase === 'mira' || z.mola.fase === 'voo') ? [z.mola.c, z.mola.r, +Math.max(0, z.mola.t).toFixed(2)] : null });
 const CENTRO = (c, r) => ({ x: cc(c, r).x, y: cc(c, r).y, tc: c, tr: r });
 const restoAte = z => z.especie === 'rainha' ? (1 - z.voo / RAINHA.dura) * Math.max(1, G.D[SPAWN[1]][SPAWN[0]]) * CS : z.bonus ? (DOURADO_T - z.voo) * z.speed : z.voa ? dist2d(cc(EXIT[0], EXIT[1]).x - z.x, cc(EXIT[0], EXIT[1]).y - z.y) : G.D[z.tr][z.tc] * CS + dist2d(cc(z.tc, z.tr).x - z.x, cc(z.tc, z.tr).y - z.y); // quanto falta até a saída
 // vento: empurra o bicho de volta pelo caminho que ele já andou. Cada bicho aguenta poucos empurrões, senão nunca sairia.
-const podeEmpurrar = z => !z.voa && !z.mola && !temTraco(z, 'vento') && !noAr(z) && !(z.maldito > G.time) && !(z.limpo > G.time) && !(z.vento > G.time) && (z.empurroes || 0) < 4 + (z.maisVento || 0);
+const podeEmpurrar = z => !z.voa && !z.mola && !rolando(z) && !temTraco(z, 'vento') && !noAr(z) && !(z.maldito > G.time) && !(z.limpo > G.time) && !(z.vento > G.time) && (z.empurroes || 0) < 4 + (z.maisVento || 0);
 function empurra(z, d) {
-  if (z.mola) return; // só a quebra do escudo joga ele para trás
+  if (z.mola || rolando(z)) return; // só a quebra do escudo joga ele para trás
   if (z.kind === 'chefe') d *= .35;
   while (d > 0 && z.rastro.length) {
     const [c, r] = z.rastro[z.rastro.length - 1];
@@ -1411,7 +1471,7 @@ function poderes(z, novos) {
     const salva = (p.acido || p.entope || p.ferrugem) && protegida(t);
     if (p.acido && !salva) t.down = Math.max(t.down, G.time + encurta(t, p.acido));
     if (p.entope && !salva) t.lento = G.time + p.entope;
-    if (p.ferrugem && !salva && t.lvl > 0 && (z.roeu || 0) < 3) { t.lvl--; z.roeu = (z.roeu || 0) + 1; say('sistema', `a ferrugem tirou um estágio de ${TOWERS[t.type].nome} #${t.id}`, t.c, t.r); }
+    if (p.ferrugem && !salva && t.lvl > 0 && (z.roeu || 0) < 3) { t.lvl--; calcula(t); z.roeu = (z.roeu || 0) + 1; say('sistema', `a ferrugem tirou um estágio de ${TOWERS[t.type].nome} #${t.id}`, t.c, t.r); }
     z.tocou.push(t.id);
   }
 }
@@ -1503,7 +1563,7 @@ const enfraquecido = z => (z.defAte > G.time ? z.defMenos : 0);
 // couraça ou resistência valendo agora (escudo temporário e invisibilidade não contam)
 const temDefesa = z => z.p.arm > 0 || (z.car ? z.car.some(k => CAR.T[k].g === 'Resistência') : false) || !!z.res || (!!z.p.elo && G.zombies.filter(o => o !== z && o.p.elo && dist2d(o.x - z.x, o.y - z.y) <= 60).length >= 2) || (!!z.p.tapete && G.zombies.some(o => o !== z && dist2d(o.x - z.x, o.y - z.y) <= 90));
 const passaPor = (fracao, z) => 1 - (1 - fracao) * (1 - enfraquecido(z)); // fatia do dano que atravessa uma resistência
-const exposto = z => { const m = enfraquecido(z); return (m && !temDefesa(z) ? 1 + m : 1) * cansaco(z) * (z.marcado > G.time ? 1.15 : 1) * (z.p.placas || z.janela ? guardaDoRei(z) : 1); };
+const exposto = z => { const m = enfraquecido(z); return (m && !temDefesa(z) ? 1 + m : 1) * cansaco(z) * (z.marcado > G.time ? 1.15 : 1) * (z.p.placas || z.janela ? guardaDoRei(z) : 1) * (z.bola ? cascoDaBola(z) : 1); };
 // CANSAÇO (chefe cai em 2 ou 3 minutos, até contra a torre mãe sozinha). Depois de CANSA_DE segundos em campo
 // o chefe leva cada vez mais dano: dobra a cada CANSA_DOBRA segundos.
 const CANSA_DE = 75, CANSA_DOBRA = 10;
@@ -1545,7 +1605,7 @@ function apoia() {
     if (t.mae && t.mae.v >= 2 && (t.vel || t.perf || t.ouro || t.alc)) t.ap = { vel: t.vel, perf: t.perf, ouro: t.ouro, alc: t.alc, dano: 0, santo: 0, de: t.ouro ? t : null }; // o que ela devorou das Suportes
     for (const s of fontes) if (dist2d(s.x - t.x, s.y - t.y) <= s.range) {
       s.cobre++; const a = t.ap || (t.ap = { vel: 0, perf: 0, ouro: 0, alc: 0, dano: 0, santo: 0, de: null });
-      a.vel = Math.max(a.vel, s.vel); a.perf = Math.max(a.perf, s.perf); a.alc = Math.max(a.alc, s.alc); if (s.dano > a.dano) a.dano = s.dano; if (s.cam === 'santuario') a.santo = Math.max(a.santo, s.grau); if (s.ouro > a.ouro) { a.ouro = s.ouro; a.de = s; }
+      a.vel = Math.max(a.vel, s.vel); a.perf = Math.max(a.perf, s.perf); a.alc = Math.max(a.alc, s.alc); if (s.reforco > a.dano) a.dano = s.reforco; if (s.cam === 'santuario') a.santo = Math.max(a.santo, s.grau); if (s.ouro > a.ouro) { a.ouro = s.ouro; a.de = s; }
       if (s.bradoAte > G.time) a.brado = 1;
     }
     if (t.ap && t.ap.brado) { t.ap.dano += BRADO_DANO; t.ap.alc += BRADO_ALCANCE; t.ap.ouro += BRADO_OURO; }
@@ -1569,6 +1629,7 @@ function cristaliza() {
   G.zombies = G.zombies.filter(z => !z.morto);
 }
 function abate(z, t) {
+  if (z.bola && z.bola.esc > 0) { z.hp = .01; return; } // entrando de casco fechado: não cai antes de se apresentar
   if (z.mola && z.mola.esc > 0) { z.hp = .01; return; } // com escudo ele não morre: o golpe inteiro vai para o escudo
   if (z.car && !z.levantou && !(z.sugado > G.time) && t.type !== 'mage' && temTraco(z, 'morto')) { z.levantou = 1; z.hp = z.maxhp * .4; z.imune = true; z.imuneAte = z.idade + 1; ev({ type: 'levanta', x: z.x, y: z.y }); return; }
   z.morto = 1; G.money += z.reward; G.stats.kills++; t.kills++; G.porTipo[t.type].abates++; morreu(z);
@@ -1591,14 +1652,14 @@ function tick() {
       else if (z.voa) say('sistema', `VOADOR no ar! Ele puxa o tiro das torres e cobre o bando veloz. Derrube para ganhar +1 ${BOOSTERS[z.premio].nome}`);
     }
   }
-  for (let i = (G.cuspidas || []).length - 1; i >= 0; i--) { // o que o Ressuscitador cuspiu aterrissa
+  for (let i = (G.cuspidas || []).length - 1; i >= 0; i--) { // o que o Ressuscitador cuspiu aterrissa; se fecharam a casa enquanto ele vinha pelo ar, cai na mais perto que tenha saída
     const k = G.cuspidas[i]; if (G.time < k.t) continue; G.cuspidas.splice(i, 1);
-    const p = cc(k.c, k.r), nx = nextCell(k.c, k.r); G.zombies.push(nasce(k.dados, { x: p.x, y: p.y, tc: nx[0], tr: nx[1] }));
+    [k.c, k.r] = casaAberta(k.c, k.r); const p = cc(k.c, k.r), nx = nextCell(k.c, k.r); G.zombies.push(nasce(k.dados, { x: p.x, y: p.y, tc: nx[0], tr: nx[1] }));
   }
   const novos = [], gelado = G.boost.ate.gelo > G.time, turbo = G.boost.ate.turbo > G.time;
   const radares = G.towers.filter(t => (tem(t, 'radar') || t.cam === 'aurora' && t.grau >= 3) && t.off <= G.time);
   for (let i = G.zombies.length - 1; i >= 0; i--) {
-    const z = G.zombies[i]; if (z.mola) z.antes = z.hp; z.visto = radares.some(t => dist2d(z.x - t.x, z.y - t.y) <= t.range); poderes(z, novos);
+    const z = G.zombies[i]; if (z.mola || z.bola) z.antes = z.hp; z.visto = radares.some(t => dist2d(z.x - t.x, z.y - t.y) <= t.range); poderes(z, novos);
     if (z.p.troca) { const tipos = Object.keys(TOWERS).filter(k => !TOWERS[k].apoio); z.res = tipos[Math.floor(z.idade / z.p.troca) % tipos.length]; }
     if (z.slowLeft > 0) { z.slowLeft -= DT; if (z.slowLeft <= 0) z.slowF = 1; }
     let step = z.parado > G.time ? 0 : z.speed * z.slowF * (z.p.ferido || z.p.asas ? ritmoDoRei(z) : 1) * DT * (gelado ? (z.kind === 'chefe' ? .4 : 0) : 1) * (z.cubo > G.time ? 0 : 1);
@@ -1612,6 +1673,7 @@ function tick() {
     if (z.agouro) { agoureiro(z, gelado || z.cubo > G.time ? 0 : DT, i); continue; }
     if (z.aereo) { voaNovo(z, i, step, novos, gelado); continue; }
     if (z.mola && andaMola(z, gelado)) continue;
+    if (z.bola && andaBola(z, gelado)) continue;
     if (z.voa) { // voa sem olhar o labirinto: atrás do bando dele e, sem bando, até a saída
       const a = rumoDaIsca(z), dx = a.x - z.x, dy = a.y - z.y, dist = dist2d(dx, dy), passo = gelado ? 0 : a.vel * DT;
       if (a.sai && dist <= passo) { G.zombies.splice(i, 1); ev({ type: 'fugiu', x: z.x, y: z.y }); say('sistema', `o voador escapou levando o ${BOOSTERS[z.premio].nome}`); }
@@ -1671,7 +1733,7 @@ function tick() {
   }
   queimaPlasma(vidaRef); caminhosNoTempo(vidaRef); oitavo(vidaRef);
   maldicoes(vidaRef);
-  escudoDaMola();
+  escudoDaMola(); pisoDaBola();
   if (G.duplas && G.tick % 10 === 0) duplas(vidaRef);
   novidades();
   if (!G.over && G.phase === 'running' && !G.queue.length && !G.zombies.length && !(G.cuspidas && G.cuspidas.length)) {
@@ -1988,10 +2050,10 @@ setInterval(() => { if (!ativa || G.over || G.speed <= 0) return; G.acelerado = 
 function state() {
   const p = pathCells(), extras = reforcos(), parDe = new Map();
   if (G.duplas) for (const [id, a, b] of extras.pares) { const n = DUPLAS.find(d => d.id === id).nome; parDe.set(a, n); parDe.set(b, n); }
-  return { mapa: { modo: G.mapaModo, prox: G.mapaProx, tam: G.mapa, area: [area.c0, area.r0, area.c1, area.r1], velhas: G.velhas, falta: faltaCrescer(), teto: alcanceTeto(), forma: G.forma || null }, entulhos: G.entulhos.map(e => ({ c: e.c, r: e.r, tipo: e.t.type, lvl: e.t.lvl, preco: precoRefaz(e) })), chefes: G.chefes, campanha: { ...campanha, levar: G.levar || null, venceuEsta: !!G.venceu }, xp: xpDaTela(), desafio: G.desafio || null, loja: G.loja ? G.liberadas : null, extras, pede_mae: G.pedeMae || null, tick: G.tick, time: +G.time.toFixed(2), phase: G.phase, wave: G.wave, money: G.money, lives: +G.lives.toFixed(1), guia: G.guia || {}, nivel: G.nivel || 'normal', oferenda: G.wave >= MUNDO_DE && G.oferenda < Math.floor((G.wave - MUNDO_DE) / 10) + 1, grau_max: CAM.grauMax(G.wave), speed: G.speed, acelerado: !!G.acelerado && G.phase === 'running', pensa: G.pensaAte > Date.now() ? G.pensaMs : 0, plasmas: (G.plasmas || []).map(p => [Math.round(p.x), Math.round(p.y), +(G.time - p.t0).toFixed(2), Math.round(p.raio || PLASMA_RAIO), p.de]), sois: (G.sois || []).map(p => [Math.round(p.x), Math.round(p.y), +(G.time - p.t0).toFixed(2), G.towers.find(t => t.id === p.de)?.aoe || 80, p.de]), tornados: (G.tornados || []).map(o => [o.id, Math.round(o.x), Math.round(o.y), +(G.time - o.t0).toFixed(2), o.de]), auto: G.auto, over: G.over, derrota: G.over ? derrota() : null, humano: !!G.humano, salvo: resumo(ponto), estrutura: G.estrutura, coracoes: G.coracoes, almas: [G.almas || 0, almasPrecisa()], stats: G.stats, pensando: G.pensando, narracao: G.narracao, narra_n: G.narraN, audio: G.audio, dicas: (G.dicas || []).slice(-5), bombatom: G.bombatom || null, recorde: G.recorde, recorde_antigo: G.recordeAntigo, boosters: Object.entries(BOOSTERS).map(([id, d]) => ({ id, nome: d.nome, unlock: d.unlock, dur: d.dur, fixo: d.fixo || 0, por_horda: d.porHorda || 0, volta: d.porHorda ? voltaDoTom() : 0, cada: d.porHorda ? TOM_CADA : 0, cargas: G.boost.cargas[id] + (id === 'magia' && G.gratis ? 1 : 0), gratis: id === 'magia' && G.gratis ? 1 : 0, ativo: +Math.max(0, G.boost.ate[id] - G.time).toFixed(1) })), proxima: proximaHorda(), seguintes: [G.wave + 1, G.wave + 2].map(n => proximaHorda(n)),
+  return { mapa: { modo: G.mapaModo, prox: G.mapaProx, tam: G.mapa, area: [area.c0, area.r0, area.c1, area.r1], velhas: G.velhas, falta: faltaCrescer(), teto: alcanceTeto(), forma: G.forma || null }, entulhos: G.entulhos.map(e => ({ c: e.c, r: e.r, tipo: e.t.type, lvl: e.t.lvl, preco: precoRefaz(e) })), chefes: G.chefes, campanha: { ...campanha, levar: G.levar || null, venceuEsta: !!G.venceu }, xp: xpDaTela(), desafio: G.desafio || null, loja: G.loja ? G.liberadas : null, extras, pede_mae: G.pedeMae || null, tick: G.tick, time: +G.time.toFixed(2), phase: G.phase, wave: G.wave, money: G.money, lives: +G.lives.toFixed(1), guia: G.guia || {}, nivel: G.nivel || 'normal', oferenda: G.wave >= MUNDO_DE && G.oferenda < Math.floor((G.wave - MUNDO_DE) / 10) + 1 && precoOferenda(), grau_max: CAM.grauMax(G.wave), speed: G.speed, acelerado: !!G.acelerado && G.phase === 'running', pensa: G.pensaAte > Date.now() ? G.pensaMs : 0, plasmas: (G.plasmas || []).map(p => [Math.round(p.x), Math.round(p.y), +(G.time - p.t0).toFixed(2), Math.round(p.raio || PLASMA_RAIO), p.de]), sois: (G.sois || []).map(p => [Math.round(p.x), Math.round(p.y), +(G.time - p.t0).toFixed(2), G.towers.find(t => t.id === p.de)?.aoe || 80, p.de]), tornados: (G.tornados || []).map(o => [o.id, Math.round(o.x), Math.round(o.y), +(G.time - o.t0).toFixed(2), o.de]), auto: G.auto, over: G.over, derrota: G.over ? derrota() : null, humano: !!G.humano, salvo: resumo(ponto), estrutura: G.estrutura, coracoes: G.coracoes, almas: [G.almas || 0, almasPrecisa()], stats: G.stats, pensando: G.pensando, narracao: G.narracao, narra_n: G.narraN, audio: G.audio, dicas: (G.dicas || []).slice(-5), bombatom: G.bombatom || null, recorde: G.recorde, recorde_antigo: G.recordeAntigo, boosters: Object.entries(BOOSTERS).map(([id, d]) => ({ id, nome: d.nome, unlock: d.unlock, dur: d.dur, fixo: d.fixo || 0, por_horda: d.porHorda || 0, volta: d.porHorda ? voltaDoTom() : 0, cada: d.porHorda ? TOM_CADA : 0, cargas: G.boost.cargas[id] + (id === 'magia' && G.gratis ? 1 : 0), gratis: id === 'magia' && G.gratis ? 1 : 0, ativo: +Math.max(0, G.boost.ate[id] - G.time).toFixed(1) })), proxima: proximaHorda(), seguintes: [G.wave + 1, G.wave + 2].map(n => proximaHorda(n)),
     por_tipo: Object.fromEntries(Object.entries(G.porTipo).map(([k, v]) => [k, { ...v, dano: Math.round(v.dano), torres: G.towers.filter(t => t.type === k).length }])),
     grid: { cols: COLS, rows: ROWS, cell: CS, spawn: SPAWN, exit: EXIT, ...robotico() }, path: p, path_steps: Math.max(0, p.length - 1), queue_restante: G.queue.length, vazou: G.vazou || 0,
-    towers: (apoia(), G.towers).map(t => ({ apoio: t.ap ? { vel: t.ap.vel, perf: t.ap.perf, ouro: t.ap.ouro, alc: t.ap.alc, dano: t.ap.dano || 0 } : null, brado: +Math.max(0, (t.bradoAte || 0) - G.time).toFixed(1), alc: t.alc, vel: t.vel, perf: t.perf, ouro: t.ouro, cristal: t.cristal, cobre: t.cobre || 0, ganhou: t.ganhou || 0, dupla: parDe.get(t.id) || null, id: t.id, type: t.type, suga: t.suga, fraco: t.fraco, maldDura: t.maldDura, maldDef: t.maldDef, maldCd: t.maldCd, alvos: t.alvos, fura: t.fura, slow: t.slow, col: t.c, row: t.r, lvl: t.lvl, estagio: ESTAGIOS[t.type][t.lvl], xp: Math.floor(t.xp), range: Math.round(t.range * (1 + (t.ap ? t.ap.alc : 0))), empurra: t.empurra, dmg: casa1(t.dmg), rate: t.rate, aoe: t.aoe, fundidas: t.fundidas, spec: t.spec, cam: t.cam || null, grau: t.grau || 0, grau_custo: t.cam && t.grau < 5 ? precoDoGrau(t) : null, grau_trava: t.cam && t.grau < 5 ? motivoCaminho(t, null) : null, cam_troca: t.cam ? Math.round((t.gastoCam || 0) * .5) : null, topo: noTopo(t) && !t.mae, nuvem: t.nuvem > G.time ? t.debuff : null, maestria: t.maestria || 0, absorvido: t.bonus.dps, perfura: t.perfura || 0, mae: !!t.mae, mae_falta: faltaParaMae(t), mae_leva: faltaParaMae(t)?.length === 0 ? alcanceDaMae(t).length : 0, vizinhas_iguais: cabem(t).length, vizinhas_total: vizinhas(t).length, off: t.off > G.time, down: t.down > G.time, kills: t.kills, venda: Math.floor(t.spent * 0.7), dano: Math.round(t.dano), ...proximo(t) })),
+    towers: (apoia(), G.towers).map(t => { const perto = pertoDe(t), lado = vizinhas(t, perto), falta = faltaParaMae(t, perto); return { apoio: t.ap ? { vel: t.ap.vel, perf: t.ap.perf, ouro: t.ap.ouro, alc: t.ap.alc, dano: t.ap.dano || 0 } : null, brado: +Math.max(0, (t.bradoAte || 0) - G.time).toFixed(1), alc: t.alc, vel: t.vel, perf: t.perf, ouro: t.ouro, cristal: t.cristal, cobre: t.cobre || 0, ganhou: t.ganhou || 0, dupla: parDe.get(t.id) || null, id: t.id, type: t.type, suga: t.suga, fraco: t.fraco, maldDura: t.maldDura, maldDef: t.maldDef, maldCd: t.maldCd, alvos: t.alvos, fura: t.fura, slow: t.slow, col: t.c, row: t.r, lvl: t.lvl, estagio: ESTAGIOS[t.type][t.lvl], xp: Math.floor(t.xp), range: Math.round(t.range * (1 + (t.ap ? t.ap.alc : 0))), empurra: t.empurra, dmg: casa1(t.dmg), rate: t.rate, aoe: t.aoe, fundidas: t.fundidas, spec: t.spec, cam: t.cam || null, grau: t.grau || 0, grau_custo: t.cam && t.grau < 5 ? precoDoGrau(t) : null, grau_trava: t.cam && t.grau < 5 ? motivoCaminho(t, null) : null, cam_troca: t.cam ? Math.round((t.gastoCam || 0) * .5) : null, topo: noTopo(t) && !t.mae, nuvem: t.nuvem > G.time ? t.debuff : null, maestria: t.maestria || 0, absorvido: t.bonus.dps, perfura: t.perfura || 0, mae: !!t.mae, mae_falta: falta, mae_leva: falta?.length === 0 ? alcanceDaMae(t).length : 0, vizinhas_iguais: cabem(t, lado).length, vizinhas_total: lado.length, off: t.off > G.time, down: t.down > G.time, lerda: t.lento > G.time, kills: t.kills, venda: Math.floor(t.spent * 0.7), dano: Math.round(t.dano), ...proximo(t) }; }),
     zombies: G.zombies.map(z => ({ cubo: z.cubo > G.time, antigelo: !!z.antigelo, purifica: !!z.purifica, limpando: !!(z.purifica && z.limpando), bicho: z.bicho || null, tracos: z.car || null, miudo: !!z.miudo, agouro: !!z.agouro, queima: !!(z.queima && z.queima.ate > G.time), noar: noAr(z), janela: z.janela > G.time, semMagia: !!z.semMagia, cansado: cansaco(z) > 1, id: z.id, kind: z.kind, sub: !!z.sub, necro: !!z.necro, louco: !!z.louco, lote: z.lote, bi: z.bi, nome: z.especie ? NOVOS[z.especie].nome : z.purifica ? 'Purificador' : z.necro ? 'Ressuscitador' : (z.sub ? 'Sub ' : '') + criatura(z.lote, z.bi)[0], ...chefeNaTela(z), filho: !!z.filho, imune: z.imune, invis: !!z.invis, casca: !!z.p.arm || temTraco(z, 'couraca') || z.p.placas > 0, cristais: z.cristais ? z.cristais.size : 0, lento: z.slowF < 1, soprado: z.vento > G.time + 1.9, maldito: z.maldito > G.time, rachado: z.defAte > G.time, sugado: z.sugado > G.time, res: z.res, hp: vidaNaTela(z.hp), maxhp: vidaNaTela(z.maxhp), x: Math.round(z.x), y: Math.round(z.y), col: Math.floor(z.x / CS), row: Math.floor(z.y / CS), resto_px: Math.round(z.aereo ? passosAereos(z) * Math.max(0, p.length - 1) * CS : z.voa ? restoAte(z) : G.D[z.tr][z.tc] * CS), voa: !!z.voa, aereo: !!z.aereo, bonus: !!z.bonus, foge: z.bonus ? +(DOURADO_T - z.voo).toFixed(1) : null, preso: G.boost.ate.quarentena > G.time && isolavel(z), premio: z.premio || null, passo: z.passo || null, isca: ehIsca(z), puxando: ehIsca(z) ? G.towers.filter(t => t.isca).length : 0 })),
     ajuste: nova() ? AJUSTE : null, tower_defs: Object.fromEntries(Object.entries(TOWERS).map(([k, d]) => [k, { ...ajustada(d, nova() ? AJUSTE[k] : undefined), liberada: aberta(k), xp_abre: XP_LOJA[k], comprada: comprada(k), ...prontaNaTela(k), evo_comprada: !G.loja || G.liberadas.includes(k + '+') }])), events: G.events.filter((e, i) => e.type !== 'shot' || i >= G.events.length - 40), log: G.log.slice(-40) };
 }

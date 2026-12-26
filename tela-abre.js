@@ -5,7 +5,7 @@
   // ---------- abertura: uma vez por visita; nas telas da live não entra. ?abertura mostra de novo, ?abertura=1200 congela nesse instante (para fotografar)
   const pedida = busca.has('abertura'), parada = busca.get('abertura') ? +busca.get('abertura') : null; let vista = false;
   try { vista = !!sessionStorage.getItem('labirinton-abriu'); sessionStorage.setItem('labirinton-abriu', '1'); } catch (e) {}
-  if (pedida || false && !vista && !busca.has('live') && !busca.has('vertical')) {
+  if (pedida || !vista && !busca.has('live') && !busca.has('vertical')) {
     // [quadro da folha, x, y, lado] em pé e deitado, na medida --u; bichos do fundo para a frente
     const TORRES = [[0, 3, 0, 31, 3, 0, 24], [1, 34, 0, 31, 27, 0, 24], [2, 66, 0, 31, 51, 0, 24], [3, 3, 27, 31, 75, 0, 24], [4, 34, 27, 31, 99, 0, 24], [5, 66, 27, 31, 123, 0, 24]];
     const BICHOS = [[1, -3, 78, 40, 6, 45, 34], [4, 65, 81, 37, 113, 45, 30], [0, -1, 98, 44, 29, 46, 38], [2, 59, 98, 44, 84, 46, 38], [3, 27, 88, 47, 57, 45, 37]];
@@ -19,7 +19,7 @@
 #abre p{left:0;right:0;top:calc(var(--u)*78);margin:0;text-align:center;font-size:calc(var(--u)*5);font-weight:700;color:#cfe3d8}
 @media (orientation:landscape){#abre{--u:min(.66vw,1.18vh)}#abre .palco{width:calc(var(--u)*150);height:calc(var(--u)*82)}#abre :is(.ab-t,.ab-b){left:calc(var(--X)*var(--u));top:calc(var(--Y)*var(--u));width:calc(var(--L)*var(--u));height:calc(var(--L)*var(--u))}#abre h1{top:calc(var(--u)*22)}#abre p{top:calc(var(--u)*40.5)}}
 @keyframes ab-some{to{opacity:0;visibility:hidden}}@keyframes ab-nome{from{opacity:0;transform:scale(.7)}60%{opacity:1;transform:scale(1.05)}to{opacity:1;transform:none}}@keyframes ab-ton{0%{transform:none}40%{transform:scale(1.16) rotate(-3deg)}to{transform:none}}@keyframes ab-surge{from{opacity:0}to{opacity:1}}
-@keyframes ab-torre{from{opacity:0;transform:translateY(-45%) scale(.8)}65%{opacity:1;transform:translateY(5%) scale(1.03,.95)}to{opacity:1;transform:none}}@keyframes ab-vem{from{opacity:0;transform:translateY(-55%) scale(.35)}25%{opacity:1}to{opacity:1;transform:none}}@keyframes ab-passo{to{transform:translateX(-100%)}}
+@keyframes ab-torre{from{opacity:0;transform:translateY(-45%) scale(.8)}65%{opacity:1;transform:translateY(5%) scale(1.03,.95)}to{opacity:1;transform:none}}@keyframes ab-vem{from{opacity:0;transform:translateY(30%) scale(.35)}25%{opacity:1}to{opacity:1;transform:none}}@keyframes ab-passo{to{transform:translateX(-100%)}}
 #abre.vai{animation:ab-some .3s ${DURA - 300}ms ease-in both}#abre h1{animation:ab-nome .5s ease-out both}#abre p{animation:ab-surge .4s .45s both}#abre.vai h1 b{animation:ab-ton .45s 1.5s ease-in-out both}
 #abre.arte .ab-t{animation:ab-torre .42s calc(150ms + var(--i)*80ms) ease-out both}#abre.arte .ab-b{animation:ab-vem .85s calc(620ms + var(--i)*110ms) cubic-bezier(.2,.7,.3,1) both}#abre.arte .ab-b i{animation:ab-passo .62s steps(8) infinite}
 @media (prefers-reduced-motion:reduce){#abre.vai{animation-duration:.01s;animation-delay:1.6s}#abre :is(h1,p),#abre.vai h1 b,#abre.arte .ab-b i{animation:none}#abre.arte :is(.ab-t,.ab-b){animation:none;opacity:1}}
@@ -35,21 +35,29 @@
 
   // ---------- instalar e tela cheia
   const TELA = '(display-mode: fullscreen),(display-mode: standalone),(display-mode: minimal-ui)', noApp = navigator.standalone === true || !document.fullscreenElement && matchMedia(TELA).matches;
-  let convite = null; const botoes = [], podeCheia = !noApp && !!document.fullscreenEnabled;
-  const mostra = () => { for (const [b, tipo] of botoes) if (tipo === 'instala') b.hidden = noApp || !convite; else { b.hidden = !podeCheia; b.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; } };
+  let convite = null, guardado = null; // guardado: null = ainda não se sabe
+  const botoes = [], notas = [], podeCheia = !noApp && !!document.fullscreenEnabled;
+  const mostra = () => { for (const [b, tipo] of botoes) if (tipo === 'instala') b.hidden = noApp || !convite; else { b.hidden = !podeCheia; b.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; }
+    for (const n of notas) { n.hidden = guardado === null || !noApp && !convite; n.textContent = guardado ? 'Já dá para jogar sem internet. As falas e músicas que ainda não tocaram neste aparelho ficam de fora até a internet voltar.' : 'O jogo ainda não está guardado neste aparelho: por enquanto, só abre com internet.'; } };
   const instala = async () => { const c = convite; if (!c) return; convite = null; mostra(); await c.prompt(); }; // cada convite só serve uma vez: o navegador manda outro se a pessoa recusar
   const cheia = () => { const p = document.fullscreenElement ? document.exitFullscreen() : raiz.requestFullscreen({ navigationUI: 'hide' }); if (p) p.catch(() => {}); };
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; mostra(); });
-  addEventListener('appinstalled', () => { convite = null; mostra(); });
+  addEventListener('appinstalled', () => { convite = null; mostra(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }); // pede para o navegador não limpar as partidas nem o jogo quando faltar espaço
   document.addEventListener('fullscreenchange', mostra);
   function poe(onde, antes) {
     if (!onde) return; const l = [['cheia', cheia, '⛶ Tela cheia'], ['instala', instala, '📲 Instalar o jogo']].map(([tipo, faz, txt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-app ' + tipo; b.textContent = txt; b.hidden = true; b.onclick = faz; botoes.push([b, tipo]); return b; });
     if (antes) antes.before(...l); else onde.append(...l);
   }
-  document.head.insertAdjacentHTML('beforeend', '<style>.bt-app[hidden]{display:none!important}#abertura .cx{position:relative}html #abertura button.bt-app{min-height:62px;padding:6px 14px;font-size:21px;background:#22344a}html.vertical #abertura button.bt-app{font-size:34px}html.deitado #abertura button.bt-app{position:absolute;top:10px;font-size:20px;margin:0}.deitado #abertura .cheia{left:12px}.deitado #abertura .instala{right:12px}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.bt-app[hidden],.nota-app[hidden]{display:none!important}#abertura .nota-app{margin:8px 0;font-size:18px;color:#cfe3d8}.vertical #abertura .nota-app{font-size:28px}#abertura .cx{position:relative}html #abertura button.bt-app{min-height:62px;padding:6px 14px;font-size:21px;background:#22344a}html.vertical #abertura button.bt-app{font-size:34px}html.deitado #abertura button.bt-app{position:absolute;top:10px;font-size:20px;margin:0}.deitado #abertura .cheia{left:12px}.deitado #abertura .instala{right:12px}</style>');
   document.addEventListener('DOMContentLoaded', () => {
     const c = document.querySelector('#abertura .cx'); poe(c, c && c.querySelector('small'));
+    if (c) { const n = document.createElement('p'); n.className = 'nota-app'; n.hidden = true; notas.push(n); const s = c.querySelector('small'); if (s) s.before(n); else c.append(n); }
     poe(document.querySelector('#menu .grade') || document.querySelector('#topo .row.opina')); mostra();
   });
-  if (location.protocol === 'https:' && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // o jogo se guarda no aparelho para abrir sem internet (sw.js). Só começa depois de a página carregar, para não disputar a rede com ela
+  if (location.protocol === 'https:' && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) {
+    const sw = navigator.serviceWorker, liga = () => { sw.register('sw.js').catch(() => {}); sw.ready.then(r => r.active.postMessage('guardado?')).catch(() => {}); };
+    sw.addEventListener('message', e => { if (e.data && 'guardado' in e.data) { guardado = e.data.guardado; mostra(); } });
+    if (document.readyState === 'complete') liga(); else addEventListener('load', liga);
+  }
 })();

@@ -1,6 +1,6 @@
 // Efeitos: partículas, riscos (tiros, raios, elos), ondas no chão, colunas de luz, barras e selos.
 // Tudo em lote: cada tipo de efeito é um único desenho para a placa de vídeo, não importa quantos sejam.
-import { T, uni, PI2 } from './kit.js?v=67311adf96';
+import { T, uni, PI2 } from './kit.js?v=fab1c5f6fb';
 const hex = {}; const cor = c => hex[c] || (hex[c] = new T.Color(c));
 const instAttr = (g, nome, n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nome, a); return a; };
 const plano = () => { const g = new T.InstancedBufferGeometry(), p = new T.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); return g; };
@@ -110,6 +110,7 @@ export class Selos {
     cel('max', g => { g.beginPath(); g.roundRect(-60, -33, 120, 66, 18); g.fillStyle = '#ffd43b'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a3300'; g.stroke(); texto(g, 'MAX', 52, '#241a00', 4); });
     for (let n = 1; n <= 5; n++) cel('g' + n, g => { g.beginPath(); g.roundRect(-60, -24, 120, 48, 22); g.fillStyle = '#0b1015'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#f4f8fc'; g.stroke(); for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(-42 + i * 21, 0, 8, 0, PI2); g.fillStyle = i < n ? '#ffd43b' : '#3b4754'; g.fill(); } });
     cel('nuvem', g => { disco(g, '#2b1757', '#b197fc'); texto(g, '☁', 78, '#e5dbff', 0); });
+    cel('lerda', g => { disco(g, '#0b3a5e', '#74c0fc'); texto(g, '½', 88, '#e7f5ff', 4); }); // atira na metade do ritmo
     cel('antigelo', g => { disco(g, '#e7f5ff', '#1c7ed6'); g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = '#1c7ed6'; g.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3, c = Math.cos(a) * 34, d = Math.sin(a) * 34; g.moveTo(-c, -d); g.lineTo(c, d); } g.stroke(); g.lineWidth = 15; g.strokeStyle = '#f03e3e'; g.beginPath(); g.moveTo(-36, 36); g.lineTo(36, -36); g.stroke(); });
     cel('semmagia', g => { g.beginPath(); g.moveTo(0, -56); g.lineTo(48, -36); g.lineTo(42, 20); g.lineTo(0, 57); g.lineTo(-42, 20); g.lineTo(-48, -36); g.closePath(); g.fillStyle = '#e8d9ff'; g.fill(); g.lineWidth = 9; g.strokeStyle = '#5f3dc4'; g.stroke(); texto(g, 'M', 62, '#5f3dc4', 2); g.lineCap = 'round'; g.lineWidth = 13; g.strokeStyle = '#f03e3e'; g.beginPath(); g.moveTo(-34, 34); g.lineTo(34, -34); g.stroke(); }); // à prova de magia
     cel('maldito', g => { disco(g, '#5f1f7a', '#e599f7'); texto(g, '↺', 84, '#ffffff', 2); });

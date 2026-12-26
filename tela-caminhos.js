@@ -43,7 +43,7 @@
     const parado = S.phase !== 'running' && S.humano && !S.desafio && !(S.mapa && S.mapa.forma);
     return `<h3>Dificuldade</h3><div class="tcx">${Object.entries(NIVEL).map(([k, n]) => `<button data-tc="nivel" data-n="${k}" class="${S.nivel === k ? 'on' : ''}" ${parado ? '' : 'disabled'}>${n}</button>`).join('')}</div>${S.extras && S.extras.duro ? '<small>Difícil: bichos com mais vida que no Normal, e a partida começa com 10 vidas em vez de 20.</small>' : ''}${parado ? '' : S.desafio ? '<small> No desafio do dia é sempre Normal.</small>' : S.mapa && S.mapa.forma ? '<small> É a do tabuleiro escolhido no começo.</small>' : '<small> Muda entre uma horda e outra.</small>'}
       ${mapas(S)}
-      ${S.oferenda ? `<h3>Oferenda do mundo</h3><div>Uma vez por mundo: 10% do caixa por uma carga.</div><div class="tcx">${S.boosters.filter(b => !b.por_horda && !b.fixo).map(b => `<button data-tc="oferenda" data-b="${b.id}" ${S.humano && b.cargas < 3 ? '' : 'disabled'}>${b.nome}</button>`).join('')}</div>` : ''}`;
+      ${S.oferenda ? `<h3>Oferenda do mundo</h3><div>Uma vez por mundo: uma carga por <b>$${L.num(S.oferenda)}</b> (10% do caixa ou do que a horda paga, o que for maior).</div><div class="tcx">${S.boosters.filter(b => !b.por_horda && !b.fixo).map(b => `<button data-tc="oferenda" data-b="${b.id}" ${S.humano && b.cargas < 3 && S.money >= S.oferenda ? '' : 'disabled'}>${b.nome}</button>`).join('')}</div>` : ''}`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-tc]'); if (!b || !L || b.disabled) return; e.preventDefault(); e.stopPropagation(); const d = b.dataset, id = +d.id;

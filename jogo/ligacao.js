@@ -1,6 +1,6 @@
 // Fala com a simulação (motor.js), que roda num worker, e guarda a partida no aparelho.
-import { comEspera } from './pensador.js?v=67311adf96';
-const w = new Worker(new URL('../motor.js?v=67311adf96', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
+import { comEspera } from './pensador.js?v=fab1c5f6fb';
+const w = new Worker(new URL('../motor.js?v=fab1c5f6fb', import.meta.url), { type: 'module' }), espera = new Map(); let n = 0;
 // o desafio do dia abre pelo endereço (?desafio) e guarda em chaves próprias: a partida normal não é lida nem escrita enquanto ele está aberto
 export const DESAFIO = new URLSearchParams(location.search).has('desafio'), hoje = () => new Date().toLocaleDateString('sv');
 const TRES = ['partida', 'guardada', 'bloco'], chave = k => 'labirinton-' + (DESAFIO && (TRES.includes(k) || k === 'vez' || k.startsWith('recusada-')) ? 'desafio-' : '') + k;
@@ -21,7 +21,8 @@ export const guarda = { le(k) { try { return localStorage.getItem(chave(k)); } c
   if (['partida', 'guardada', 'campanha', 'espaco'].includes(k) && this.le('bloco')) { this.tira('bloco'); if (grava()) { dispatchEvent(new CustomEvent('sem-lugar', { detail: 'bloco' })); return true; } } dispatchEvent(new CustomEvent('sem-lugar', { detail: k })); return false; }, tira(k) { try { localStorage.removeItem(chave(k)); } catch (e) {} } };
 export function trocaDesafio(abre) { const u = new URL(location.href); if (abre) u.searchParams.set('desafio', '1'); else u.searchParams.delete('desafio'); location.assign(u); }
 w.onmessage = ({ data }) => { if (data.salva) { guarda.poe('partida', data.salva); return; } if (data.ponto) { guarda.poe('guardada', data.ponto); return; } if (data.campanha) { guarda.poe('campanha', data.campanha); return; } if (data.bloco !== undefined) { guarda.poe('bloco', data.bloco); return; } const f = espera.get(data.n); espera.delete(data.n); if (f) f(data.r); };
-w.onerror = e => { document.getElementById('falha').textContent = 'O jogo não conseguiu começar neste navegador. Atualize o navegador e tente de novo. (' + (e.message || 'worker') + ')'; };
+w.onerror = e => { if (!e.message) return window.NAO_BAIXOU(); document.getElementById('falha').textContent = 'O jogo não conseguiu começar neste navegador. Atualize o navegador e tente de novo. (' + e.message + ')'; };
+export const guardaFunciona = () => { const sim = crua('teste', '1'); some('teste'); return sim; };
 let andando = false; // a tela pede o estado desde o primeiro quadro: até a partida estar aberta, o pedido espera aqui, senão volta um erro no lugar da partida
 let abriu; const aberta = new Promise(r => { abriu = r; }), manda = (q, d) => new Promise(r => { if (q === 'ativa') andando = d; espera.set(++n, r); w.postMessage({ n, q, d }); });
 export const motor = (q, d) => q === 'inicio' || q === 'confere' ? manda(q, d) : aberta.then(() => manda(q, d));

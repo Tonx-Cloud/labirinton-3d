@@ -1,24 +1,24 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=67311adf96';
-import { criaImagem } from './imagem.js?v=67311adf96';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=67311adf96';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=67311adf96';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=67311adf96';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=67311adf96';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=67311adf96';
-import { som, somEvolucao, ligarSom } from './som.js?v=67311adf96';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera } from './ligacao.js?v=67311adf96';
-import { materialUnico } from './kit.js?v=67311adf96';
-import { POSES } from './pensador.js?v=67311adf96';
-import { comEspera } from './pensador.js?v=67311adf96';
-import { criaEstatua } from './estatua.js?v=67311adf96';
-import { criaPainel } from './painel.js?v=67311adf96';
-import { criaParidade } from './paridade.js?v=67311adf96';
-import './falas.js?v=67311adf96';
-import './locutor.js?v=67311adf96';
-import './estilo.js?v=67311adf96';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=67311adf96';
-import { volumeFala, abaixa } from './som.js?v=67311adf96';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI } from './kit.js?v=fab1c5f6fb';
+import { criaImagem } from './imagem.js?v=fab1c5f6fb';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=fab1c5f6fb';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=fab1c5f6fb';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=fab1c5f6fb';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho } from './chefes3d.js?v=fab1c5f6fb';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca } from './efeitos.js?v=fab1c5f6fb';
+import { som, somEvolucao, ligarSom } from './som.js?v=fab1c5f6fb';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona } from './ligacao.js?v=fab1c5f6fb';
+import { materialUnico } from './kit.js?v=fab1c5f6fb';
+import { POSES } from './pensador.js?v=fab1c5f6fb';
+import { comEspera } from './pensador.js?v=fab1c5f6fb';
+import { criaEstatua } from './estatua.js?v=fab1c5f6fb';
+import { criaPainel } from './painel.js?v=fab1c5f6fb';
+import { criaParidade } from './paridade.js?v=fab1c5f6fb';
+import './falas.js?v=fab1c5f6fb';
+import './locutor.js?v=fab1c5f6fb';
+import './estilo.js?v=fab1c5f6fb';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=fab1c5f6fb';
+import { volumeFala, abaixa } from './som.js?v=fab1c5f6fb';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -132,6 +132,8 @@ function eventoNovo(e, t, x, z) {
   else if (e.type === 'escudo') { som('gelo'); C.treme(.18); fx.part.estouro(x, 1.3, z, 34, ['#4fe3ff', '#ffffff', '#1c9bd6'], { vel: 4.2, sobe: 1.4, grav: -7, vida: .9, tam: .2 }); fx.chao.onda(x, z, .3, 2.6, '#4fe3ff', .7, { esp: .25 }); }
   else if (e.type === 'choca') { if (o) o.choca = t + e.dura / Math.max(1, S.speed); }
   else if (e.type === 'desova') { som('cospe'); fx.part.estouro(x, VOO, z, 16, e.tipo === 'vespa' ? ['#ffd21f', '#ffffff'] : ['#ff6b4a', '#ffd21f'], { vel: 2.2, vida: .6 }); }
+  else if (e.type === 'rola') { som('push'); fx.part.estouro(x, .2, z, 8, '#8d7f70', { brilho: 0, chato: 1, vel: 1.6, grav: 0, vida: .6, tam: .3, alfa: .5 }); }
+  else if (e.type === 'bate') { som('push'); C.treme(.12); fx.chao.onda(x, z, .2, 1.4, '#74c0fc', .6, { esp: .2 }); fx.part.estouro(x, .4, z, 10, ['#8b93a1', '#5d636e'], { vel: 2, sobe: 1.4, grav: -8, vida: .7, tam: .15, brilho: 0 }); }
   else if (e.type === 'refaz') { som('constroi'); fx.chao.onda(x, z, .2, 1.1, '#7dffa5', .7); fx.coluna.nova(x, z, '#7dffa5', .4, 2); }
 }
 // a casa em que o Barão Mola vai cair: alvo vermelho que fecha conforme a hora chega
@@ -286,7 +288,7 @@ function cabeNaTela(d, px, py) {
 
 // ---------- memória entre um estado e outro ----------
 const torres = new Map(), bichos = new Map(); let tiros = [], fusoes = [], pulos = [], ultimoPoll = 0, lidoEm = 0, passo = .1, seenLog = 0, seenEv = 0, kills = 0, fria = 0, quente = 0;
-const noAlto = d => d && (d.fase === 'voo' || d.fase === 'lancado');
+const noAlto = d => d && (d.fase === 'voo' || d.fase === 'lancado'), rolando = d => d && (d.fase === 'vai' || d.fase === 'volta');
 const casaXZ = (c, r) => [c - 10.5, r - 6.5];
 function novoJogo() { rotaAnt = ''; rotaAviso = null; limpaOitavo(); torres.clear(); bichos.clear(); tiros = []; fusoes = []; seenLog = seenEv = 0; mortos = []; gestos.zera(); sel = troca = mae = raio = null; estilhas = []; cuspes = []; pragas = []; falas.calar(); paridade.zera(); el('log').textContent = ''; painel.limpa(); primeiro = true; }
 
@@ -321,7 +323,7 @@ function lendo() {
     else if (e.type === 'coracao') { som('coracao'); C.tela.vida.value = .45; texto('+1 ♥ ROUBADO', x, 1.4, z, '#ff8fab', 'gde', 2.2); fx.part.estouro(x, .5, z, 26, ['#ff4d6d', '#ffd0dc'], { vel: 1.8, sobe: 1.8, grav: .6, vida: 1.2, tam: .16 }); fx.chao.onda(x, z, .2, 1.4, '#ff4d6d', .8); }
     else if (e.type === 'maldicao') { som('maldicao'); pragas.push({ o: torres.get(e.tower), x: X(e.x1), z: Z(e.y1), x2: x, z2: z, t0: t }); }
     else if (e.type === 'cuspe') { som('cospe'); cuspes.push({ x, z, x2: X(e.x2), z2: Z(e.y2), lote: e.lote, bi: e.bi, novo: e.especie, t0: t }); }
-    else if (['mira', 'pula', 'pousa', 'esmaga', 'quica', 'escudo', 'choca', 'desova', 'refaz'].includes(e.type)) eventoNovo(e, t, x, z);
+    else if (['mira', 'pula', 'pousa', 'esmaga', 'quica', 'escudo', 'choca', 'desova', 'refaz', 'rola', 'bate'].includes(e.type)) eventoNovo(e, t, x, z);
     else if (e.type === 'aula') { som('evolui'); fx.chao.onda(x, z, .4, e.r / 40, '#ffd43b', 1.2, { esp: .3 }); fx.coluna.nova(x, z, '#ffd43b', .6, 3.6); fx.part.estouro(x, .5, z, 34, ['#ffd43b', '#ffffff'], { vel: 3, sobe: 1.4, vida: 1 }); texto('+XP em ' + e.n + ' torres', x, 1.5, z, '#ffe98a', 'gde', 2.2); }
     else if (e.type === 'premio') { som(e.id); epico('+1 ' + e.nome.toUpperCase() + '!', '#ffd43b'); fx.part.estouro(x, VOO, z, 40, ['#ffd43b', '#ffffff'], { vel: 3.2, vida: 1 }); }
     else if (e.type === 'fugiu') texto('O VOADOR ESCAPOU', x, 1.2, z, '#c9d6e4', '', 2);
@@ -345,7 +347,7 @@ function lendo() {
     vistos.add(d.id); const x = X(d.x), z = Z(d.y); let b = bichos.get(d.id);
     if (!b) { bichos.set(d.id, b = { x, z, ax: x, az: z, dx: 1, dz: 0, clarao: 0, fase: Math.random() * 6, nasceu: t, lento: 0, ciclo: Math.random() * 20, andando: 1, dor: 0, rabo: 0, doeu: 0 }); }
     else if (d.soprado && !b.d.soprado) { b.soprado = t + .55; for (let i = 0; i < 3; i++) { const o = (i - 1) * .22; fx.part.uma(b.x + o, .3, b.z + o, (x - b.x) * 2.5, .5, (z - b.z) * 2.5, '#ffd3e2', { vida: .5, grav: 0, tam: .16 }); } }
-    else if (!b.voo && !noAlto(d) && !noAlto(b.d) && Math.hypot(x - b.bx, z - b.bz) > 1.9 + S.speed * .12) { fx.part.estouro(b.x, .4, b.z, 16, ['#8ef0ff', '#ffffff'], { vel: 1.6 }); fx.risco.n < 800 && relampagos.push([b.x, .4, b.z, x, .4, z, '#8ef0ff', t + .35]); b.x = x; b.z = z; fx.part.estouro(x, .4, z, 16, ['#8ef0ff', '#ffffff'], { vel: 1.6 }); }
+    else if (!b.voo && !noAlto(d) && !noAlto(b.d) && !rolando(d) && !rolando(b.d) && Math.hypot(x - b.bx, z - b.bz) > 1.9 + S.speed * .12) { fx.part.estouro(b.x, .4, b.z, 16, ['#8ef0ff', '#ffffff'], { vel: 1.6 }); fx.risco.n < 800 && relampagos.push([b.x, .4, b.z, x, .4, z, '#8ef0ff', t + .35]); b.x = x; b.z = z; fx.part.estouro(x, .4, z, 16, ['#8ef0ff', '#ffffff'], { vel: 1.6 }); }
     if (b.d && d.hp < b.d.hp) { b.clarao = Math.min(.55, .2 + (b.d.hp - d.hp) / d.maxhp); if (t - b.doeu > .3) { b.doeu = t; b.dor = 1; } } // encolhe e fecha o olho, sem virar tremedeira no tiro contínuo
     if (b.d && b.d.casca && !d.casca) fx.part.estouro(x, .4, z, 18, ['#dfe6ee', '#8b97a5'], { vel: 2.6, vida: .8, tam: .15, brilho: 0, grav: -7 });
     if (b.d && b.d.imune && !d.imune) fx.part.estouro(x, .4, z, 10, '#8fd0ff', { vel: 1.8, vida: .4 });
@@ -445,6 +447,7 @@ function desenhaTorres(t, dt, turbo) {
     if (d.next_upgrade_xp) fx.barra.poe(bx, by, bz, .58, .115, d.xp / d.next_upgrade_xp, pronta ? (Math.sin(t * 7) > 0 ? '#ffffff' : '#ffc400') : '#38c9e6');
     if (setas.has(id)) { const [i, j] = lado(.27, -.2); fx.selo.poe('evo', i, .55 + .04 * Math.sin(t * 5), j, .42); } // só evolução: fusão quase sempre dá
     if (d.spec) { const [i, j] = lado(-.27, -.2); fx.selo.poe(d.spec, i, .42, j, .34); }
+    if (d.lerda && !d.off && !d.nuvem) fx.selo.poe('lerda', o.x, .5, o.z, .38);
     if (d.nuvem) { fx.chao.poe(o.x, .06, o.z, .45, '#845ef7', .9, 0, .1); fx.selo.poe('nuvem', o.x, .55, o.z, .36); }
     if (d.cam) { const c = TELACAM.cor(d), [i, j] = lado(.14, -.34); if (minha) fx.chao.poe(o.x, .045, o.z, .36, c, .9, 0, .07); fx.selo.poe('g' + d.grau, i, .42, j, minha ? .46 : .28, minha ? 1 : .7); }
     else if (d.next_upgrade_cost == null && !d.mae && minha) { const [i, j] = lado(.14, -.3); fx.selo.poe('max', i, .4, j, .44); }
@@ -497,9 +500,11 @@ function desenhaBichos(t, dt, gelado) {
       else if (d.fase === 'tonto') { p.y = 0; p.rz = Math.sin(t * 7) * .3; p.ry = Math.sin(t * 3) * .5; }
       if (d.cai) marcaDoPulo(d, t, b);
     }
+    const gira3 = rolando(d); if (gira3) b.volta = (b.volta || 0) + v / raioB; else if (b.volta) b.volta = 0; // Tatu-bolão: o corpo gira conforme a distância rolada
+    if (gira3) { p.y = p.rx = p.rz = p.ry = 0; p.sx = p.sz = 1; p.sy = .94; } else if (d.rumo && d.fase === 'mira') { p.y = 0; p.sy = .8 + .02 * Math.sin(t * 30); p.sx = p.sz = 1.1; for (let i = 0; i < 3; i++) { const q = 1.1 + .55 * i, [mx, mz] = d.rumo; for (const s of [-1, 1]) fx.risco.poe(b.x + mx * q - mz * s * .3, .5, b.z + mz * q + mx * s * .3, b.x + mx * (q + .3), .5, b.z + mz * (q + .3), '#74c0fc', .12, .95 - .2 * i, 1.4); } }
     const g = gestos.pose(b, d, p, t, dt, raioB);
     const y = (voo ? voo.y : 0) + l.chao * esc * p.sy + .03 + p.y * (d.voa || necro || chefe ? .35 : 1) + (d.voa ? VOO + .1 * Math.sin(t * 3 + b.fase) : necro ? .25 + .1 * Math.sin(t * 2.4) : soprado ? .12 : novo === 'mola' ? b.alto + 2.5 * (1 - nasce) ** 2 : chefe ? 1.05 + .16 * Math.sin(t * 2.4) + 2.5 * (1 - nasce) ** 2 : altura(b.x, b.z));
-    const yaw = RUMO + rumo * .6 + p.ry + (voo ? voo.giro : soprado ? t * 13 : 0), incx = p.rx + desce * .12 * corre + (voo ? voo.giro * .6 : 0), incz = p.rz - rumo * (.08 + .12 * corre) + (soprado ? .35 : 0), bx = b.x - b.dx * .1 * dor, bz = b.z - b.dz * .1 * dor;
+    const rx3 = gira3 ? b.volta * desce : 0, rz3 = gira3 ? -b.volta * rumo : 0, yaw = RUMO + (gira3 ? 0 : rumo * .6) + p.ry + (voo ? voo.giro : soprado ? t * 13 : 0), incx = p.rx + rx3 + desce * .12 * corre + (voo ? voo.giro * .6 : 0), incz = p.rz + rz3 - rumo * (.08 + .12 * corre) + (soprado ? .35 : 0), bx = b.x - b.dx * .1 * dor, bz = b.z - b.dz * .1 * dor;
     b.y = y; b.esc = esc; b.yaw = yaw;
     b.rabo += (Math.max(-2.1, Math.min(2.1, Math.atan2(rumo, desce) - rumo * .6)) - b.rabo) * Math.min(1, dt * 5); // a cauda fica para trás de quem anda
     monta(bx, y, bz, incx, yaw, incz, esc * p.sx, esc * p.sy, esc * p.sz);
@@ -893,6 +898,7 @@ inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
     const cx = el('abertura').querySelector('.cx'), z = el('zera'), segue = b.onclick; cx.querySelector('ul').hidden = true; b.textContent = DESAFIO ? '▶ Começar o de hoje' : '▶ Começar outra partida';
     b.onclick = () => poeDeLado('partida') ? segue() : el('falha').textContent = 'Não há lugar no aparelho para guardar a partida antiga. Nada foi apagado.'; z.hidden = false; z.textContent = '↻ Tentar de novo'; z.onclick = () => location.reload();
   }
+  el('falha').textContent = guardaFunciona() ? '' : 'Este navegador não deixa o jogo guardar nada: dá para jogar, mas a partida se perde ao fechar. Costuma ser janela anônima ou bloqueio de dados de sites.';
   const espera = (lado || []).filter(x => x.motivo).length; for (const x of (lado || []).filter(x => !x.motivo).slice(0, 2)) { const r = document.createElement('button'); r.className = 'recupera'; r.textContent = `↩ Recuperar a partida da horda ${x.horda}`; r.onclick = async () => { if (!await recupera(x.q, nova)) el('falha').textContent = 'Não há lugar no aparelho para trocar de partida. Nada foi apagado.'; }; el('outro').after(r); }
   if (espera && !recusa) { const p = document.createElement('p'); p.className = 'espera'; p.textContent = espera === 1 ? 'Há 1 partida antiga guardada que esta versão não abre. Ela não foi apagada.' : `Há ${espera} partidas antigas guardadas que esta versão não abre. Elas não foram apagadas.`; el('falha').before(p); }
   const outro = el('outro'); outro.hidden = false; outro.textContent = DESAFIO ? '↩ Voltar para a minha partida' : '🎯 Desafio do dia'; outro.onclick = () => window.TROCA_DESAFIO(!DESAFIO);
@@ -903,12 +909,12 @@ inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
 });
 window.LAB = { C, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=67311adf96'); // botão de detalhes da horda
+import('./previsao.js?v=fab1c5f6fb'); // botão de detalhes da horda
 
 // o aparelho não aceitou guardar: avisa na hora e, se continuar, a cada 2 minutos
 let avisouLugar = -1e9; addEventListener('sem-lugar', ({ detail }) => { if (detail !== 'guardada' && performance.now() - avisouLugar < 120000) return; avisouLugar = performance.now(); setTimeout(() => aviso(detail === 'guardada' ? 'Não coube no aparelho: continua valendo a salva anterior' : detail === 'bloco' ? 'Pouco lugar no aparelho: a volta à horda da derrota não ficou guardada' : 'Sem lugar no aparelho: a partida de agora NÃO está sendo guardada'), 300); });
 
-import('./recolher.js?v=67311adf96'); // celular deitado: recolher os painéis
-import('./camera.js?v=67311adf96'); // câmera no bicho da frente
-import('./cardhorda.js?v=67311adf96'); // card da horda no celular em pé
-import('./tutorial.js?v=67311adf96'); // primeira partida: três flechas e o play
+import('./recolher.js?v=fab1c5f6fb'); // celular deitado: recolher os painéis
+import('./camera.js?v=fab1c5f6fb'); // câmera no bicho da frente
+import('./cardhorda.js?v=fab1c5f6fb'); // card da horda no celular em pé
+import('./tutorial.js?v=fab1c5f6fb'); // primeira partida: três flechas e o play
