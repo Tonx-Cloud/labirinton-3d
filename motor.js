@@ -1,16 +1,16 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=aad61ae244';
-import './lotes.js?v=aad61ae244';
-import './antidotos.js?v=aad61ae244';
-import './carac.js?v=aad61ae244';
-import './caminhos.js?v=aad61ae244';
-import './guia.js?v=aad61ae244';
-import './mapas.js?v=aad61ae244';
-import { reorganiza } from './magia.js?v=aad61ae244';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=aad61ae244';
-import { caminho as rota } from './improvisa.js?v=aad61ae244';
+import './torres.js?v=730f8badae';
+import './lotes.js?v=730f8badae';
+import './antidotos.js?v=730f8badae';
+import './carac.js?v=730f8badae';
+import './caminhos.js?v=730f8badae';
+import './guia.js?v=730f8badae';
+import './mapas.js?v=730f8badae';
+import { reorganiza } from './magia.js?v=730f8badae';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=730f8badae';
+import { caminho as rota } from './improvisa.js?v=730f8badae';
 const { TOWERS, ESTAGIOS, LOTES, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais
@@ -82,7 +82,7 @@ const BOMBA_TIRA = [.4, .15], VITAMINA_DA = 5, duraBooster = id => BOOSTERS[id].
 const isolavel = z => z.kind === 'chefe' || !!z.sub; // quem a Quarentena segura
 // bombatom:inicio
 // uma carga a cada TOM_CADA hordas, contando da que libera, sem acumular
-const TOM_CADA = 1, voltaDoTom = (n = G.wave + (G.phase === 'running' ? 1 : 0)) => { const de = BOOSTERS.tom.unlock; return n <= de ? de : de + Math.ceil((n - de) / TOM_CADA) * TOM_CADA; };
+const TOM_CADA = 10, voltaDoTom = (n = G.wave + (G.phase === 'running' ? 1 : 0)) => { const de = BOOSTERS.tom.unlock; return n <= de ? de : de + Math.ceil((n - de) / TOM_CADA) * TOM_CADA; };
 // BOMBATOM: o booster mais forte do jogo. Elimina todo mundo que está no mapa, sem olhar vida, escudo, imunidade nem casco de entrada.
 // Quem se divide ou solta filhote ao morrer cai junto com os filhotes (por isso a volta só para com o mapa vazio), e quem foi cuspido e ainda está no ar também. Quem ainda não entrou continua vindo.
 function bombatom() {
@@ -440,7 +440,7 @@ const alivio = n => n <= 80 ? 1 : 1 - .0425 * (n - 80);
 // DURO_CURVA e DURO_FIM em 1 dão a curva cheia do Normal no Difícil; medido com 10 vidas, o jogador simples perdia a partida entre a 22 e a 26, então ficou o mesmo desconto de antes
 const VIDAS_DURO = 10, DURO_CURVA = .75, DURO_FIM = .75;
 // O automático faz uma torre mãe quando usa 3 ou mais boosters numa horda, quando só restam 3 ou menos, ou quando perde muitas vidas
-// (5 ou mais numa horda, ou fica com menos da metade). A Bombatom fica fora da conta porque recarrega toda horda; "restam" só vale depois que todos os boosters abriram.
+// (5 ou mais numa horda, ou fica com menos da metade). A Bombatom fica fora da conta porque recarrega sozinha; "restam" só vale depois que todos os boosters abriram.
 // Um pedido por gatilho: enquanto o mesmo aperto continua, não pede de novo.
 const APERTO = { usou: 3, restam: 3, vidas: 5 };
 function apertou() {

@@ -1,6 +1,6 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=aad61ae244';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=aad61ae244';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=730f8badae';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=730f8badae';
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
