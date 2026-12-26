@@ -1,25 +1,25 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=8a118e7d9b';
-import { criaImagem } from './imagem.js?v=8a118e7d9b';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=8a118e7d9b';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=8a118e7d9b';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=8a118e7d9b';
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=8a118e7d9b';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=8a118e7d9b';
-import { som, somEvolucao, ligarSom } from './som.js?v=8a118e7d9b';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=8a118e7d9b';
-import { criaFundo } from './fundo.js?v=8a118e7d9b';
-import { materialUnico } from './kit.js?v=8a118e7d9b';
-import { POSES } from './pensador.js?v=8a118e7d9b';
-import { comEspera } from './pensador.js?v=8a118e7d9b';
-import { criaEstatua } from './estatua.js?v=8a118e7d9b';
-import { criaPainel } from './painel.js?v=8a118e7d9b';
-import { criaParidade } from './paridade.js?v=8a118e7d9b';
-import './falas.js?v=8a118e7d9b';
-import './locutor.js?v=8a118e7d9b';
-import './estilo.js?v=8a118e7d9b';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=8a118e7d9b';
-import { volumeFala, abaixa } from './som.js?v=8a118e7d9b';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=12bd6dba16';
+import { criaImagem } from './imagem.js?v=12bd6dba16';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=12bd6dba16';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=12bd6dba16';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=12bd6dba16';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=12bd6dba16';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=12bd6dba16';
+import { som, somEvolucao, ligarSom } from './som.js?v=12bd6dba16';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=12bd6dba16';
+import { criaFundo } from './fundo.js?v=12bd6dba16';
+import { materialUnico } from './kit.js?v=12bd6dba16';
+import { POSES } from './pensador.js?v=12bd6dba16';
+import { comEspera } from './pensador.js?v=12bd6dba16';
+import { criaEstatua } from './estatua.js?v=12bd6dba16';
+import { criaPainel } from './painel.js?v=12bd6dba16';
+import { criaParidade } from './paridade.js?v=12bd6dba16';
+import './falas.js?v=12bd6dba16';
+import './locutor.js?v=12bd6dba16';
+import './estilo.js?v=12bd6dba16';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=12bd6dba16';
+import { volumeFala, abaixa } from './som.js?v=12bd6dba16';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -46,9 +46,9 @@ function poePrevia(tipo, x, z, ok, lvl = 0) {
 }
 function desenhaEscolha(t) {
   if (rotaAviso && t < rotaAviso.ate) linhaDaRota(rotaAviso.p, rotaAviso.cor, Math.min(.85, (rotaAviso.ate - t) * 1.2));
-  if (!hov || !podeMexer() || S.over || !C.dentro(hov.c, hov.r) || ocup.has(hov.r * 22 + hov.c)) return;
+  if (!hov || !podeMexer() || S.over || !C.dentro(hov.c, hov.r) || ocup.has(hov.r * 22 + hov.c) || window.TABULEIROS.veda(S.mapa?.forma, hov.c, hov.r)) return;
   const [x, z] = casaXZ(hov.c, hov.r), c = hov.ok == null ? '#ffffff' : hov.ok ? '#51ff7a' : '#ff5a5a';
-  fx.chao.poe(x, .05, z, .5, c, .4, 4); fx.chao.poe(x, .06, z, .5, c, 1, 2); fx.topo.poe(x, .2, z, S.tower_defs[pick].range / 40, c, .7, 3); poePrevia(pick, x, z, hov.ok !== false, (S.tower_defs[pick].pronta || 1) - 1);
+  fx.chao.poe(x, .05, z, .5, c, .4, 4); fx.chao.poe(x, .06, z, .5, c, 1, 2); fx.topo.poe(x, .2, z, S.tower_defs[pick].range / 40 * (window.TABULEIROS.alto(S.mapa?.forma, hov.c, hov.r) ? 1 + window.TABULEIROS.MORRO : 1), c, .7, 3); poePrevia(pick, x, z, hov.ok !== false, (S.tower_defs[pick].pronta || 1) - 1);
   if (hov.rota) linhaDaRota(hov.rota, '#ffd43b', .75); if (hov.fecha) linhaDaRota(S.path, '#ff4040', .9);
 }
 const C = criaCena(el('c'), V), cena = C.cena;
@@ -67,7 +67,7 @@ function ondaFina(x, z, r, c, fila = 'poder') {
   f.push(t + .45); fx.chao.onda(x, z, .3, r, c, .45, { tipo: 5, esp: .07, forca: .55 });
 }
 let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
-const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=8a118e7d9b').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
+const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=12bd6dba16').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
 window.LOCUTOR.campoNome(document.getElementById('comeca') || document.getElementById('volumes')); // na abertura do celular; no PC, dentro do menu
 let dtq = .016; const paridade = criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, chance: n => chance(n, dtq) });
 
@@ -774,7 +774,7 @@ function clica(e) {
     const de = troca, r = cv.getBoundingClientRect(), [w, H] = C.dims, x = (e.clientX - r.left) / r.width * w, y = (e.clientY - r.top) / r.height * H; const [ax, ay] = C.projeta(-.5, .75, 0), [bx, by] = C.projeta(.5, .75, 0); let com = null, vaga = null, perto = Math.max(20, Math.hypot(bx - ax, by - ay) * .8);
     for (const d of S.towers) { const [c, l] = casaXZ(d.col, d.row), [px, py] = C.projeta(c, .75, l), q = Math.hypot(px - x, py - y); if (q < perto) { perto = q; com = d.id; } }
     // casa vazia vale quando o toque caiu mais perto do chão dela que de qualquer torre
-    const v = casaDe(e); if (v && C.dentro(v.c, v.r) && !S.towers.some(d => d.col === v.c && d.row === v.r)) { const [px, py] = C.projeta(v.c - 10.5, .05, v.r - 6.5); if (com == null || Math.hypot(px - x, py - y) < perto) vaga = v; }
+    const v = casaDe(e); if (v && C.dentro(v.c, v.r) && !window.TABULEIROS.veda(S.mapa?.forma, v.c, v.r) && !S.towers.some(d => d.col === v.c && d.row === v.r)) { const [px, py] = C.projeta(v.c - 10.5, .05, v.r - 6.5); if (com == null || Math.hypot(px - x, py - y) < perto) vaga = v; }
     troca = null; pintaTroca(); if (vaga) joga({ type: 'troca', id: de, col: vaga.c, row: vaga.r }); else if (com != null && com !== de) joga({ type: 'troca', id: de, com }); return;
   }
   const h = casaDe(e); if (!h || !C.dentro(h.c, h.r)) { sel = null; painel.solta(); return; } const hit = S.towers.find(t => t.col === h.c && t.row === h.r); if (hit) { painel.solta(); sel = hit.id; return; }
@@ -913,12 +913,12 @@ inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
 });
 window.LAB = { C, bichos, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=8a118e7d9b'); // botão de detalhes da horda
+import('./previsao.js?v=12bd6dba16'); // botão de detalhes da horda
 
 // o aparelho não aceitou guardar: avisa na hora e, se continuar, a cada 2 minutos
 let avisouLugar = -1e9; addEventListener('sem-lugar', ({ detail }) => { if (detail !== 'guardada' && performance.now() - avisouLugar < 120000) return; avisouLugar = performance.now(); setTimeout(() => aviso(detail === 'guardada' ? 'Não coube no aparelho: continua valendo a salva anterior' : detail === 'bloco' ? 'Pouco lugar no aparelho: a volta à horda da derrota não ficou guardada' : 'Sem lugar no aparelho: a partida de agora NÃO está sendo guardada'), 300); });
 
-import('./recolher.js?v=8a118e7d9b'); // celular deitado: recolher os painéis
-import('./camera.js?v=8a118e7d9b'); // câmera no bicho da frente
-import('./cardhorda.js?v=8a118e7d9b'); // card da horda no celular em pé
-import('./tutorial.js?v=8a118e7d9b'); // primeira partida: três flechas e o play
+import('./recolher.js?v=12bd6dba16'); // celular deitado: recolher os painéis
+import('./camera.js?v=12bd6dba16'); // câmera no bicho da frente
+import('./cardhorda.js?v=12bd6dba16'); // card da horda no celular em pé
+import('./tutorial.js?v=12bd6dba16'); // primeira partida: três flechas e o play

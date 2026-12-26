@@ -1,6 +1,9 @@
 // Cenário: câmera, luz, arena de pedra, caminho iluminado, portões e o acabamento da imagem (brilho, contraste, vinheta).
-import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=8a118e7d9b';
-import { TEMAS, cenarioDaHorda } from './temas.js?v=8a118e7d9b';
+import { T, Obra, M, mat, luz, uni, materialUnico, Lote, caixa, semente, PI, PI2, CALMO } from './kit.js?v=12bd6dba16';
+import { TEMAS, cenarioDaHorda } from './temas.js?v=12bd6dba16';
+import { montaEspecial, FUNDO } from './especiais3d.js?v=12bd6dba16';
+import { montaRota, arRota, TEMAS_ROTA } from './rota3d.js?v=12bd6dba16';
+Object.assign(TEMAS, TEMAS_ROTA);
 
 export const QUALIDADES = {
   alta: { nome: 'Alta', pixel: 1, amostras: 4, cadaSombra: 2, sombra: 2048, brilho: true, particulas: 1 },
@@ -38,23 +41,26 @@ export function criaCena(canvas, emPe = false) {
   // jan = janela em jogo dentro da grade de 22 x 14; o mapa pequeno é um pedaço do meio, e o mundo não muda de lugar quando ele cresce
   const jan = { c0: 0, r0: 0, c1: COLS - 1, r1: ROWS - 1 }, x0 = () => jan.c0 - 10.5, x1 = () => jan.c1 - 10.5, z0 = () => jan.r0 - 6.5, z1 = () => jan.r1 - 6.5;
   // forma = tabuleiro da campanha (mapas.js); porta = linha da entrada e da saída, que muda com ele
-  let forma = null; const gate = { e: 6, s: 7 }, { pedra, vazio: semNada } = window.TABULEIROS;
+  let forma = null, especial = null, ar = null; const gate = { e: 6, s: 7 }, { pedra, vazio: semNada, sinal } = window.TABULEIROS; // especial = mapa desenhado à mão: cenário fixo e obstáculos próprios
   const aberto = (c, r) => (c === jan.c0 && r === gate.e) || (c === jan.c1 && r === gate.s), foraDaqui = (c, r) => c < jan.c0 || r < jan.r0 || c > jan.c1 || r > jan.r1, muro = (c, r) => !foraDaqui(c, r) && (c === jan.c0 || r === jan.r0 || c === jan.c1 || r === jan.r1 || pedra(forma, c, r) && !semNada(forma, c, r)) && !aberto(c, r);
-  const tochas = [], acende = () => { tochas.length = 0; for (const c of [3, 8, 13, 18]) if (c > jan.c0 && c < jan.c1) tochas.push([c - 10, z0()]); for (const z of [-3, 3]) for (const [x, g] of [[x0(), gate.e], [x1(), gate.s]]) if (Math.abs(z - (g - 6.5)) > 1.8) tochas.push([x, z]); }; acende(); // tocha não entra no arco
+  const tochas = [], acende = () => { tochas.length = 0; if (especial && especial.rota) return; for (const c of [3, 8, 13, 18]) if (c > jan.c0 && c < jan.c1) tochas.push([c - 10, z0()]); for (const z of [-3, 3]) for (const [x, g] of [[x0(), gate.e], [x1(), gate.s]]) if (Math.abs(z - (g - 6.5)) > 1.8) tochas.push([x, z]); }; acende(); // tocha não entra no arco
   const vazio = new T.InstancedBufferAttribute(new Float32Array(4), 4);
   const peca = (obra, material, pai) => { const m = new T.InstancedMesh(obra.fim().setAttribute('inst', vazio), material, 1); m.setMatrixAt(0, new T.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; pai.add(m); return m; };
   function arena() {
+  if (especial && especial.rota) { const o = new Obra(); montaRota(o, especial, K); return peca(o, unico, cena); } // rota fixa: moldura, chão e terreno próprios
   const estatico = new Obra(), TIJOLO = K.tijolo; // claro e escuro por casa, para contar colunas e linhas de relance
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (muro(c, r)) {
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (muro(c, r) && !(especial && sinal(forma, c, r))) { // obstáculo de mapa especial tem desenho próprio
     estatico.caixa(.975, .5, .975, mat(TIJOLO[(r + c) % 2], .82, 0), { pos: [c - 10.5, .25, r - 6.5], ao: .4 }, .045); // um bloco só por casa: sem degrau nem emenda no meio
   }
   // torres de canto e tochas
   for (const [x, z] of [[x0(), z0()], [x1(), z0()], [x0(), z1()], [x1(), z1()]]) { estatico.cil(.6, .68, .85, mat(K.canto[0], .85), { pos: [x, .42, z] }, 10); estatico.cil(.7, .64, .18, mat(K.canto[1], .75), { pos: [x, .9, z] }, 10); for (let i = 0; i < 6; i++) estatico.caixa(.2, .2, .2, mat(K.canto[1], .8), { pos: [x + Math.cos(i * PI / 3) * .56, 1.06, z + Math.sin(i * PI / 3) * .56], rot: [0, -i * PI / 3, 0] }); K.enfeite?.(estatico, x, z); }
   for (const [x, z] of tochas) { estatico.cil(.13, .07, .34, M.acoEsc, { pos: [x, .66, z] }, 8); estatico.toro(.14, .025, M.ouro, { pos: [x, .82, z], rot: [PI / 2, 0, 0] }, 12); for (let i = 0; i < 3; i++) estatico.cone(.1 - i * .02, .3 + i * .05, luz(K.chama[i], 2 + i * .5), { pos: [x, .98 + i * .03, z], fx: [0, .02, 0, 0] }, 7); }
-  // plataforma
-  const larg = x1() - x0() + 1, fundura = z1() - z0() + 1;
-  estatico.caixa(larg + .7, .5, fundura + .7, mat(K.base[0], .6, .3), { pos: [0, -.31, 0] }, .12); estatico.caixa(larg + 1.1, .5, fundura + 1.1, mat(K.base[1], .5, .5), { pos: [0, -.72, 0] }, .15);
-  for (const s of [-1, 1]) { estatico.caixa(larg + .9, .07, .07, luz(K.base[2], 1.3), { pos: [0, -.42, s * (fundura / 2 + .42)] }, .01); estatico.caixa(.07, .07, fundura + .9, luz(K.base[2], 1.3), { pos: [s * (larg / 2 + .42), -.42, 0] }, .01); }
+  // plataforma; nos mapas especiais ela desce, para caber o barranco da água e da lava
+  const larg = x1() - x0() + 1, fundura = z1() - z0() + 1, desce = especial ? FUNDO : 0;
+  if (especial) montaEspecial(estatico, forma, (c, r) => sinal(forma, c, r), [jan.c0, jan.r0, jan.c1, jan.r1]);
+  if (especial) for (let r = jan.r0; r <= jan.r1; r++) for (let c = jan.c0; c <= jan.c1; c++) if (!sinal(forma, c, r)) estatico.caixa(1, FUNDO, 1, mat(K.base[0], .9), { pos: [c - 10.5, -.11 - FUNDO / 2, r - 6.5] }, .01); // sob a muralha de fora
+  estatico.caixa(larg + .7, .5, fundura + .7, mat(K.base[0], .6, .3), { pos: [0, -.31 - desce, 0] }, .12); estatico.caixa(larg + 1.1, .5, fundura + 1.1, mat(K.base[1], .5, .5), { pos: [0, -.72 - desce, 0] }, .15);
+  for (const s of [-1, 1]) { estatico.caixa(larg + .9, .07, .07, luz(K.base[2], 1.3), { pos: [0, -.42 - desce, s * (fundura / 2 + .42)] }, .01); estatico.caixa(.07, .07, fundura + .9, luz(K.base[2], 1.3), { pos: [s * (larg / 2 + .42), -.42 - desce, 0] }, .01); }
   return peca(estatico, unico, cena);
   }
   let pedraArena = arena();
@@ -138,7 +144,7 @@ export function criaCena(canvas, emPe = false) {
   // ---------- piso: uma laje por casa; as do caminho ficam mais claras ----------
   const piso = new T.InstancedMesh(caixa(.972, .12, .972, .03), new T.MeshLambertMaterial(), COLS * ROWS); piso.receiveShadow = true; piso.frustumCulled = false;
   const corPiso = [], alvoPiso = [], tomPiso = [], m4 = new T.Matrix4(), c0 = new T.Color();
-  const assoalha = () => { for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); m4.makeTranslation(c - 10.5, -.06 + (muro(c, r) ? 0 : (rnd() - .5) * .012), r - 6.5); if (foraDaqui(c, r) || semNada(forma, c, r)) m4.makeScale(0, 0, 0); piso.setMatrixAt(i, m4); } piso.instanceMatrix.needsUpdate = true; }; assoalha();
+  const assoalha = () => { for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); m4.makeTranslation(c - 10.5, -.06 + (muro(c, r) ? 0 : (rnd() - .5) * .012), r - 6.5); if (foraDaqui(c, r) || semNada(forma, c, r) || especial && sinal(forma, c, r) === '~') m4.makeScale(0, 0, 0); piso.setMatrixAt(i, m4); } piso.instanceMatrix.needsUpdate = true; }; assoalha();
   for (let i = 0; i < COLS * ROWS; i++) { const c = i % COLS, r = Math.floor(i / COLS); tomPiso.push(.98 + rnd() * .04); const b = new T.Color(K.piso[(c + r) % 2 ? 0 : 1]).multiplyScalar(tomPiso[i]); corPiso.push(b); alvoPiso.push(b.clone()); piso.setColorAt(i, b); }
   cena.add(piso);
 
@@ -173,7 +179,7 @@ export function criaCena(canvas, emPe = false) {
     if (indo) { indo.t = Math.min(1, indo.t + dt / 1.4); const q = indo.t, k = q * q * (3 - 2 * q); hx = indo.hx + (indo.ax - indo.hx) * k; hz = indo.hz + (indo.az - indo.hz) * k; medeCantos(); if (regiao) enquadra(regiao); pedraArena.position.y = -.7 * (1 - k) ** 2; renderer.shadowMap.needsUpdate = true; if (q === 1) indo = null; }
     if (abre !== alvoAbre) { abre = alvoAbre ? Math.min(1, abre + dt * pressa / .45) : Math.max(0, abre - dt / .6); }
     if (PORTA === 'some') sumida = alvoAbre && abre === 1 ? Math.min(1, sumida + dt * pressa / .35) : !alvoAbre ? Math.max(0, sumida - dt / .3) : sumida;
-    poePorta(); andaSetas();
+    poePorta(); andaSetas(); if (ar) { ar.g.visible = Q.particulas > .2; ar.anda(); }
     if (uCam.uNovo.value < 1) uCam.uNovo.value = Math.min(1, uCam.uNovo.value + dt * .9);
     if (pisoVivo > 0) { pisoVivo--; for (let i = 0; i < alvoPiso.length; i++) { piso.getColorAt(i, c0); c0.lerp(alvoPiso[i], pisoVivo ? .12 : 1); piso.setColorAt(i, c0); } piso.instanceColor.needsUpdate = true; }
   }
@@ -354,10 +360,10 @@ export function criaCena(canvas, emPe = false) {
     const cor = chaoDe; chaoDe = undefined; mundo(cor); if (!chave) { lajes.forEach((l, i) => { alvoPiso[i].copy(corPiso[i]); }); pisoVivo = 1; }
     renderer.shadowMap.needsUpdate = true;
   }
-  const horda = n => poeCenario(cenarioDaHorda(n));
+  const horda = n => poeCenario(especial ? especial.tema : cenarioDaHorda(n)); // o mapa especial não muda de cenário
   // muda a janela em jogo. anima = o mapa cresceu agora: a câmera se afasta e a muralha nova sobe do chão
   function area([c0, r0, c1, r1], anima, qual = null) {
-    if (qual === forma && c0 === jan.c0 && r0 === jan.r0 && c1 === jan.c1 && r1 === jan.r1) return; Object.assign(jan, { c0, r0, c1, r1 }); forma = qual; const T = window.TABULEIROS.POR[qual]; gate.e = T ? T.e : 6; gate.s = T ? T.s : 7; acende();
+    if (qual === forma && c0 === jan.c0 && r0 === jan.r0 && c1 === jan.c1 && r1 === jan.r1) return; Object.assign(jan, { c0, r0, c1, r1 }); forma = qual; const T = window.TABULEIROS.POR[qual]; especial = T && T.desenho ? T : null; if (ar) { cena.remove(ar.g); ar.solta(); ar = null; } if (especial && especial.rota) { ar = arRota(especial.id, unico); cena.add(ar.g); } gate.e = T ? T.e : 6; gate.s = T ? T.s : 7; acende();
     cena.remove(pedraArena); pedraArena.geometry.dispose(); pedraArena.dispose(); pedraArena = arena();
     portais[0].position.x = x0(); portais[1].position.x = x1(); portais[0].position.z = gate.e - 6.5; portais[1].position.z = gate.s - 6.5; gravaCoordenadas(); assoalha(); renderer.shadowMap.needsUpdate = true;
     const ax = (c1 - c0 + 1) / 2, az = (r1 - r0 + 1) / 2; if (anima) indo = { t: 0, hx, hz, ax, az }; else { indo = null; hx = ax; hz = az; medeCantos(); if (regiao) enquadra(regiao); }

@@ -1,7 +1,7 @@
 // Tela de começo (nome, dificuldade, tabuleiro e torre pronta) e tela de vitória, iguais no 2D e no 3D.
 // Os tabuleiros moram no mapas.js; o que já foi vencido e ganho vem no estado (S.campanha). Aqui só se mostra e se escolhe.
 (function () {
-  const { medidas, vidas, LISTA, GRUPOS, POR, TAMANHOS, aberto, padrao, tamanhos, chave, META } = window.TABULEIROS, NOME = 'labirinton-nome', ESCOLHA = 'labirinton-comeco'; let L = null, grupo = 'normal', mapa = 'classico', levar = null, tam = 'cresce', ocupado = false, espacos = null, apagando = 0;
+  const { medidas, vidas, LISTA, GRUPOS, POR, TAMANHOS, aberto, trava: falta, padrao, tamanhos, chave, META } = window.TABULEIROS, NOME = 'labirinton-nome', ESCOLHA = 'labirinton-comeco'; let L = null, grupo = 'normal', mapa = 'classico', levar = null, tam = 'cresce', ocupado = false, espacos = null, apagando = 0;
   const le = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, poe = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
   // medidas para o quadro de 540 do celular, que encolhe para caber no aparelho: 66 aqui são uns 47 px no dedo
   document.head.insertAdjacentHTML('beforeend', `<style>
@@ -11,7 +11,7 @@
 #comeco .c-x{flex:none;width:66px;height:66px;padding:0;border-radius:12px;border:1px solid #50667f;background:#22344a;font-size:28px}
 #comeco .c-corpo{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:760px;margin:0 auto;padding:10px 14px}
 #comeco label{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:21px;font-weight:700;color:#f4f8fc}#comeco input{flex:1 1 0;min-width:0;height:62px;margin:0;padding:0 14px;border:2px solid #50667f;border-radius:12px;background:#111b28;color:#fff;font:700 23px system-ui,sans-serif}
-#comeco .c-niv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}#comeco .c-niv button{min-height:66px;padding:0;border:2px solid #3a4d63;border-radius:14px;background:#121d2a;font-size:23px;font-weight:800}#comeco .c-niv button.on{border-color:#ffd43b;background:#ffd43b;color:#1c1605}
+#comeco .c-niv{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}#comeco .c-niv button{grid-column:span 2}#comeco .c-niv button:nth-child(n+4){grid-column:span 3}#comeco .c-niv button{min-height:66px;padding:0;border:2px solid #3a4d63;border-radius:14px;background:#121d2a;font-size:20px;font-weight:800}#comeco .c-niv button.on{border-color:#ffd43b;background:#ffd43b;color:#1c1605}
 #comeco .c-tam{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}#comeco .c-tam button{min-width:0;min-height:64px;padding:0;border:2px solid #3a4d63;border-radius:14px;background:#121d2a;font-size:20px;font-weight:700}#comeco .c-tam button.on{border-color:#ffd43b;color:#ffd43b;background:#2b331d}#comeco .c-tam button{padding:6px 0;line-height:1.15}#comeco .c-tam :is(b,small){display:block;white-space:nowrap}#comeco .c-tam small{font-size:17px;font-weight:600;color:#dbe6f1}#comeco.largo .c-tam{grid-template-columns:repeat(2,1fr)}#comeco.largo .c-tam small{display:inline}#comeco.largo .c-tam small+small::before{content:' '}
 #comeco .c-ir{flex:none;min-height:62px;padding:0 14px;border-radius:12px;border:1px solid #50667f;background:#22344a;font-size:20px;font-weight:700}
 #comeco .c-lista{display:grid;gap:10px;align-content:start}#comeco.largo .c-corpo.c-lista{grid-template-columns:1fr 1fr;gap:10px}#comeco .c-esp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:92px;padding:10px;border:2px solid #5b7796;border-radius:16px;background:#1d2d42}#comeco .c-esp.on{border-color:#ffd43b}
@@ -33,17 +33,22 @@
   const largo = () => !document.documentElement.classList.contains('vertical') && innerWidth > innerHeight;
   // o tamanho que vale no tabuleiro: o escolhido, ou o padrão dele quando não existe ali
   const valeTam = id => tamanhos(id).includes(tam) ? tam : padrao(id), nomeTam = t => t === 'cresce' ? 'Cresce' : TAMANHOS[t].nome;
+  // cor de cada sinal do desenho dos mapas especiais: # e o obstáculo, ~ água ou lava, = passagem, ^ morro
+  const CORES = { pontes: { '#': '#1f4a2a', o: '#6f7a6c', '~': '#2f7fb0', '=': '#b98a4e' }, templo: { '#': '#a27a46', o: '#ecd29a', '=': '#2f9f96' }, serra: { '#': '#41586e', o: '#2f5c5e', '^': '#ffd86a' }, cratera: { '#': '#2a1d22', o: '#6b5a60', '~': '#e8540f', '=': '#8a6a68', '^': '#ffd86a' }, pantano: { '#': '#3a3128', o: '#b4b8bd', '~': '#2c6355', '=': '#8a7448' },
+    vale: { '#': '#8e9aa6', o: '#2f6b38', '*': '#a83e2e', '~': '#2f86b8', '=': '#c8a06a' }, ceu: { o: '#e88ab0', '*': '#f0e6d2', '~': '#8fbbe8', '=': '#efe2b4' }, praia: { o: '#3f8f45', '*': '#ee5a48', '~': '#2a94b0', '=': '#a5713f', '.': '#cdb27c' }, canion: { '#': '#7d3520', o: '#4f8a4a', '*': '#ead0a0', '=': '#e0c4a0', '.': '#b06a44' }, bosque: { '#': '#b04a90', o: '#8fd8ff', '*': '#7ff5e6', '~': '#4a86e0', '=': '#a7a3d0', '.': '#3a6470' } };
   // o recorte do tabuleiro na posição em que a pessoa vai jogar: em pé a entrada fica em cima, deitado fica à esquerda
   function mini(m, deitado, t) {
     const { c: dc, r: dr } = TAMANHOS[t] || TAMANHOS.g, casa = (POR[m.id + ':' + t] || m).casa, { e, s } = POR[m.id + ':' + t] || m, dentro = (c, r) => c > dc && c < 21 - dc && r > dr && r < 13 - dr;
     const q = 10, P = (c, r) => deitado ? [c * q, r * q] : [(13 - r) * q, c * q], quad = (c, r) => { const [x, y] = P(c, r); return `M${x + .6} ${y + .6}h8.8v8.8h-8.8z`; }; let d = '';
+    const cores = m.desenho && CORES[m.id], camadas = {};
+    if (cores) m.desenho.forEach((l, i) => [...l].forEach((x, j) => { if (x !== '.') camadas[x] = (camadas[x] || '') + quad(j + 1, i + 1); }));
     for (let r = 0; r < 14; r++) for (let c = 0; c < 22; c++) if (casa[r][c] && dentro(c, r)) d += quad(c, r);
-    return `<svg viewBox="0 0 ${deitado ? '220 140' : '140 220'}" aria-hidden="true"><path d="${d}" fill="#6f9a58"/><path d="${quad(dc, e)}" fill="#37e06b"/><path d="${quad(21 - dc, s)}" fill="#ff5a4a"/></svg>`;
+    return `<svg viewBox="0 0 ${deitado ? '220 140' : '140 220'}" aria-hidden="true"><path d="${d}" fill="${cores && cores['.'] || '#6f9a58'}"/>${Object.entries(camadas).map(([x, k]) => `<path d="${k}" fill="${cores[x]}"/>`).join('')}<path d="${quad(dc, e)}" fill="#37e06b"/><path d="${quad(21 - dc, s)}" fill="#ff5a4a"/></svg>`;
   }
   const nomeTorre = t => window.TOWERS[t].nome, relogio = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}h${String(m).padStart(2, '0')}` : `${m}min${String(s % 60).padStart(2, '0')}`; };
   const camp = () => (L.estado() || {}).campanha || { venceu: {}, premio: {}, recorde: {} }, temPartida = S => !!S && !S.desafio && (S.towers.length > 0 || S.wave > 1);
   const caixa = () => document.getElementById('comeco');
-  function primeiroAberto(g) { const v = camp().venceu, l = LISTA.filter(m => m.g === g && aberto(m.id, v)); return (l.find(m => !v[m.id]) || l[0]).id; } // o próximo a vencer
+  function primeiroAberto(g) { const v = camp().venceu, l = LISTA.filter(m => m.g === g && aberto(m.id, v)); return (l.find(m => !v[m.id]) || l[0] || LISTA.find(m => m.g === g)).id; } // o próximo a vencer
 
   // ---------- partidas guardadas ----------
   const ficha = n => espacos && espacos.lista.find(e => e.n === n), dia = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -79,8 +84,9 @@
       // na ordem em que a pessoa vê a tela: em pé o tabuleiro fica de comprido para baixo
       const lado = t => { const [a, l] = medidas(mapa, t); return deita ? `${a}×${l}` : `${l}×${a}`; }, t = b.dataset.t; b.innerHTML = `<b>${nomeTam(t)}</b>` + (!tem ? '<small>só no</small><small>Clássico</small>' : t === 'cresce' ? `<small>de ${lado('p')}</small><small>até ${lado('g')}</small>` : `<small>${lado(t)}</small><small>${medidas(mapa, t)[2]} casas</small>`); });
     dir.innerHTML = LISTA.filter(x => x.g === grupo).map(x => { const livre = aberto(x.id, C.venceu), feito = C.venceu[x.id]; return `<button data-m="${x.id}" aria-pressed="${x.id === mapa}" class="${x.id === mapa ? 'on' : ''}${livre ? '' : ' preso'}${feito ? ' feito' : ''}">${mini(x, deita, valeTam(x.id))}<b>${x.nome}</b>${feito ? '<em>✓</em>' : livre ? '' : '<em>🔒</em>'}</button>`; }).join('');
-    esq.querySelector('.c-diz').innerHTML = !ok ? `<b>${m.nome}</b> está fechado. Vença o chefe da horda ${META} em <b>${POR[m.antes].nome}</b> para abrir.`
-      : `<b>${m.nome}</b>: ${m.diz}. ${vale === 'cresce' ? 'Começa pequeno e cresce até ' + casas : nomeTam(vale) + ', ' + casas} casas.${rec ? ` Seu recorde neste tamanho: horda ${rec}.` : ''}<br>${v ? `Vencido ${v.vezes > 1 ? v.vezes + ' vezes' : 'uma vez'}, melhor tempo ${relogio(v.tempo)}. ` : ''}Vença a horda ${META} e ganhe: ${nomeTorre(m.premio.tipo)} no estágio ${m.premio.estagio}.`;
+    esq.querySelector('.c-tam').style.display = m.desenho ? 'none' : ''; // mapa especial tem um tamanho só
+    esq.querySelector('.c-diz').innerHTML = !ok ? `<b>${m.nome}</b> está fechado: ${falta(m.id, C.venceu)} para abrir.`
+      : `<b>${m.nome}</b>: ${m.diz}. ${vale === 'cresce' ? 'Começa pequeno e cresce até ' + casas : (m.desenho ? 'Tamanho fixo' : nomeTam(vale)) + ', ' + casas} casas.${rec ? ` Seu recorde neste tamanho: horda ${rec}.` : ''}<br>${v ? `Vencido ${v.vezes > 1 ? v.vezes + ' vezes' : 'uma vez'}, melhor tempo ${relogio(v.tempo)}. ` : ''}Vença a horda ${META} e ganhe: ${nomeTorre(m.premio.tipo)} no estágio ${m.premio.estagio}.`;
     const tenho = LISTA.filter(x => C.premio[x.id]); if (levar && !C.premio[levar]) levar = null;
     const fila = esq.querySelector('.c-levar'), rolou = fila.lastElementChild ? fila.lastElementChild.scrollLeft : 0;
     fila.innerHTML = tenho.length ? `<span>Levar torre pronta (usa uma vez):</span><div><button data-l="" class="${levar ? '' : 'on'}">Nenhuma</button>${tenho.map(x => `<button data-l="${x.id}" class="${levar === x.id ? 'on' : ''}">${nomeTorre(x.premio.tipo)} ${x.premio.estagio}</button>`).join('')}</div>` : ''; if (rolou) fila.lastElementChild.scrollLeft = rolou; // trocar a escolha não volta a fila ao começo

@@ -1,9 +1,9 @@
 // Robô que joga sozinho, sem labirinto decorado: cada casa é decidida na hora, olhando 1 jogada à frente.
 const PESO = { support: 4.5, mage: 3.8, cannon: 5, sniper: 4, push: 3.5, ice: 3, gun: 2, arrow: 1 };
 const PLANO = { dupla: true, mae: true, grupo: '', base: 8, ritmo: 3, fortes: 1.2, teto: 40, ordem: ['gun', 'ice', 'push', 'sniper', 'cannon', 'sniper', 'gun', 'cannon', 'sniper'], evoluiFlecha: 90, evoluiAntes: true, agrupa: 3, funde: true, forja: true, antidotos: { cada: 4, flechas: 12 } };
-import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=8a118e7d9b';
-import './antidotos.js?v=8a118e7d9b';
-import './caminhos.js?v=8a118e7d9b';
+import { escolhe, alongaPassos, caminho as rota } from './improvisa.js?v=12bd6dba16';
+import './antidotos.js?v=12bd6dba16';
+import './caminhos.js?v=12bd6dba16';
 const LABIRINTO_NOVO = 2500; // 100 flechas: o caixa que tem que existir antes de abrir o muro
 // a loja abre por XP: quem sabe o que está aberto é o motor
 const abriu = (J, tipo) => J.G.abertas ? J.G.abertas.includes(tipo) : J.G.wave >= J.TOWERS[tipo].unlock;
@@ -44,6 +44,8 @@ async function troca(J, a) {
 async function gasta(J, o = PLANO) {
   const andando = !!J.G.andando; // com a horda na rua não se move, não se funde e não se cria torre mãe
   J.vagas && J.vagas.clear(); // casa esvaziada por fusão volta a receber torre
+  // casas que o robô não usa: as que ficaram vagas por fusão e as de passagem dos mapas especiais
+  const vetadas = () => J.grid.veda?.length ? new Set([...(J.vagas || []), ...J.grid.veda]) : J.vagas, veda = k => !!vetadas()?.has(k);
   await J.act({ type: 'reconstroi', todas: 1 }); // torre que o Barão Mola esmagou volta antes de qualquer compra: custa uma parte do que valia
   // folego devolve o controle à tela de tempos em tempos; parar encerra a rodada quando o tempo de pensar acabou
   const folego = J.folego || (async () => {}), parar = J.parar || (() => false);
@@ -120,7 +122,7 @@ async function gasta(J, o = PLANO) {
     // torre no máximo em lugar fraco e casa vazia boa perto da rota: constrói uma flecha na vaga e troca as duas
     const vazias = [];
     for (let r = 1; r < mapa.length - 1; r++) for (let c = 1; c < mapa[r].length - 1; c++)
-      if (!mapa[r][c] && !recusadas.has(c + ',' + r) && !(J.vagas && J.vagas.has(c + ',' + r))) vazias.push([c, r]);
+      if (!mapa[r][c] && !recusadas.has(c + ',' + r) && !veda(c + ',' + r)) vazias.push([c, r]);
     const passos = J.caminho().length, ve = cobre;
     for (const t of s.filter(t => noTeto(t) && !t.mae && t.type !== 'support')) {
       await folego();
@@ -171,7 +173,7 @@ async function gasta(J, o = PLANO) {
     let pos = false;
     for (let fileiras = 0; fileiras < 15 && J.caminho().length - 1 < meta && J.G.towers.length < TETO(J); fileiras++) {
       if (parar()) break;
-      const parede = await alonga(J.G.occ, J.grid, J.vagas);
+      const parede = await alonga(J.G.occ, J.grid, vetadas());
       if (!parede) break;
       let n = 0;
       for (const casa of parede.casas) { if (J.G.money < J.TOWERS.arrow.cost || J.G.towers.length >= TETO(J) || !(await poe('arrow', casa))) break; n++; pos = true; }
@@ -365,8 +367,8 @@ async function gasta(J, o = PLANO) {
     }
     // estrutura do jogador: as casas são só as que a pessoa deixou, e nenhuma fica vaga
     const est = J.estrutura && J.estrutura();
-    const buracos = () => est.filter(([c, r]) => !J.G.occ[r][c] && !(J.vagas && J.vagas.has(c + ',' + r))).sort((a, b) => cobre(b, 120) - cobre(a, 120));
-    const vazio = () => est ? buracos()[0] || null : J.G.towers.length >= TETO(J) ? null : escolhe(J.G.occ, J.grid, Math.random, J.vagas);
+    const buracos = () => est.filter(([c, r]) => !J.G.occ[r][c] && !veda(c + ',' + r)).sort((a, b) => cobre(b, 120) - cobre(a, 120));
+    const vazio = () => est ? buracos()[0] || null : J.G.towers.length >= TETO(J) ? null : escolhe(J.G.occ, J.grid, Math.random, vetadas());
     if (est && buracos().length) {
       const vagas = buracos(), fortes = s.filter(t => t.type !== 'arrow').length, ordem = o.ordem.filter(t => abriu(J, t));
       let tipo = fortes < o.teto && ordem.length ? ordem[fortes % ordem.length] : 'arrow';
@@ -386,7 +388,7 @@ async function gasta(J, o = PLANO) {
         const vale = ([c, r]) => s.reduce((n, t) => n + (t.type !== 'support' && !apoiada(t.c, t.r) && Math.hypot(t.c - c, t.r - r) * 40 <= sd.range ? 1 + t.lvl / 2 + t.fundidas / 6 + (t.type === 'arrow' ? 0 : 1) + (noTeto(t) ? 2 : 0) : 0), 0);
         const opcoes = [];
         if (s.length < TETO(J) && !est) for (let r = 1; r < G.occ.length - 1; r++) for (let c = 1; c < G.occ[r].length - 1; c++)
-          if (!G.occ[r][c] && !recusadas.has(c + ',' + r) && !(J.vagas && J.vagas.has(c + ',' + r))) opcoes.push({ casa: [c, r] });
+          if (!G.occ[r][c] && !recusadas.has(c + ',' + r) && !veda(c + ',' + r)) opcoes.push({ casa: [c, r] });
         for (const t of s.filter(t => t.type === 'arrow' && !t.spec && t.fundidas <= 2 && muro(t))) opcoes.push({ casa: [t.c, t.r], sai: t });
         const melhor = opcoes.map(x => ({ ...x, v: vale(x.casa) })).sort((a, b) => b.v - a.v || !!a.sai - !!b.sai)[0];
         if (melhor && melhor.v >= 10) {
@@ -404,7 +406,7 @@ async function gasta(J, o = PLANO) {
       if (s.filter(t => t.type === 'mage').length < (o.magos ?? Math.min(4, 1 + Math.floor(Math.max(0, G.wave - md.unlock) / 8))) && G.money >= md.cost + preco('mage')) {
         const opcoes = [];
         if (s.length < TETO(J) && !est) for (let r = 1; r < G.occ.length - 1; r++) for (let c = 1; c < G.occ[r].length - 1; c++)
-          if (!G.occ[r][c] && !(J.vagas && J.vagas.has(c + ',' + r))) opcoes.push({ casa: [c, r] });
+          if (!G.occ[r][c] && !veda(c + ',' + r)) opcoes.push({ casa: [c, r] });
         for (const t of s.filter(t => t.type === 'arrow' && !t.spec && !t.fundidas && t.lvl <= 2 && !t.grau)) opcoes.push({ casa: [t.c, t.r], sai: t });
         const rotaM = J.caminho(), cedo = ([c, r]) => rotaM.reduce((n, [x, y], i) => n + (Math.hypot(x - c, y - r) * 40 <= md.range ? 1 - .8 * i / rotaM.length : 0), 0);
         const melhor = opcoes.filter(x => !recusadas.has(x.casa.join())).map(x => ({ ...x, v: cedo(x.casa) + (apoiada(...x.casa) ? 1 : 0) - (x.sai ? .5 : 0) })).sort((a, b) => b.v - a.v)[0];

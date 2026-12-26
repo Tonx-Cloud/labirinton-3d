@@ -4,7 +4,7 @@
 (function (raiz) {
   const COLS = 22, ROWS = 14;
   // estagio = o da torre que o mapa dá de prêmio
-  const GRUPOS = { facil: { nome: 'Fácil', estagio: 4 }, normal: { nome: 'Normal', estagio: 6 }, dificil: { nome: 'Difícil', estagio: 7 } };
+  const GRUPOS = { facil: { nome: 'Fácil', estagio: 4 }, normal: { nome: 'Normal', estagio: 6 }, dificil: { nome: 'Difícil', estagio: 7 }, especial: { nome: 'Especial', estagio: 7, nivel: 'normal' }, rota: { nome: 'Rota fixa', estagio: 6, nivel: 'normal' } };
   const PREMIOS = ['arrow', 'sniper', 'cannon', 'ice', 'mage', 'support']; // na ordem dos mapas de cada grupo
   const LISTA = [
     { id: 'serpentina', g: 'facil', nome: 'Serpentina', diz: 'Quatro salões, com passagens em lados trocados', tem: (c, r) => c === 5 || c === 15 ? r >= 10 : c === 10 ? r <= 3 : true, e: 3, s: 3 },
@@ -26,6 +26,148 @@
     { id: 'osso', g: 'dificil', nome: 'Osso', diz: 'Dois salões e um cabo de 3 casas', tem: (c, r) => c <= 4 || c >= 17 ? r >= 2 && r <= 11 : r >= 5 && r <= 7, e: 6, s: 6 },
     { id: 'taca', g: 'dificil', nome: 'Taça', diz: 'Largo na entrada, estreito até perto do fim', tem: (c, r) => c <= 7 ? Math.abs(r - 6.5) < 5 - Math.max(0, c - 4) : c <= 16 ? Math.abs(r - 6.5) < 2 : Math.abs(r - 6.5) < 3, e: 6, s: 7 },
   ];
+  // ---------- os 5 mapas especiais: desenhados à mão, tamanho fixo ----------
+  // 12 linhas (r = 1..12) de 20 casas (c = 1..20). . chão · # e o obstáculo (não passa nem constrói) · ~ líquido (idem)
+  // = passagem (o bicho anda, torre não entra) · ^ morro (constrói, e a torre alcança mais longe)
+  const MORRO = .25, ABRE_ESPECIAL = 3;
+  const ESPECIAIS = [
+    { id: 'pontes', nome: 'Rio das Pontes', tema: 'floresta', diz: 'O rio só se cruza pelas duas pontes, e nelas não se constrói', e: 6, s: 7, desenho: [
+      '........~~..........',
+      '.##.....~~......#...',
+      '..#.....==......##..',
+      '........~~..........',
+      '.........~~.........',
+      '.....o...~~....##...',
+      '....oo...~~....#....',
+      '.........~~.........',
+      '..........~~.....o..',
+      '..##......==....oo..',
+      '..#.......~~........',
+      '..........~~........'] },
+    { id: 'templo', nome: 'Templo em Ruínas', tema: 'deserto', diz: 'As paredes caídas já formam corredores; na praça de mosaico não se constrói', e: 3, s: 10, desenho: [
+      '....#...............',
+      '....#.........#.....',
+      '....#...###...#.....',
+      '....#..o....o.#.....',
+      '....#...====..#.....',
+      '........====........',
+      '........====........',
+      '.....#..====...#....',
+      '.....#.o....o..#....',
+      '.....#...###...#....',
+      '.....#.........#....',
+      '...............#....'] },
+    { id: 'serra', nome: 'Serra Gelada', tema: 'gelo', diz: 'Duas cristas de rocha e morros: torre no morro alcança 25% mais longe', e: 4, s: 9, desenho: [
+      '##....#...........##',
+      '#.....##...........#',
+      '.......#.^^.........',
+      '...^^..#......^^....',
+      '.......##..#........',
+      '........#..#........',
+      '........#..#......o.',
+      '..o.....#..##.......',
+      '..........^^#...^^..',
+      '.....^^.....#.......',
+      '#...........##.....#',
+      '##...........#....##'] },
+    { id: 'cratera', nome: 'Cratera', tema: 'vulcao', diz: 'A crosta corta a lava em linha reta: feche a boca dela e o bicho dá a volta', e: 7, s: 7, desenho: [
+      '##................##',
+      '#..................#',
+      '.......~~~~~~.......',
+      '...o..~~~~~~~~..o...',
+      '......~~~~~~~~......',
+      '......~~~^^~~~......',
+      '......========......',
+      '......~~~^^~~~......',
+      '......~~~~~~~~......',
+      '...o...~~~~~~...o...',
+      '#..................#',
+      '##................##'] },
+    { id: 'pantano', nome: 'Pântano da Névoa', tema: 'castelo', diz: 'Poças de lama furam as suas paredes: o bicho anda nelas e torre não entra', e: 8, s: 5, desenho: [
+      '~~~......==......~~~',
+      '~~....#.......#...~~',
+      '...==....#.......#..',
+      '...==.......==......',
+      '.#.......#..==......',
+      '.....==.....==..o...',
+      '..o..==..#.......==.',
+      '.........==......==.',
+      '....#....==...#.....',
+      '..==...........==...',
+      '~~==...#......#==.~~',
+      '~~~.......==.....~~~'] },
+  ];
+  for (const m of ESPECIAIS) LISTA.push({ ...m, g: 'especial', tem: (c, r) => '.=^'.includes(m.desenho[r - 1][c - 1]) });
+  // ---------- os 5 mapas de rota fixa: o bicho só anda na estrada (=) e a pessoa constrói ao lado ----------
+  // a estrada tem uma casa de largura e nunca encosta nela mesma; # o * são paisagem, ~ é água ou céu. O que muda nas regras está em trilho (abaixo)
+  const ROTAS = [
+    { id: 'vale', nome: 'Vale da Serra', tema: 'valeR', vida: [[1, .8], [25, .88], [60, 1]], diz: 'A estrada desce a serra em zigue-zague: cada torre entre duas voltas pega o bicho duas vezes', e: 6, s: 8, desenho: [
+      '#####......~~~.....o',
+      '###...=====~~~=====.',
+      '##....=...=.~.=...=.',
+      '#.....=...=...=...=.',
+      '....o.=...=...=...=.',
+      '===...=.o.=...=...=.',
+      '..=...=...=...=...=.',
+      'o.=...=...=.o.=...==',
+      '##=...=...=...=.*...',
+      '##=...=...=...=.....',
+      '##=====.#.=====....o',
+      '##.....###.....ooo.o'] },
+    { id: 'ceu', nome: 'Ilhas do Céu', tema: 'ceuR', diz: 'Três ilhas acima das nuvens, ligadas por pontes de arco-íris', e: 2, s: 5, desenho: [
+      '.....~~~......~~..~~',
+      '=====.~~.====.~~....',
+      '....=.~~.=..=.~~....',
+      '..o.=.~..=..=.~.....',
+      '....=.~..=..=~~..===',
+      '.====.~o.=.o=~~..=..',
+      '.=....~..=..=~~..=..',
+      '~=....~~.=..=.~.o=..',
+      '.=..o~~~.=..=.~~.=.*',
+      '.=...~~~.=..=.~~.=..',
+      '.=========..======..',
+      '~.....~~..~~..~~...~'] },
+    { id: 'praia', nome: 'Praia do Farol', tema: 'praiaR', diz: 'O deque passa por cima do mar: ali só dá para defender da areia', e: 10, s: 9, desenho: [
+      '~~~~~~~~~~~~~~~~~~~~',
+      '~...~~~~..~.~~~~~~.*',
+      '...======..========.',
+      '...=~~~~=..=......=.',
+      '...=.~~.=..=.o....=.',
+      '.o.=....=..=....o.=.',
+      '...=....=..=......=.',
+      '...=....=..=====..=.',
+      '...=.o..=......=..==',
+      '====....=......=....',
+      '........========....',
+      'o.....o...o.*....o.o'] },
+    { id: 'canion', nome: 'Cânion do Trem', tema: 'canionR', diz: 'Os bichos seguem o trilho entre os paredões; o miolo da volta é o melhor lugar', e: 11, s: 2, desenho: [
+      '#...................',
+      '#.==========..======',
+      '#.=........=..=.....',
+      '##=..##....=o.=.o.##',
+      '##=..###*..=..=....#',
+      '#.=........=..=====.',
+      '#.=........=......=o',
+      '..=======..=...##.=.',
+      'o...o...=o.=...##.=#',
+      '........=..=......=#',
+      '=========..========#',
+      '.....o...##..o.....#'] },
+    { id: 'bosque', nome: 'Bosque Encantado', tema: 'bosqueR', diz: 'O caminho abraça o lago da lua: da margem, a torre vê três lados', e: 6, s: 10, desenho: [
+      '##.........##.....##',
+      '#.=========..=====.#',
+      '#.=....o..=..=...=.#',
+      '..=.......=..=...=..',
+      '..=..======..=...=..',
+      '===..=.......=.o.=..',
+      '....o=..~~~..=...=.o',
+      '.....=.~~~~..=...=..',
+      '...o.=.~~~.o.=.*.=..',
+      '#....=.......=...===',
+      '##...=========......',
+      '###......o.....o..##'] },
+  ];
+  for (const m of ROTAS) LISTA.push({ ...m, g: 'rota', rota: true, tem: (c, r) => '.=^'.includes(m.desenho[r - 1][c - 1]) });
   // Tamanhos menores: o mesmo desenho sem estas colunas e linhas, [[colunas], [linhas]]. Foram procuradas para manter as mesmas paredes, os mesmos lagos e
   // passagem de 2 casas ou mais. O Grande é o tabuleiro inteiro. O Clássico não entra aqui: é um retângulo, e o tamanho dele é só a janela.
   const TAMANHOS = { p: { nome: 'Pequeno', c: 4, r: 2 }, m: { nome: 'Médio', c: 2, r: 1 }, g: { nome: 'Grande', c: 0, r: 0 } };
@@ -55,6 +197,10 @@
     m.premio = { tipo: PREMIOS[i], estagio: GRUPOS[m.g].estagio };
     m.casa = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => c > 0 && r > 0 && c < COLS - 1 && r < ROWS - 1 && !!m.tem(c, r)));
     m.casas = m.casa.flat().filter(Boolean).length; m.base = m.id; m.tam = 'g';
+    // passagem e morro, como "c,r": o motor, o robô, o Reorganizar e as telas perguntam por aqui
+    if (m.desenho) { const onde = sinal => m.desenho.flatMap((l, i) => [...l].flatMap((x, j) => x === sinal ? [(j + 1) + ',' + (i + 1)] : [])); m.veda = onde('='); m.alto = onde('^'); m.casas -= m.veda.length; }
+    // trilho = onde o bicho pode pisar, por casa (linha x 22 + coluna); só existe nos mapas de rota fixa
+    if (m.rota) { m.trilho = new Uint8Array(COLS * ROWS); for (const k of [...m.veda, '0,' + m.e, (COLS - 1) + ',' + m.s]) { const [c, r] = k.split(',').map(Number); m.trilho[r * COLS + c] = 1; } }
     // o menor é outro tabuleiro para as regras ('anel:p'), com a campanha do tabuleiro de base
     for (const [t, [cols, lins]] of Object.entries(TIRA[m.id] || {})) {
       const { c: dc, r: dr } = TAMANHOS[t], C = Array.from({ length: COLS - 2 }, (_, i) => i + 1).filter(c => !cols.includes(c)), R = Array.from({ length: ROWS - 2 }, (_, i) => i + 1).filter(r => !lins.includes(r));
@@ -64,12 +210,19 @@
   }
   const pedra = (id, c, r) => !!POR[id] && c > 0 && r > 0 && c < COLS - 1 && r < ROWS - 1 && !POR[id].casa[r][c];
   // pedra longe de qualquer casa: não se vê muralha ali, só o vazio
-  const vazio = (id, c, r) => { if (!pedra(id, c, r)) return false; for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if (POR[id].casa[y][x]) return false; return true; };
-  // o primeiro de cada dificuldade começa aberto; vencer a horda 100 abre o seguinte
-  const aberto = (id, venceu) => !!POR[id] && (!POR[id].antes || !!(venceu || {})[POR[id].antes]);
+  const vazio = (id, c, r) => { if (!pedra(id, c, r) || POR[id].desenho) return false; for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if (POR[id].casa[y][x]) return false; return true; };
+  const veda = (id, c, r) => !!POR[id] && !!POR[id].veda && POR[id].veda.includes(c + ',' + r), alto = (id, c, r) => !!POR[id] && !!POR[id].alto && POR[id].alto.includes(c + ',' + r);
+  const sinal = (id, c, r) => POR[id] && POR[id].desenho && c > 0 && r > 0 && c < COLS - 1 && r < ROWS - 1 ? POR[id].desenho[r - 1][c - 1] : null;
+  // o primeiro de cada dificuldade começa aberto; vencer a horda 100 abre o seguinte. O primeiro especial pede 3 tabuleiros vencidos, quaisquer.
+  // Os de rota fixa nascem todos abertos (Ton, 26/12): a condição para liberar cada um fica para depois
+  const vencidos = venceu => LISTA.filter(m => !m.desenho && (venceu || {})[m.id]).length;
+  const aberto = (id, venceu) => !!POR[id] && (POR[id].rota ? true : POR[id].antes ? !!(venceu || {})[POR[id].antes] : !POR[id].desenho || vencidos(venceu) >= ABRE_ESPECIAL);
+  // o que falta para abrir, em uma frase (a tela põe o negrito)
+  const trava = (id, venceu) => POR[id].antes ? `vença o chefe da horda 100 em ${POR[POR[id].antes].nome}` : `vença o chefe da horda 100 em ${ABRE_ESPECIAL} tabuleiros quaisquer (você tem ${vencidos(venceu)})`;
   // onde a primeira partida ensina a pôr três flechas: atravessadas num trecho reto do caminho, com passagem sobrando ao lado
   const trio = (path, mapa) => {
-    const [c0, r0, c1, r1] = mapa ? mapa.area : [0, 0, COLS - 1, ROWS - 1], livre = (c, r) => c > c0 && c < c1 && r > r0 && r < r1 && !pedra(mapa && mapa.forma, c, r);
+    if (mapa && POR[mapa.forma] && POR[mapa.forma].rota) return null; // na rota fixa torre não atravessa o caminho
+    const [c0, r0, c1, r1] = mapa ? mapa.area : [0, 0, COLS - 1, ROWS - 1], livre = (c, r) => c > c0 && c < c1 && r > r0 && r < r1 && !pedra(mapa && mapa.forma, c, r) && !veda(mapa && mapa.forma, c, r);
     return path.find(([c, r], i) => c >= c0 + 4 && path[i - 1] && path[i + 1] && path[i - 1][1] === r && path[i + 1][1] === r && livre(c, r - 1) && livre(c, r + 1) && [-1, 1].some(l => [-1, 0, 1].every(d => livre(c + d, r + 2 * l)))) || null;
   };
   // tamanho: 'cresce' (só o Clássico), 'p', 'm' ou 'g'. O padrão é o de sempre: o Clássico cresce e os outros abrem inteiros
@@ -84,5 +237,5 @@
   };
   // a conta usa pedaço de vida (cada bicho pequeno tira um pouquinho); na tela o que resta sobe para o inteiro: 0,3 ainda é 1 vida
   const vidas = v => Math.ceil(v - 1e-6), perdidas = v => v > 0 && v < 1 ? 'menos de 1' : String(Math.round(v));
-  raiz.TABULEIROS = { medidas, vidas, perdidas, trio, TAMANHOS, padrao, tamanhos, chave, LISTA, GRUPOS, POR, pedra, vazio, aberto, META: 100 };
+  raiz.TABULEIROS = { MORRO, veda, alto, sinal, trava, medidas, vidas, perdidas, trio, TAMANHOS, padrao, tamanhos, chave, LISTA, GRUPOS, POR, pedra, vazio, aberto, META: 100 };
 })(globalThis);
