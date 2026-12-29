@@ -1,17 +1,17 @@
 // LabirinTON: tower defense onde AS TORRES FORMAM O CAMINHO. Mapa vazio, 1 entrada, 1 saída.
 // Os inimigos sempre seguem o caminho MAIS CURTO; cada torre colocada vira parede e o caminho é recalculado.
 // Não pode fechar o caminho por completo. A simulação roda aqui, num worker do próprio navegador; a página só desenha.
-import './torres.js?v=b6e148eee0';
-import './lotes.js?v=b6e148eee0';
-import './selecao.js?v=b6e148eee0';
-import './antidotos.js?v=b6e148eee0';
-import './carac.js?v=b6e148eee0';
-import './caminhos.js?v=b6e148eee0';
-import './guia.js?v=b6e148eee0';
-import './mapas.js?v=b6e148eee0';
-import { reorganiza } from './magia.js?v=b6e148eee0';
-import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=b6e148eee0';
-import { caminho as rota } from './improvisa.js?v=b6e148eee0';
+import './torres.js?v=412d719eb8';
+import './lotes.js?v=412d719eb8';
+import './selecao.js?v=412d719eb8';
+import './antidotos.js?v=412d719eb8';
+import './carac.js?v=412d719eb8';
+import './caminhos.js?v=412d719eb8';
+import './guia.js?v=412d719eb8';
+import './mapas.js?v=412d719eb8';
+import { reorganiza } from './magia.js?v=412d719eb8';
+import { gasta, socorro, horaDoTom, sobeCaminhos, PLANO, PLANO_ESTRUTURA } from './robo.js?v=412d719eb8';
+import { caminho as rota } from './improvisa.js?v=412d719eb8';
 const { TOWERS, ESTAGIOS, LOTES, SELECAO, CAR, CAM, GUIA, TABULEIROS, ANTIDOTOS, ANTIDOTO_CUSTO, ANTIDOTO_NIVEL } = globalThis;
 const COLS = 22, ROWS = 14, CS = 40, DT = 1 / 30;
 const dist2d = (x, y) => Math.sqrt(x * x + y * y); // com cem bichos vivos o Math.hypot pesa muito mais

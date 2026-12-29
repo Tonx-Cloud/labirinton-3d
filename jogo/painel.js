@@ -1,6 +1,6 @@
 // Barra lateral e boosters: carta da torre, horda atual e as duas seguintes, quadro das famílias com as evoluções.
 // Só mostra o que a simulação manda; os botões da carta chamam as mesmas ações de sempre.
-import { criaCard } from './cardtorre.js?v=b6e148eee0';
+import { criaCard } from './cardtorre.js?v=412d719eb8';
 const FAMILIAS = ['arrow', 'gun', 'ice', 'cannon', 'sniper', 'push', 'support', 'mage'], NOTA = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const no = (tag, html = '', classe = '') => { const n = document.createElement(tag); n.innerHTML = html; n.className = classe; return n; };
 
