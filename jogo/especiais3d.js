@@ -1,6 +1,6 @@
 // Os 5 mapas especiais em 3D: o que há em cada casa que não é chão comum. Tudo entra na mesma geometria parada da arena:
 // um desenho só, sem custo por quadro. Cores escuras de propósito, para torres e bichos saltarem por cima.
-import { T, mat, luz, PI, PI2 } from './kit.js?v=81343f7363';
+import { T, mat, luz, PI, PI2 } from './kit.js?v=b6e148eee0';
 
 // quanto o chão destes mapas fica acima do fundo: é o barranco que aparece na beira da água e da lava
 export const FUNDO = .24;

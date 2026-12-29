@@ -1,27 +1,27 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=81343f7363';
-import { criaImagem } from './imagem.js?v=81343f7363';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=81343f7363';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=81343f7363';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=81343f7363';
-import { modeloDoDegrau, TOTAL } from './corpos100.js?v=81343f7363';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=b6e148eee0';
+import { criaImagem } from './imagem.js?v=b6e148eee0';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=b6e148eee0';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=b6e148eee0';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=b6e148eee0';
+import { modeloDoDegrau, TOTAL } from './corpos100.js?v=b6e148eee0';
 for (let n = 1; n <= TOTAL; n++) MODELO_NOVO['d' + n] = () => modeloDoDegrau(n); // retrato pede o corpo pelo nome dN
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=81343f7363';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=81343f7363';
-import { som, somEvolucao, ligarSom } from './som.js?v=81343f7363';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=81343f7363';
-import { criaFundo } from './fundo.js?v=81343f7363';
-import { materialUnico } from './kit.js?v=81343f7363';
-import { POSES } from './pensador.js?v=81343f7363';
-import { comEspera } from './pensador.js?v=81343f7363';
-import { criaEstatua } from './estatua.js?v=81343f7363';
-import { criaPainel } from './painel.js?v=81343f7363';
-import { criaParidade } from './paridade.js?v=81343f7363';
-import './falas.js?v=81343f7363';
-import './locutor.js?v=81343f7363';
-import './estilo.js?v=81343f7363';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=81343f7363';
-import { volumeFala, abaixa } from './som.js?v=81343f7363';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=b6e148eee0';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=b6e148eee0';
+import { som, somEvolucao, ligarSom } from './som.js?v=b6e148eee0';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=b6e148eee0';
+import { criaFundo } from './fundo.js?v=b6e148eee0';
+import { materialUnico } from './kit.js?v=b6e148eee0';
+import { POSES } from './pensador.js?v=b6e148eee0';
+import { comEspera } from './pensador.js?v=b6e148eee0';
+import { criaEstatua } from './estatua.js?v=b6e148eee0';
+import { criaPainel } from './painel.js?v=b6e148eee0';
+import { criaParidade } from './paridade.js?v=b6e148eee0';
+import './falas.js?v=b6e148eee0';
+import './locutor.js?v=b6e148eee0';
+import './estilo.js?v=b6e148eee0';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=b6e148eee0';
+import { volumeFala, abaixa } from './som.js?v=b6e148eee0';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -69,7 +69,7 @@ function ondaFina(x, z, r, c, fila = 'poder') {
   f.push(t + .45); fx.chao.onda(x, z, .3, r, c, .45, { tipo: 5, esp: .07, forca: .55 });
 }
 let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
-const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=81343f7363').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
+const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=b6e148eee0').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
 window.LOCUTOR.campoNome(document.getElementById('comeca') || document.getElementById('volumes')); // na abertura do celular; no PC, dentro do menu
 let dtq = .016; const paridade = criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, chance: n => chance(n, dtq) });
 
@@ -308,7 +308,7 @@ function lendo() {
     vivas.add(d.id); let o = torres.get(d.id); const [x, z] = casaXZ(d.col, d.row);
     if (!o) { torres.set(d.id, o = { x, z, giro: .5, alvo: .5, nasceu: primeiro ? -9 : t, evoluiu: -9, tiro: -9, fase: Math.random() * 6 }); if (!primeiro) { fx.chao.onda(x, z, .3, .95, COR[d.type], .5, { atraso: .28 }); fx.part.estouro(x, .06, z, 12, '#8d7f70', { brilho: 0, chato: 1, vel: 1.6, grav: 0, vida: .7, tam: .3, alfa: .5, raio: .4, atraso: .28 }); } }
     else if (d.lvl > o.d.lvl && !primeiro) { o.evoluiu = t; const c = BORDA[d.lvl]; fx.coluna.nova(x, z, c, .5, 2.6 + d.lvl * .2); fx.chao.onda(x, z, .3, 1.5, c, .7); fx.part.estouro(x, .5, z, 22 + d.lvl * 3, [c, '#ffffff', COR[d.type]], { vel: 2.2, sobe: 1.6, grav: -2, vida: 1, tam: .13 }); evolucoes.push([d.estagio, x, z, c]); somEvolucao(d.type, d.lvl); }
-    if (o.x !== x || o.z !== z) { o.de = [o.x, o.z]; o.moveu = t + .35 + Math.random() * .25; o.x = x; o.z = z; }
+    if (!o.preso && (o.x !== x || o.z !== z)) { o.de = [o.x, o.z]; o.moveu = t + .35 + Math.random() * .25; o.x = x; o.z = z; }
     o.d = d;
   }
   const familiaEm = {}; for (const [id, o] of torres) if (!vivas.has(id)) { familiaEm[(o.d.col * 40 + 20) + ',' + (o.d.row * 40 + 20)] = o.d.type; if (!fundidas.has((o.d.col * 40 + 20) + ',' + (o.d.row * 40 + 20))) fx.part.estouro(o.x, .3, o.z, 16, ['#ffd43b', '#8d7f70'], { vel: 1.8, sobe: 1, vida: .7 }); torres.delete(id); if (sel === id) sel = null; }
@@ -435,7 +435,7 @@ function desenhaTorres(t, dt, turbo) {
     const f = fusoes.find(f => f.id === id), kf = f ? (t - f.t0 - .7) / .5 : 2, incha = kf > 0 && kf < 1 ? 1 + .5 * Math.sin(kf * PI) : 1;
     const luta = t - (o.ativo ?? -9) < .8; o.calma = (o.calma ?? 1) + ((luta ? TAM.ef.calma : 1) - (o.calma ?? 1)) * Math.min(1, dt * 5); o.relogio = (o.relogio ?? o.fase) + (luta ? dt : 0); // só se mexe e acende quem está atirando
     const rec = Math.max(0, 1 - (t - o.tiro) / .16) * (d.type === 'cannon' ? .13 : d.type === 'sniper' ? .11 : d.type === 'ice' || d.type === 'mage' ? 0 : .05), pronta = d.next_upgrade_xp && d.xp >= d.next_upgrade_xp;
-    poeTorre(d, ox, cai + Math.sin(sm * PI) * 1.7, oz, o.giro, pop * incha * surge, o.relogio - uni.uT.value, ev < 1 ? (1 - ev) * .8 : 0, d.off ? 1 : d.down ? .35 : 0, o.calma, rec);
+    poeTorre(d, ox, cai + Math.sin(sm * PI) * 1.7 + (o.alta ? .9 : 0), oz, o.giro, pop * incha * surge, o.relogio - uni.uT.value, ev < 1 ? (1 - ev) * .8 : 0, d.off ? 1 : d.down ? .35 : 0, o.calma, rec);
     if (o.de) { if (chance(14, dt)) fx.part.uma(ox, .4 + Math.sin(sm * PI) * 1.7, oz, 0, .2, 0, '#e599f7', { vida: .6, grav: 0, tam: .13 }); continue; }
     if (d.type === 'push' && !d.off) { const perto = luta; o.vel = (o.vel || 0) + ((perto ? 7.5 : 0) - (o.vel || 0)) * Math.min(1, dt * 4); o.gira = (o.gira || 0) - o.vel * dt; if (perto) ventania.poe(monta(o.x, .5, o.z, 0, o.gira, 0, Math.min(d.range / 40, limpo ? .5 + TAM.ef.luz : 1.5))); }
     if (d.mae) { // rainha do mapa: banhada a ouro, coroa, joias em órbita e resplendor no chão; com bicho no alcance ela acende
@@ -739,13 +739,13 @@ function telaDaDerrota(f, d, sv) {
   el('novo').onclick = novo; if (sv) el('fvolta').onclick = volta; if (el('rev')) el('rev').onclick = () => act({ type: 'revive' }); if (el('bloco')) el('bloco').onclick = () => act({ type: 'bloco' });
 }
 // ---------- trocar de lugar: cada torre mostra quantas casas do caminho ficariam no alcance da escolhida ----------
-let troca = null, kTroca = '';
+let troca = null, kTroca = '', pegou = null; // pegou: o gesto que está arrastando uma torre
 const cobertura = (c, r, alc) => S.path.reduce((n, [x, y]) => n + (Math.hypot(x - c, y - r) * 40 <= alc ? 1 : 0), 0);
 function pintaTroca() {
-  const m = troca != null && S.towers.find(d => d.id === troca); if (!m) troca = null; const q = el('trocas'), k = m ? [m.id, RUMO, largura(), C.dims, C.vista.z, C.vista.x, C.vista.y, C.elev, S.path.length, S.towers.map(d => d.id * 1e4 + d.col * 100 + d.row)].join() : ''; if (k === kTroca) return; kTroca = k; q.textContent = ''; q.classList.toggle('on', !!m); if (!m) return;
+  const m = troca != null && S.towers.find(d => d.id === troca); if (!m) troca = null; const q = el('trocas'), k = m ? [m.id, RUMO, largura(), C.dims, C.vista.z, C.vista.x, C.vista.y, C.elev, S.path.length, !!pegou, S.towers.map(d => d.id * 1e4 + d.col * 100 + d.row)].join() : ''; if (k === kTroca) return; kTroca = k; q.textContent = ''; q.classList.toggle('on', !!m); if (!m) return;
   const notas = S.towers.map(d => ({ d, n: cobertura(d.col, d.row, m.range) })), aqui = cobertura(m.col, m.row, m.range), corte = (notas.filter(x => x.d !== m).sort((a, b) => b.n - a.n)[4] || { n: 0 }).n;
   for (const { d, n } of notas) { const e = document.createElement('b'), [px, py] = C.projeta(...((p => [p[0], .75, p[1]])(casaXZ(d.col, d.row)))), g = C.regiao; if (C.mexida() && g && (px < g.x || px > g.x + g.w || py < g.y || py > g.y + g.h)) continue; e.textContent = n; e.className = d === m ? 'eu' : n >= corte && n > aqui ? 'boa' : ''; e.style.left = (C.mexida() ? Math.max(18, Math.min(C.dims[0] - 18, px)) : px) + 'px'; e.style.top = py + 'px'; q.append(e); }
-  const f = document.createElement('p'); f.innerHTML = `Toque em outra torre ou numa casa vazia: muda <b>${m.mae ? 'Torre Mãe' : ESTAGIOS[m.type][m.lvl]}</b><small>número = casas do caminho ao alcance · dourado: melhores</small>`; q.append(f);
+  const f = document.createElement('p'); f.innerHTML = `${pegou ? 'Arraste e solte' : 'Toque em outra torre ou numa casa vazia'}: muda <b>${m.mae ? 'Torre Mãe' : ESTAGIOS[m.type][m.lvl]}</b>${pegou ? '' : '<small>número = casas do caminho ao alcance · dourado: melhores</small>'}`; q.append(f);
 }
 const usa = i => { const x = S && S.boosters[i]; if (x) joga({ type: 'boost', id: x.id }); };
 
@@ -755,23 +755,41 @@ const mira = async e => { const h = casaDe(e); if (!h) { hov = null; return; } i
 const naTela = e => { const r = cv.getBoundingClientRect(), [w, h] = C.dims; return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * h]; };
 // segurar numa torre mostra só o raio dela, até soltar, mexer o dedo ou entrar o segundo dedo
 let raio = null, espera = 0; const SEGURA = 350, largaRaio = () => { clearTimeout(espera); raio = null; };
-function segura(e) { const h = casaDe(e), d = h && S && S.towers.find(d => d.col === h.c && d.row === h.r), g = gesto; if (d) espera = setTimeout(() => { if (gesto === g && !g.andou && !g.fora) { g.segurou = true; raio = d.id; hov = null; } }, SEGURA); }
+function segura(e) { const h = casaDe(e), d = h && S && S.towers.find(d => d.col === h.c && d.row === h.r), g = gesto; if (d) espera = setTimeout(() => { if (gesto === g && !g.andou && !g.fora) { g.segurou = true; raio = d.id; hov = null; if (troca == null && podeMexer() && !S.over) pegaTorre(g, d.id); } }, SEGURA); }
+// segurar numa torre já pega ela: arrastar leva para uma casa vazia ou para cima de outra (troca as duas); soltar sem arrastar não muda nada
+function pegaTorre(g, id) { g.arrasta = id; pegou = g; troca = id; sel = null; painel.solta(); pintaTroca(); vibra(); }
+const voltaTorre = id => { const o = torres.get(id), d = S.towers.find(t => t.id === id); if (o && d) { o.preso = o.alta = false; o.de = null; [o.x, o.z] = casaXZ(d.col, d.row); } };
+function levaTorre(g, e) {
+  if (!g.levou && Math.hypot(e.clientX - g.x, e.clientY - g.y) <= 9) return; g.levou = true;
+  const d = S.towers.find(t => t.id === g.arrasta), o = torres.get(g.arrasta); if (!d || !o) return;
+  const h = casaDe(e), dentro = h && C.dentro(h.c, h.r), outra = dentro && S.towers.find(t => t.col === h.c && t.row === h.r && t !== d);
+  const vaga = dentro && !outra && !(h.c === d.col && h.r === d.row) && !window.TABULEIROS.veda(S.mapa?.forma, h.c, h.r);
+  if (g.sobre != null && g.sobre !== outra?.id) voltaTorre(g.sobre); g.sobre = outra ? outra.id : null; g.destino = outra ? { com: outra.id } : vaga ? { col: h.c, row: h.r } : null;
+  o.preso = o.alta = true; o.de = null; [o.x, o.z] = outra || vaga ? casaXZ(h.c, h.r) : casaXZ(d.col, d.row);
+  const p = outra && torres.get(outra.id); if (p) { p.preso = true; p.de = null; [p.x, p.z] = casaXZ(d.col, d.row); } // a outra já aparece no lugar de origem
+}
+function largaTorre(g, vale) {
+  const id = g.arrasta, ids = [id, g.sobre].filter(x => x != null), muda = vale && g.destino && troca === id; g.arrasta = null; pegou = null; if (troca === id) troca = null; pintaTroca();
+  if (!muda) return ids.forEach(voltaTorre);
+  const solta = o => { o.preso = o.alta = false; }; joga({ type: 'troca', id, ...g.destino }).then(r => ids.forEach(x => { const o = torres.get(x); if (!o) return; if (r.ok) solta(o); else voltaTorre(x); }));
+}
 cv.oncontextmenu = e => e.preventDefault();
 // um dedo: toque coloca ou escolhe; com a tela aproximada, arrastar move o mapa. Dois dedos aproximam e nunca colocam torre
 const dedos = new Map(); let gesto = null; const meio = () => { const [a, b] = [...dedos.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), g: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
 const mexido = C.mexida;
 cv.onpointerdown = e => {
   if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, naTela(e));
-  if (dedos.size === 1) { gesto = { x: e.clientX, y: e.clientY, andou: false, pinca: null, fora: false }; if (e.pointerType !== 'mouse') mira(e); segura(e); } else if (dedos.size === 2 && gesto) { largaRaio(); gesto.pinca = meio(); gesto.foto ||= C.foto(); gesto.fora = true; hov = null; }
+  if (dedos.size === 1) { gesto = { x: e.clientX, y: e.clientY, andou: false, pinca: null, fora: false }; if (e.pointerType !== 'mouse') mira(e); segura(e); } else if (dedos.size === 2 && gesto) { largaRaio(); if (gesto.arrasta != null) largaTorre(gesto, false); gesto.pinca = meio(); gesto.foto ||= C.foto(); gesto.fora = true; hov = null; }
 };
 cv.onpointermove = e => {
   if (!dedos.has(e.pointerId)) { if (e.pointerType === 'mouse') mira(e); return; } const [ax, ay] = dedos.get(e.pointerId), p = naTela(e); dedos.set(e.pointerId, p); if (!gesto) return;
   if (gesto.pinca) { if (dedos.size < 2) return; const m = meio(), a = gesto.pinca; C.move(m.x - a.x, m.y - a.y); C.zoom(C.vista.z * m.d / a.d, m.x, m.y, true); const dg = Math.atan2(Math.sin(m.g - a.g), Math.cos(m.g - a.g)); gesto.torcido = (gesto.torcido || 0) + dg; if (gesto.girando) C.gira(dg); else if (Math.abs(gesto.torcido) > .14) gesto.girando = true; gesto.pinca = m; aoVer(); return; } // só gira depois de torcer uns 8 graus: aproximar não entorta o mapa
+  if (gesto.arrasta != null) return levaTorre(gesto, e);
   if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 9 && !gesto.andou) { gesto.andou = true; largaRaio(); }
   if (mexido() && !gesto.fora) { if (!gesto.andou) return; hov = null; C.move(p[0] - ax, p[1] - ay); aoVer(); } else if (!gesto.fora && !gesto.segurou) mira(e);
 };
-cv.onpointerup = e => { if (!dedos.delete(e.pointerId) || !gesto) return; const g = gesto; if (dedos.size) return; gesto = null; largaRaio(); if (g.pinca) { C.assenta(g.foto); aoVer(); } if (!g.segurou && !g.fora && !(g.andou && mexido())) clica(e); if (e.pointerType !== 'mouse') hov = null; };
-cv.onpointercancel = e => { largaRaio(); dedos.delete(e.pointerId); if (!dedos.size) gesto = null; hov = null; }; cv.onpointerleave = () => { hov = null; };
+cv.onpointerup = e => { if (!dedos.delete(e.pointerId) || !gesto) return; const g = gesto; if (dedos.size) return; gesto = null; largaRaio(); if (g.arrasta != null) largaTorre(g, true); if (g.pinca) { C.assenta(g.foto); aoVer(); } if (!g.segurou && !g.fora && !(g.andou && mexido())) clica(e); if (e.pointerType !== 'mouse') hov = null; };
+cv.onpointercancel = e => { largaRaio(); if (gesto?.arrasta != null) largaTorre(gesto, false); dedos.delete(e.pointerId); if (!dedos.size) gesto = null; hov = null; }; cv.onpointerleave = () => { hov = null; };
 cv.addEventListener('wheel', e => { e.preventDefault(); C.zoom(C.vista.z * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * .0018), ...naTela(e)); hov = null; aoVer(); }, { passive: false });
 function clica(e) {
   if (!S) return;
@@ -925,12 +943,12 @@ inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
 });
 window.LAB = { C, bichos, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=81343f7363'); // botão de detalhes da horda
+import('./previsao.js?v=b6e148eee0'); // botão de detalhes da horda
 
 // o aparelho não aceitou guardar: avisa na hora e, se continuar, a cada 2 minutos
 let avisouLugar = -1e9; addEventListener('sem-lugar', ({ detail }) => { if (detail !== 'guardada' && performance.now() - avisouLugar < 120000) return; avisouLugar = performance.now(); setTimeout(() => aviso(detail === 'guardada' ? 'Não coube no aparelho: continua valendo a salva anterior' : detail === 'bloco' ? 'Pouco lugar no aparelho: a volta à horda da derrota não ficou guardada' : 'Sem lugar no aparelho: a partida de agora NÃO está sendo guardada'), 300); });
 
-import('./recolher.js?v=81343f7363'); // celular deitado: recolher os painéis
-import('./camera.js?v=81343f7363'); // câmera no bicho da frente
-import('./cardhorda.js?v=81343f7363'); // card da horda no celular em pé
-import('./tutorial.js?v=81343f7363'); // primeira partida: três flechas e o play
+import('./recolher.js?v=b6e148eee0'); // celular deitado: recolher os painéis
+import('./camera.js?v=b6e148eee0'); // câmera no bicho da frente
+import('./cardhorda.js?v=b6e148eee0'); // card da horda no celular em pé
+import('./tutorial.js?v=b6e148eee0'); // primeira partida: três flechas e o play
