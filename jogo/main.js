@@ -1,27 +1,28 @@
 // Tela do LabirinTON 3D: lê o estado da simulação (motor.js) e desenha. Nenhuma regra mora aqui.
-import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=412d719eb8';
-import { criaImagem } from './imagem.js?v=412d719eb8';
-import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=412d719eb8';
-import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=412d719eb8';
-import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=412d719eb8';
-import { modeloDoDegrau, TOTAL } from './corpos100.js?v=412d719eb8';
+import { T, uni, Lote, Obra, M, mat, luz, gelo, PI, CALMO } from './kit.js?v=f678313490';
+import { criaInicio } from './inicio.js?v=f678313490';
+import { criaImagem } from './imagem.js?v=f678313490';
+import { criaCena, QUALIDADES, X, Z, INCLINA } from './cena.js?v=f678313490';
+import { modeloTorre, modeloCoroa, modeloLosango, modeloJoia, modeloMataDragao, dourada, COR, BORDA } from './torres3d.js?v=f678313490';
+import { modeloBicho, modeloCasca, cascaClareira, modeloNecro, modeloAsa, modeloCachecol, modeloArgola, animaMaterial, animaLote, jeitoDeAndar, jeitoDeMorrer, RITMO, criaGestos } from './bichos3d.js?v=f678313490';
+import { modeloDoDegrau, TOTAL } from './corpos100.js?v=f678313490';
 for (let n = 1; n <= TOTAL; n++) MODELO_NOVO['d' + n] = () => modeloDoDegrau(n); // retrato pede o corpo pelo nome dN
-import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=412d719eb8';
-import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=412d719eb8';
-import { som, somEvolucao, ligarSom } from './som.js?v=412d719eb8';
-import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=412d719eb8';
-import { criaFundo } from './fundo.js?v=412d719eb8';
-import { materialUnico } from './kit.js?v=412d719eb8';
-import { POSES } from './pensador.js?v=412d719eb8';
-import { comEspera } from './pensador.js?v=412d719eb8';
-import { criaEstatua } from './estatua.js?v=412d719eb8';
-import { criaPainel } from './painel.js?v=412d719eb8';
-import { criaParidade } from './paridade.js?v=412d719eb8';
-import './falas.js?v=412d719eb8';
-import './locutor.js?v=412d719eb8';
-import './estilo.js?v=412d719eb8';
-import { vibra, TAM, chaveTamanho } from './aparelho.js?v=412d719eb8';
-import { volumeFala, abaixa } from './som.js?v=412d719eb8';
+import { MODELO_NOVO, RITMO_NOVO, andarNovo, modeloEntulho, modeloPassarinho } from './chefes3d.js?v=f678313490';
+import { Particulas, Riscos, Marcas, Barras, Selos, Colunas, matEscudo, matFantasma, Nevoa, malhaRedemoinho, matRedemoinho, matContorno, CubosGelo, Tornados, forca, criaReforcos } from './efeitos.js?v=f678313490';
+import { som, somEvolucao, ligarSom } from './som.js?v=f678313490';
+import { motor, act, inicio, guarda, DESAFIO, hoje, trocaDesafio, assume, poeDeLado, recupera, guardaFunciona, minhaVez } from './ligacao.js?v=f678313490';
+import { criaFundo } from './fundo.js?v=f678313490';
+import { materialUnico } from './kit.js?v=f678313490';
+import { POSES } from './pensador.js?v=f678313490';
+import { comEspera } from './pensador.js?v=f678313490';
+import { criaEstatua } from './estatua.js?v=f678313490';
+import { criaPainel } from './painel.js?v=f678313490';
+import { criaParidade } from './paridade.js?v=f678313490';
+import './falas.js?v=f678313490';
+import './locutor.js?v=f678313490';
+import './estilo.js?v=f678313490';
+import { vibra, TAM, chaveTamanho } from './aparelho.js?v=f678313490';
+import { volumeFala, abaixa } from './som.js?v=f678313490';
 
 const el = id => document.getElementById(id);
 const par = new URLSearchParams(location.search), agora = () => uni.uT.value, bicho = s => s.replace(/zumbi/g, 'micróbio');
@@ -55,7 +56,7 @@ function desenhaEscolha(t) {
 }
 const C = criaCena(el('c'), V), cena = C.cena;
 TELACAM.liga({ estado: () => S, joga, num: v => num(v), som: () => som('mundo') });
-TELACOMECO.liga({ estado: () => S, joga, act, comecou: tipo => { C.reinicia(); aoVer(); sel = troca = null; menu(false); if (tipo) { pick = tipo; aviso('Toque numa casa para colocar a torre pronta', true); } } });
+TELACOMECO.liga({ estado: () => S, joga, act, comecou: tipo => { C.reinicia(); aoVer(); sel = troca = null; menu(false); INICIO.comecou(); if (tipo) { pick = tipo; aviso('Toque numa casa para colocar a torre pronta', true); } } });
 TELAGUIA.liga({ estado: () => S, recado: h => recado(h, 3200), joga, num: v => num(v), som: () => som('mundo'), torre: (t, l) => l && window.RETRATO_T && RETRATO_T(t, l) || fotoT(t, l, 256), retrato: f => { const m = f.degrau ? modeloDoDegrau(f.degrau) : f.especie ? MODELO_NOVO[f.especie]() : f.necro ? modeloNecro(false) : f.id === 'dourado' ? modeloPassarinho() : modeloBicho(f.lote, f.bi), k = (m.vira ? .36 : .46) / m.r; const p = [[m.geo, new T.Matrix4().makeRotationY(m.vira ? .95 : .15).scale(new T.Vector3(k, k, k))]]; if (f.voa) { const g = modeloAsa(), y = m.vira ? .95 : .15, r = m.r * k; for (const l of [-1, 1]) p.push([g, new T.Matrix4().makeRotationFromEuler(new T.Euler(0, y + (l < 0 ? Math.PI : 0), .45, 'YZX')).scale(new T.Vector3(r * 2.5, r * 2.5, r * 2.5)).setPosition(Math.cos(y) * l * r * .6, r * .3, -Math.sin(y) * l * r * .6)]); } return C.retrato(p, 240, { alto: .06, dist: cabeNoRetrato(p, .06, 28, 5, .96), elev: 28 }); }, anima: (onde, f, quieto) => estatua.bicho(onde, f, { quieto, leve: () => !TAM.ef.arcos }) });
 const fx = { part: new Particulas(cena), risco: new Riscos(cena), mira: new Riscos(cena, 24, true), chao: new Marcas(cena), topo: new Marcas(cena, 80, true), barra: new Barras(cena), selo: new Selos(cena), coluna: new Colunas(cena) };
 // todo efeito de torre é desenhado entre corta(torre) e corta(): o que passaria do alcance dela não aparece
@@ -68,9 +69,10 @@ function ondaFina(x, z, r, c, fila = 'poder') {
   if (f.length >= cabe) return fx.chao.onda(x, z, .15, .7, c, .25, { tipo: 1, esp: 1.4, forca: .5 });
   f.push(t + .45); fx.chao.onda(x, z, .3, r, c, .45, { tipo: 5, esp: .07, forca: .55 });
 }
+let porTras = 0; // a tela inicial tapa tudo: por trás dela bastam dois quadros por segundo
 let S = null, pick = 'arrow', sel = null, hov = null, primeiro = true;
-const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=412d719eb8').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
-window.LOCUTOR.campoNome(document.getElementById('comeca') || document.getElementById('volumes')); // na abertura do celular; no PC, dentro do menu
+const falas = window.LOCUTOR.cria({ nomeNoAparelho: true, preve: () => import('./previsao.js?v=f678313490').then(m => m.chance()), base: new URL('../falas/', import.meta.url).href, volume: volumeFala, outraFalando: () => !!window.outraVoz?.(), aoMudar: v => { abaixa(v); if (!v) window.retomaVoz?.(); } }); window.falando = falas.ocupado;
+window.LOCUTOR.campoNome(document.getElementById('volumes')); // dentro do menu; a tela de nova partida também pergunta
 let dtq = .016; const paridade = criaParidade({ fx, corta, ondaFina, texto, epico, som, C, el, chance: n => chance(n, dtq) });
 
 // ---------- modelos em lote: um lote por estágio de torre e um por tipo de bicho ----------
@@ -646,7 +648,7 @@ function desenhaExtras(t, dt) {
 
 let antes = 0, quadros = 0, marcoFps = 0, fps = 0, lentos = 0; const teto = +par.get('fps') || 60;
 function quadro(ms) {
-  requestAnimationFrame(quadro); if (ms - antes < 1000 / teto - 2) return; const dt = Math.min(.1, (ms - antes) / 1000); antes = ms; if (!S) return; if (FUNDO.cobre) return void (marcoFps = ms, quadros = 0); desenha(dt); quadros++; if (ms - marcoFps > 1000) { fps = quadros * 1000 / (ms - marcoFps); quadros = 0; marcoFps = ms; medeFps(); }
+  requestAnimationFrame(quadro); if (ms - antes < 1000 / teto - 2) return; const dt = Math.min(.1, (ms - antes) / 1000); antes = ms; if (!S) return; if (FUNDO.cobre || INICIO.aberta && ms - porTras < 500) return void (marcoFps = ms, quadros = 0); porTras = ms; desenha(dt); quadros++; if (ms - marcoFps > 1000) { fps = quadros * 1000 / (ms - marcoFps); quadros = 0; marcoFps = ms; medeFps(); }
 }
 function desenha(dt) {
   uni.uT.value += dt; const t = agora(); limpo = S.wave >= 30 || bichos.size > 14; const cheia = bichos.size > 14, ef = TAM.ef, borda = !cheia || ef.borda; C.ritmo.sombra = limpo ? ef.sombra : 1; C.ritmo.brilho = ef.brilho;
@@ -733,10 +735,11 @@ function telaDaDerrota(f, d, sv) {
   sel = null; painel.solta();
   const vaz = d && d.vazaram.length ? `<section><h3>Quem vazou</h3>${d.vazaram.map((v, i) => `<div class="vz"><i data-v="${i}"></i><span><b>${num(v.n)}× ${v.nome}</b> −${window.TABULEIROS.perdidas(v.vidas)} ♥</span></div>`).join('')}${d.mais ? `<p>e mais ${d.mais} tipo${d.mais > 1 ? 's' : ''}</p>` : ''}</section>` : '';
   const t = d && d.torre, torre = t ? `<section><h3>Torre que mais bateu</h3><div class="vz"><i data-t></i><span><b>${t.estagio}</b> (${t.nome}), casa ${String.fromCharCode(64 + t.col)}${t.row}<br>${t.pct}% do dano da horda</span></div></section>` : '';
-  f.innerHTML = `<div class="ov">${S.over}</div><small>${num(S.stats.kills)} abates · recorde: horda ${S.recorde}</small><div class="dr">${vaz}${torre}${d ? `<section class="dica"><h3>Dica</h3><p>${d.dica}</p></section>` : ''}</div><div class="bt">${S.coracoes > 0 ? `<button id="rev">✚ Ressuscitar (${S.coracoes})</button>` : ''}${d && d.bloco ? `<button id="bloco">↻ Tentar de novo da horda ${d.bloco}</button>` : ''}${sv ? `<button id="fvolta">📂 Voltar à salva (horda ${sv.horda})</button>` : ''}<button id="novo">Jogo novo</button></div>`;
+  f.innerHTML = `<div class="ov">${S.over}</div><small>${num(S.stats.kills)} abates · recorde: horda ${S.recorde}</small><div class="dr">${vaz}${torre}${d ? `<section class="dica"><h3>Dica</h3><p>${d.dica}</p></section>` : ''}</div><div class="bt">${S.coracoes > 0 ? `<button id="rev">✚ Ressuscitar (${S.coracoes})</button>` : ''}${d && d.bloco ? `<button id="bloco">↻ Tentar de novo da horda ${d.bloco}</button>` : ''}${sv ? `<button id="fvolta">📂 Voltar à salva (horda ${sv.horda})</button>` : ''}<button id="novo">Jogo novo</button>${el('b-casa') ? '<button id="fini">🏠 Início</button>' : ''}</div>`;
   if (vaz) f.querySelectorAll('[data-v]').forEach(i => { const v = d.vazaram[+i.dataset.v]; i.append(fotoB(v.lote, v.bi, v.degrau ? 'd' + v.degrau : v.especie)); });
   if (torre) f.querySelector('[data-t]').append(fotoT(t.type, t.lvl));
-  el('novo').onclick = novo; if (sv) el('fvolta').onclick = volta; if (el('rev')) el('rev').onclick = () => act({ type: 'revive' }); if (el('bloco')) el('bloco').onclick = () => act({ type: 'bloco' });
+  el('novo').onclick = novo; if (el('fini')) el('fini').onclick = () => el('b-casa').click(); // no celular esta tela tapa a casinha
+  if (sv) el('fvolta').onclick = volta; if (el('rev')) el('rev').onclick = () => act({ type: 'revive' }); if (el('bloco')) el('bloco').onclick = () => act({ type: 'bloco' });
 }
 // ---------- trocar de lugar: cada torre mostra quantas casas do caminho ficariam no alcance da escolhida ----------
 let troca = null, kTroca = '', pegou = null; // pegou: o gesto que está arrastando uma torre
@@ -913,42 +916,29 @@ const gl = C.renderer.getContext(), nomeGpu = String(gl.getParameter((gl.getExte
 mudaQ(QUALIDADES[qIni] ? qIni : movel ? 'baixa' : /Intel/i.test(nomeGpu) ? 'media' : 'alta');
 arruma();
 // fora da vista o jogo para e a partida fica guardada no aparelho; com o automático jogando, ele segue (fundo.js)
-let jogando = false; const guardaPartida = async () => guarda.poe('partida', await motor('foto'));
+let jogando = false, mexeu = false; const guardaPartida = async () => guarda.poe('partida', await motor('foto'));
 const FUNDO = criaFundo({ motor, act, guarda, desafio: DESAFIO, jogando: () => jogando, automatico: () => !!S && !S.humano && !S.over && S.speed > 0, menuAberto: () => el('menu').classList.contains('on'), minhaVez, releitura: novoJogo });
-document.addEventListener('visibilitychange', () => { if (document.hidden && jogando) guardaPartida(); FUNDO.visibilidade(); }); setInterval(() => { if (jogando && (!document.hidden || FUNDO.longe)) guardaPartida(); }, 10000);
+document.addEventListener('visibilitychange', () => { if (document.hidden && mexeu) guardaPartida(); FUNDO.visibilidade(); }); setInterval(() => { if (mexeu && (!document.hidden || FUNDO.longe)) guardaPartida(); }, 10000);
 // antes de trocar de partida, a que está aberta é guardada como está
-window.TROCA_DESAFIO = async vai => { if (jogando) { await motor('ativa', false); await guardaPartida(); jogando = false; } trocaDesafio(vai); };
+window.TROCA_DESAFIO = async vai => { if (mexeu) { jogando = false; await motor('ativa', false); await guardaPartida(); mexeu = false; } trocaDesafio(vai); };
 // outra janela passou a jogar esta partida: esta para e não grava mais nada
 const CASA = el('abertura').parentElement; addEventListener('outra-janela', () => {
-  jogando = false; motor('ativa', false); FUNDO.larga(); ligarSom(false); const d = document.createElement('div'); d.id = 'abertura'; d.className = 'outra';
-  d.innerHTML = '<div class="cx"><p><b>O jogo continuou em outra janela</b></p><p>Esta parou aqui e não grava mais nada, para não apagar o que foi jogado na outra.</p><button id="comeca">↻ Recarregar e jogar aqui</button></div>'; CASA.append(d); d.querySelector('button').onclick = () => location.reload();
+  jogando = mexeu = false; motor('ativa', false); FUNDO.larga(); INICIO.larga(); ligarSom(false); const d = document.createElement('div'); d.id = 'abertura'; d.className = 'outra';
+  d.innerHTML = '<div class="cx"><p><b>O jogo continuou em outra janela</b></p><p>Esta parou aqui e não grava mais nada, para não apagar o que foi jogado na outra.</p><button id="comeca"><i>↻</i><span><b>Recarregar e jogar aqui</b></span></button></div>'; CASA.append(d); d.querySelector('button').onclick = () => location.reload();
 });
-const NAO_ABRE = { cortada: 'o que estava salvo chegou incompleto', regras: 'ela é de outra versão das regras', torre: 'ela tem uma torre que esta versão não conhece', erro: 'ela tem algo que esta versão não conhece' };
-inicio.then(({ horda, torres, dia, recusa, hordaRecusada, lado }) => {
-  const nova = !torres && horda === 1, velho = DESAFIO && dia !== hoje(), b = el('comeca'), abre = async () => { ligarSom(true); guarda.poe('som', '1'); await assume(); if (!el('abertura')) return; el('abertura').remove(); jogando = true; motor('ativa', true); FUNDO.retoma(); };
-  b.textContent = DESAFIO ? '🎯 ' + (nova ? 'Jogar o desafio' : 'Continuar na horda ' + horda) : nova ? '▶ Jogar' : '▶ Continuar na horda ' + horda; b.disabled = false; b.onclick = nova && !DESAFIO ? async () => { await abre(); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.abre(); } : abre;
-  if (nova && !DESAFIO) el('nome-jogador')?.parentElement.remove(); // a tela de começo já pergunta o nome
-  if (recusa) { // a partida salva continua onde estava até a pessoa escolher
-    const cx = el('abertura').querySelector('.cx'), z = el('zera'), segue = b.onclick; cx.querySelector('ul').hidden = true; b.textContent = DESAFIO ? '▶ Começar o de hoje' : '▶ Começar outra partida';
-    b.onclick = () => poeDeLado('partida') ? segue() : el('falha').textContent = 'Não há lugar no aparelho para guardar a partida antiga. Nada foi apagado.'; z.hidden = false; z.textContent = '↻ Tentar de novo'; z.onclick = () => location.reload();
-  }
-  el('falha').textContent = guardaFunciona() ? '' : 'Este navegador não deixa o jogo guardar nada: dá para jogar, mas a partida se perde ao fechar. Costuma ser janela anônima ou bloqueio de dados de sites.';
-  const espera = (lado || []).filter(x => x.motivo).length; for (const x of (lado || []).filter(x => !x.motivo).slice(0, 2)) { const r = document.createElement('button'); r.className = 'recupera'; r.textContent = `↩ Recuperar a partida da horda ${x.horda}`; r.onclick = async () => { if (!await recupera(x.q, nova)) el('falha').textContent = 'Não há lugar no aparelho para trocar de partida. Nada foi apagado.'; }; el('outro').after(r); }
-  if (espera && !recusa) { const p = document.createElement('p'); p.className = 'espera'; p.textContent = espera === 1 ? 'Há 1 partida antiga guardada que esta versão não abre. Ela não foi apagada.' : `Há ${espera} partidas antigas guardadas que esta versão não abre. Elas não foram apagadas.`; el('falha').before(p); }
-  const outro = el('outro'); outro.hidden = false; outro.textContent = DESAFIO ? '↩ Voltar para a minha partida' : '🎯 Desafio do dia'; outro.onclick = () => window.TROCA_DESAFIO(!DESAFIO);
-  if (DESAFIO) el('abertura').querySelector('.cx p').innerHTML = `<b>🎯 Desafio do dia ${dia.slice(8)}/${dia.slice(5, 7)}</b><br>O mapa já vem com pedras e é o mesmo para todo mundo. Sempre no Normal e sem ressuscitar. A sua partida normal fica guardada.`;
-  if (recusa) el('abertura').querySelector('.cx p').innerHTML = `<b>A sua partida${hordaRecusada ? ' da horda ' + hordaRecusada : ''} não abriu</b><br>Motivo: ${NAO_ABRE[recusa]}. Ela não foi apagada: fica guardada neste aparelho e volta a aparecer aqui quando o jogo conseguir abrir.`;
-  if (!recusa) if (!nova || velho || !DESAFIO && guarda.le('espaco')) { const z = el('zera'); z.hidden = false; z.textContent = '🗂 Partidas'; if (DESAFIO) z.textContent = velho ? 'Começar o de hoje' : 'Recomeçar o desafio';
-    z.onclick = !DESAFIO ? async () => { await abre(); menu(true); while (!S) await new Promise(r => setTimeout(r, 50)); TELACOMECO.partidas(); } : () => pergunta(z.textContent + '?', `O desafio da horda ${horda} é apagado. A sua partida normal não muda.`, [['Apagar e começar do zero', 'perigo', async () => { await assume(); await act({ type: 'reset' }); await act({ type: 'mao', on: true }); abre(); }]]); }
-});
+// tela inicial: mexeu = esta janela já é a dona da partida, então o que mudar é gravado mesmo com o jogo parado nela
+const INICIO = criaInicio({ lugar: CASA, estado: () => S, act, pergunta, opina: () => el('b-opina').click(), somLigado: () => el('b-som').classList.contains('on'), ligaSom: ligarSom, mexeu: () => { mexeu = true; },
+  entra: primeira => { jogando = true; motor('ativa', true); if (primeira) FUNDO.retoma(); },
+  sai: async () => { jogando = false; menu(false); falas.calar(); await motor('ativa', false); await guardaPartida(); } });
+el('b-casa').onclick = () => INICIO.abre(); inicio.then(INICIO.liga);
 window.LAB = { C, bichos, fx, falas, aoVer, modeloTorre, modeloBicho, get S() { return S; }, get lider() { let f = null; for (const b of bichos.values()) if (!b.d.invis && (!f || b.d.resto_px < f.d.resto_px)) f = b; return f && { x: f.x, z: f.z }; }, get fps() { return fps; }, foto, fotoB, epico, texto, desenha, seleciona: id => { sel = id; } };
 poll(); requestAnimationFrame(quadro);
-import('./previsao.js?v=412d719eb8'); // botão de detalhes da horda
+import('./previsao.js?v=f678313490'); // botão de detalhes da horda
 
 // o aparelho não aceitou guardar: avisa na hora e, se continuar, a cada 2 minutos
 let avisouLugar = -1e9; addEventListener('sem-lugar', ({ detail }) => { if (detail !== 'guardada' && performance.now() - avisouLugar < 120000) return; avisouLugar = performance.now(); setTimeout(() => aviso(detail === 'guardada' ? 'Não coube no aparelho: continua valendo a salva anterior' : detail === 'bloco' ? 'Pouco lugar no aparelho: a volta à horda da derrota não ficou guardada' : 'Sem lugar no aparelho: a partida de agora NÃO está sendo guardada'), 300); });
 
-import('./recolher.js?v=412d719eb8'); // celular deitado: recolher os painéis
-import('./camera.js?v=412d719eb8'); // câmera no bicho da frente
-import('./cardhorda.js?v=412d719eb8'); // card da horda no celular em pé
-import('./tutorial.js?v=412d719eb8'); // primeira partida: três flechas e o play
+import('./recolher.js?v=f678313490'); // celular deitado: recolher os painéis
+import('./camera.js?v=f678313490'); // câmera no bicho da frente
+import('./cardhorda.js?v=f678313490'); // card da horda no celular em pé
+import('./tutorial.js?v=f678313490'); // primeira partida: três flechas e o play

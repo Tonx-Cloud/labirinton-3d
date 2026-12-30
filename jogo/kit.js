@@ -1,6 +1,6 @@
 // Kit de modelagem: junta peças simples numa geometria só (1 desenho por modelo) e um material único
 // que lê de cada vértice a cor, a aspereza, o metal e o brilho, mais a animação (balanço e giros).
-import * as T from '../vendor/three.module.min.js?v=412d719eb8';
+import * as T from '../vendor/three.module.min.js?v=f678313490';
 export { T };
 // quem pediu menos movimento no aparelho não recebe tremor nem clarão forte
 export const CALMO = matchMedia('(prefers-reduced-motion:reduce)');

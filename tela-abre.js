@@ -48,10 +48,10 @@
     if (!onde) return; const l = [['cheia', cheia, '⛶ Tela cheia'], ['instala', instala, '📲 Instalar o jogo']].map(([tipo, faz, txt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-app ' + tipo; b.textContent = txt; b.hidden = true; b.onclick = faz; botoes.push([b, tipo]); return b; });
     if (antes) antes.before(...l); else onde.append(...l);
   }
-  document.head.insertAdjacentHTML('beforeend', '<style>.bt-app[hidden],.nota-app[hidden]{display:none!important}#abertura .nota-app{margin:8px 0;font-size:18px;color:#cfe3d8}.vertical #abertura .nota-app{font-size:28px}#abertura .cx{position:relative}html #abertura button.bt-app{min-height:62px;padding:6px 14px;font-size:21px;background:#22344a}html.vertical #abertura button.bt-app{font-size:34px}html.deitado #abertura button.bt-app{position:absolute;top:10px;font-size:20px;margin:0}.deitado #abertura .cheia{left:12px}.deitado #abertura .instala{right:12px}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.bt-app[hidden],.nota-app[hidden]{display:none!important}</style>');
   document.addEventListener('DOMContentLoaded', () => {
-    const c = document.querySelector('#abertura .cx'); poe(c, c && c.querySelector('small'));
-    if (c) { const n = document.createElement('p'); n.className = 'nota-app'; n.hidden = true; notas.push(n); const s = c.querySelector('small'); if (s) s.before(n); else c.append(n); }
+    const c = document.querySelector('#abertura .i-acoes'), a = document.querySelector('.i-ajuda .cx'); poe(c, c && c.querySelector('.i-pe'));
+    if (a) { const n = document.createElement('p'); n.className = 'nota-app'; n.hidden = true; notas.push(n); a.lastElementChild.before(n); }
     poe(document.querySelector('#menu .grade') || document.querySelector('#topo .row.opina')); mostra();
   });
   // o jogo se guarda no aparelho para abrir sem internet (sw.js). Só começa depois de a página carregar, para não disputar a rede com ela

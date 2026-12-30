@@ -1,9 +1,9 @@
 // Página evolucao.html: retrato 3D das 64 torres e de todos os inimigos, com os números de cada estágio.
-import { T } from './kit.js?v=412d719eb8';
-import { criaCena } from './cena.js?v=412d719eb8';
-import { modeloTorre, COR } from './torres3d.js?v=412d719eb8';
-import { evolucao } from './timbres.js?v=412d719eb8';
-import { modeloBicho, fichaBicho } from './bichos3d.js?v=412d719eb8';
+import { T } from './kit.js?v=f678313490';
+import { criaCena } from './cena.js?v=f678313490';
+import { modeloTorre, COR } from './torres3d.js?v=f678313490';
+import { evolucao } from './timbres.js?v=f678313490';
+import { modeloBicho, fichaBicho } from './bichos3d.js?v=f678313490';
 const C = criaCena(document.getElementById('oficina')), M4 = () => new T.Matrix4(), el = id => document.getElementById(id);
 const partes = (tipo, i, x = 0, z = 0) => { const m = modeloTorre(tipo, i), g = tipo === 'mage' ? -.95 : m.vira ? .45 : 0; return [[m.base, M4().setPosition(x, 0, z)], [m.cabeca, M4().makeRotationY(g).setPosition(x, m.altura, z)]]; };
 const num = v => v < 100 ? String(Math.round(v * 10) / 10).replace('.', ',') : GRANA(Math.round(v)), respira = () => new Promise(r => setTimeout(r));
