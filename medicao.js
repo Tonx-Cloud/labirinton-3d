@@ -9,6 +9,9 @@
   let ligada = true, parada = false, comecou = false, posto = false; try { ligada = localStorage.getItem(CHAVE) !== 'nao'; } catch (e) {}
   const ja = new Set(), avisos = [];
 
+  // de qual postagem a pessoa veio: só as três marcas do link, e só letra minúscula, número, - e _ (texto livre, e-mail ou endereço não passam)
+  const marcas = new URLSearchParams(); for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) { const v = q.get(k); if (/^[a-z0-9_-]{1,30}$/.test(v || '')) marcas.set(k, v); }
+  const origem = String(marcas) && '?' + marcas;
   // o biscoito vale para os quatro, para a mesma pessoa não virar quatro visitantes; apagar precisa repetir a pasta e o domínio
   const apaga = () => { for (const c of document.cookie.split(';')) { const n = c.split('=')[0].trim(); if (n === '_ga' || n === '_ga_' + ID.slice(2)) for (const d of ['', `;domain=${location.hostname}`, `;domain=.${location.hostname}`]) document.cookie = `${n}=;max-age=0;path=/${d}`; } };
   const semBusca = u => { try { const x = new URL(u); return x.origin + x.pathname; } catch (e) { return ''; } };
@@ -27,7 +30,7 @@
       // a etiqueta desta conta se configura sozinha ao carregar e ignora o gtag('config') da página: só vale o 'set' feito antes do 'js'.
       // E o page_view automático não leva o nome do jogo; por isso ele é desligado aqui e mandado à mão, uma vez
       gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
-      gtag('set', { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_path: '/', page_location: location.origin + location.pathname, page_referrer: semBusca(document.referrer) });
+      gtag('set', { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_path: '/', page_location: location.origin + location.pathname + origem, page_referrer: semBusca(document.referrer) });
       gtag('js', new Date()); gtag('event', 'page_view', { jogo });
       addEventListener('load', poe); // depois de o jogo abrir
     }

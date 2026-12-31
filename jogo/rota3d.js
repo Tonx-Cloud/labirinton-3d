@@ -1,6 +1,6 @@
 // Os 5 mapas de rota fixa em 3D: estrada, paisagem do tabuleiro, moldura natural no lugar da muralha e o terreno em volta.
 // Tudo o que é parado entra na geometria única da arena; só o que se mexe (nuvens, sombra de nuvem, balão) fica à parte, em arRota.
-import { T, Obra, mat, luz, uni, semente, PI, PI2 } from './kit.js?v=f678313490';
+import { T, Obra, mat, luz, uni, semente, PI, PI2 } from './kit.js?v=8d95c0f110';
 
 export const VOLTA = 4; // casas de terreno desenhadas além da moldura
 const COLS = 22, ROWS = 14, C = Math.cos, S = Math.sin, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];

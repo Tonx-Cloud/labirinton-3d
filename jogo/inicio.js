@@ -1,7 +1,7 @@
 // Tela inicial (versão publicada): o que o jogo já tem, num lugar só, e o caminho de volta para ela no meio da partida.
 // Com ela aberta a simulação fica parada: Continuar retoma do ponto exato. Quem pausa, guarda e troca de partida é o main.js; aqui é só a tela.
-import { DESAFIO, hoje, guarda, assume, poeDeLado, recupera, guardaFunciona } from './ligacao.js?v=f678313490';
-import { som } from './som.js?v=f678313490';
+import { DESAFIO, hoje, guarda, assume, poeDeLado, recupera, guardaFunciona } from './ligacao.js?v=8d95c0f110';
+import { som } from './som.js?v=8d95c0f110';
 const el = id => document.getElementById(id), casa = el('abertura'), { POR, GRUPOS } = window.TABULEIROS;
 const NAO_ABRE = { cortada: 'o que estava salvo chegou incompleto', regras: 'ela é de outra versão das regras', torre: 'ela tem uma torre que esta versão não conhece', erro: 'ela tem algo que esta versão não conhece' };
 

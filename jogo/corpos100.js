@@ -1,10 +1,10 @@
 // Os corpos da escada dos 100 (26/12/2026): cada bicho com silhueta própria e tamanho pelo lugar na escada, do mais fraco (1) ao mais forte (100).
 // Medidas em raios: frente = +z, cima = +y. No jogo a câmera olha de 64 graus: orelha, chifre e rabo deitam para trás para aparecer.
-import { Obra, M, mat, luz } from './kit.js?v=f678313490';
-import { corpoDoMundo, pecasDeBicho } from './mundos3d.js?v=f678313490';
-import { modeloBicho, modeloNecro, poeCoroa } from './bichos3d.js?v=f678313490';
-import { MODELO_NOVO } from './chefes3d.js?v=f678313490';
-import { TAMANHO } from './tamanhos100.js?v=f678313490';
+import { Obra, M, mat, luz } from './kit.js?v=8d95c0f110';
+import { corpoDoMundo, pecasDeBicho } from './mundos3d.js?v=8d95c0f110';
+import { modeloBicho, modeloNecro, poeCoroa } from './bichos3d.js?v=8d95c0f110';
+import { MODELO_NOVO } from './chefes3d.js?v=8d95c0f110';
+import { TAMANHO } from './tamanhos100.js?v=8d95c0f110';
 const PI = Math.PI, S = Math.sin, C = Math.cos, F = (c, e = .2) => mat(c, .5, 0, e);
 const CORPO = {
   // rabo maior que o corpo, enrolado por cima; corre de quatro com a noz na boca
